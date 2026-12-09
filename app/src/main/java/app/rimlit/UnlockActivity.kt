@@ -1,12 +1,8 @@
 package app.rimlit
 
-import android.app.KeyguardManager
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
-import java.util.UUID
 
 /**
  * A transparent activity with no UI that unlocks the device for an overlay, since only an activity can dismiss the
@@ -32,24 +28,7 @@ class UnlockActivity : ComponentActivity() {
             finish()
             return
         }
-        val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked != true) {
-            done(unlocked = true)
-            return
-        }
-        keyguard.requestDismissKeyguard(
-            this,
-            object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = done(unlocked = true)
-
-                override fun onDismissCancelled() = done(unlocked = false)
-
-                override fun onDismissError() {
-                    Log.w(TAG, "Couldn't dismiss the keyguard; not opening")
-                    done(unlocked = false)
-                }
-            },
-        )
+        dismissKeyguard(::done)
     }
 
     /** Runs the action if the device [unlocked], once, then finishes. */
@@ -67,7 +46,6 @@ class UnlockActivity : ComponentActivity() {
     }
 
     companion object {
-        private const val TAG = "UnlockActivity"
         private const val EXTRA_ID = "app.rimlit.UnlockActivity.ID"
 
         /** Actions awaiting their own launch, keyed by that launch's id; see [PendingUnlockActions]. */
@@ -80,16 +58,10 @@ class UnlockActivity : ComponentActivity() {
          * overlay asking for it is a visible window.
          */
         fun runUnlocked(context: Context, action: () -> Unit) {
-            val id = UUID.randomUUID().toString()
+            val intent = context.uniqueTaskIntent(UnlockActivity::class.java)
+            val id = checkNotNull(intent.identifier)
             pending.add(id, action)
-            context.startActivity(
-                Intent(context, UnlockActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(EXTRA_ID, id)
-                    // Its own identity per launch, as for the lock-screen glow: an intent equal to a task's root still
-                    // waiting on an unlock would only bring that task forward.
-                    .setIdentifier(id),
-            )
+            context.startActivity(intent.putExtra(EXTRA_ID, id))
         }
     }
 }

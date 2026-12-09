@@ -2,7 +2,6 @@ package app.rimlit.notify
 
 import android.app.Notification
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -10,6 +9,7 @@ import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.os.BundleCompat
 import androidx.palette.graphics.Palette
+import app.rimlit.data.appIcon
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.AutoColors
 import app.rimlit.model.DEFAULT_GLOW_ARGB
@@ -26,6 +26,8 @@ object NotificationColorExtractor {
 
     /** Minimum hue distance (degrees) for a swatch to count as a distinct palette color. */
     private const val MIN_HUE_DISTANCE = 25f
+
+    private const val PALETTE_ICON_PX = 112
 
     /** How long a notification's image may take to load, waiting for [extract]'s lane included. */
     const val IMAGE_LOAD_TIMEOUT_MS = 1_000L
@@ -50,7 +52,7 @@ object NotificationColorExtractor {
             null
         }
         val bitmap = image
-            ?: untrusted("app icon") { appIcon(context, packageName) }
+            ?: untrusted("app icon") { context.packageManager.appIcon(packageName, PALETTE_ICON_PX) }
             ?: return listOf(DEFAULT_GLOW_ARGB)
         currentCoroutineContext().ensureActive()
         return paletteOf(bitmap, autoColors.count)
@@ -109,12 +111,5 @@ object NotificationColorExtractor {
     private fun hueDistance(a: Int, b: Int): Float {
         val diff = abs(hueOf(a) - hueOf(b))
         return minOf(diff, 360f - diff)
-    }
-
-    /** The posting app's icon; `null` if the app was uninstalled since it posted. */
-    private fun appIcon(context: Context, packageName: String): Bitmap? = try {
-        context.packageManager.getApplicationIcon(packageName).toBitmap()
-    } catch (_: PackageManager.NameNotFoundException) {
-        null
     }
 }

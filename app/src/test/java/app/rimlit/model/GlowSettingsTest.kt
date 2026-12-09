@@ -144,7 +144,7 @@ class GlowSettingsTest {
             settings.copy(looks = settings.looks + Look(id = "x", name = "WORK"))
         }
         assertFailsWith<IllegalArgumentException>("too many") {
-            GlowSettings(looks = listOf(Look()) + (1..MAX_LOOKS).map { Look(id = "$it", name = "Look $it") })
+            settingsWithLooks(MAX_LOOKS + 1)
         }
         for (name in listOf("", " ", " Work", "x".repeat(31))) {
             assertFailsWith<IllegalArgumentException>("name '$name'") { Look(name = name) }

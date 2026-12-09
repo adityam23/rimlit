@@ -1,11 +1,11 @@
 package app.rimlit.permissions
 
 import android.Manifest
-import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import app.rimlit.engine.Surface
 import app.rimlit.notify.GlowNotifications
+import app.rimlit.notify.notificationManager
 import app.rimlit.overlay.GlowAccessibilityService
 
 /** How much the glow depends on a grant. */
@@ -99,7 +100,7 @@ fun PermissionKind.isGranted(context: Context): Boolean = when (this) {
 
     PermissionKind.FULL_SCREEN_INTENT ->
         Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
-            context.getSystemService(NotificationManager::class.java)?.canUseFullScreenIntent() == true
+            context.notificationManager.canUseFullScreenIntent()
 
     // On in Accessibility settings, bound or not: the system's own list of enabled services holds only bound ones,
     // so a service that is on but not running would read as off.
@@ -116,7 +117,7 @@ fun PermissionKind.isGranted(context: Context): Boolean = when (this) {
 
 /** The exact system settings page where the user grants this. */
 private fun PermissionKind.settingsIntent(context: Context): Intent {
-    val packageUri = "package:${context.packageName}".toUri()
+    val packageUri = context.packageUri
     return when (this) {
         PermissionKind.NOTIFICATION_ACCESS -> Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
 
@@ -133,8 +134,12 @@ private fun PermissionKind.settingsIntent(context: Context): Intent {
         PermissionKind.ACCESSIBILITY -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
 
         PermissionKind.BATTERY_OPTIMIZATION -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri)
-    }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
 }
+
+private val Context.packageUri: Uri get() = "package:$packageName".toUri()
+
+private fun Context.startSettings(intent: Intent) = startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
 private fun appNotificationSettings(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -146,7 +151,7 @@ object Permissions {
 
     /** Opens the system settings page for [kind]. */
     fun open(context: Context, kind: PermissionKind) {
-        context.startActivity(kind.settingsIntent(context))
+        context.startSettings(kind.settingsIntent(context))
     }
 
     /**
@@ -154,8 +159,7 @@ object Permissions {
      * notification access and accessibility for apps installed outside an app store until it is used.
      */
     fun openAppInfo(context: Context) {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri))
     }
 
     /** Whether Android can still be asked, in its own dialog, to let Rimlit post notifications (Android 13+). */

@@ -39,6 +39,7 @@ import app.rimlit.data.LookFileResult
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
+import app.rimlit.model.lookRoom
 import app.rimlit.ui.components.CheckboxCard
 
 /**
@@ -143,7 +144,7 @@ internal fun LookSharingDialogs(sharing: LookSharing, settings: GlowSettings) {
         )
     }
     sharing.pending?.let { archive ->
-        val room = (MAX_LOOKS - settings.looks.size).coerceAtLeast(0)
+        val room = settings.lookRoom
         LookChecklistDialog(
             title = stringResource(R.string.looks_import_title),
             text = pluralStringResource(R.plurals.looks_import_pick, room, room),

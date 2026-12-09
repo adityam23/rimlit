@@ -3,10 +3,10 @@ package app.rimlit.data
 import app.rimlit.model.ColorMode
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
-import app.rimlit.model.MAX_LOOKS
 import app.rimlit.model.Rule
 import app.rimlit.model.addLookNumbered
-import java.util.Locale
+import app.rimlit.model.appNameKey
+import app.rimlit.model.lookRoom
 
 // Older versions could give an app the default look in colours of its own (a palette rule). Those rules migrate into
 // looks: each app gets a copy of the default look (its particles too) in its colours, named after it, and a look rule.
@@ -23,8 +23,8 @@ internal fun GlowSettings.withPaletteLooks(
 ): GlowSettings {
     if (palettes.isEmpty()) return this
     val labels = palettes.keys.associateWith(names::labelOrPackageName)
-    val apps = palettes.keys.sortedWith(compareBy({ labels.getValue(it).lowercase(Locale.ROOT) }, { it }))
-    val room = MAX_LOOKS - looks.size
+    val apps = palettes.keys.sortedWith(compareBy({ appNameKey(labels.getValue(it)) }, { it }))
+    val room = lookRoom
     // As many apps as possible get looks of their own, while the rest still fit sharing one look per palette.
     val own = (apps.size downTo 0).firstOrNull { k -> k + sharedPalettes(apps, k, palettes).size <= room } ?: 0
 

@@ -1,7 +1,6 @@
 package app.rimlit.overlay
 
 import android.annotation.SuppressLint
-import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
@@ -30,6 +29,7 @@ import app.rimlit.engine.GlowCoordinator
 import app.rimlit.engine.Surface
 import app.rimlit.engine.SurfaceInstance
 import app.rimlit.glowCoordinator
+import app.rimlit.isKeyguardLocked
 import app.rimlit.ui.glow.BriefPillHost
 import app.rimlit.ui.glow.GlowHost
 import app.rimlit.ui.glow.PillMetrics
@@ -166,7 +166,7 @@ class EdgeOverlayController(private val context: Context, private val surface: S
          * and runs it, since a window can't dismiss the keyguard; it is started first, while these windows are up.
          */
         override fun runUnlocked(action: () -> Unit) {
-            if (context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true) {
+            if (context.isKeyguardLocked) {
                 UnlockActivity.runUnlocked(context, action)
             } else {
                 action()

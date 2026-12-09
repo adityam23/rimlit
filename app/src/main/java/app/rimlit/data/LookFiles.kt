@@ -94,7 +94,7 @@ class LookFiles(
      */
     suspend fun shareable(looks: List<Look>): Uri = withContext(io) {
         val archive = archiveOf(looks)
-        val file = freshShareFile(File(context.cacheDir, SHARED_DIR))
+        val file = freshShareFile(context.sharedLookFiles)
         file.outputStream().use { writeLookArchive(archive, it) }
         FileProvider.getUriForFile(context, "${context.packageName}.files", file)
     }
@@ -117,15 +117,17 @@ class LookFiles(
 /**
  * Deletes everything under [dir] — nothing in the app reads a share back, so it is only ever cache the share sheet
  * might still hold open — and returns a file for a fresh share within it, under a newly made unique subdirectory
- * named [name], so the file a grant points at is never the one a later share writes to.
+ * named [LOOK_FILE_NAME], so the file a grant points at is never the one a later share writes to.
  */
-internal fun freshShareFile(dir: File, name: String = LOOK_FILE_NAME): File {
+internal fun freshShareFile(dir: File): File {
     dir.deleteRecursively()
     val holder = File(dir, UUID.randomUUID().toString()).apply { mkdirs() }
-    return File(holder, name)
+    return File(holder, LOOK_FILE_NAME)
 }
 
 /** Clears the shared cache directory of anything an earlier run left there. Blocking: call it off the main thread. */
 fun clearSharedLookFiles(context: Context) {
-    File(context.cacheDir, SHARED_DIR).deleteRecursively()
+    context.sharedLookFiles.deleteRecursively()
 }
+
+private val Context.sharedLookFiles: File get() = File(cacheDir, SHARED_DIR)

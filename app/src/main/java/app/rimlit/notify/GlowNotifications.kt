@@ -12,6 +12,9 @@ import app.rimlit.R
 import app.rimlit.engine.FADE_IN_MS
 import app.rimlit.engine.OPEN_TIMEOUT_MS
 
+val Context.notificationManager: NotificationManager
+    get() = getSystemService(NotificationManager::class.java)
+
 /** Rimlit's own notifications: the full-screen-intent trampoline that wakes the screen, and the test notification. */
 object GlowNotifications {
 
@@ -31,7 +34,7 @@ object GlowNotifications {
 
     /** Creates (or refreshes the names of) both channels; safe to call repeatedly. */
     fun createChannels(context: Context) {
-        context.getSystemService(NotificationManager::class.java).createNotificationChannels(
+        context.notificationManager.createNotificationChannels(
             listOf(
                 quietChannel(
                     context,
@@ -58,7 +61,7 @@ object GlowNotifications {
      * created yet counts, since it is created at high importance.
      */
     fun canPostLockScreenWake(context: Context): Boolean {
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val manager = context.notificationManager
         val high = NotificationManager.IMPORTANCE_HIGH
         val importance = manager.getNotificationChannel(GLOW_CHANNEL_ID)?.importance ?: high
         return manager.areNotificationsEnabled() && importance >= high
@@ -69,7 +72,7 @@ object GlowNotifications {
      * off. A channel not created yet counts, since it is created on.
      */
     fun canPostTest(context: Context): Boolean {
-        val manager = context.getSystemService(NotificationManager::class.java)
+        val manager = context.notificationManager
         val importance = manager.getNotificationChannel(TEST_CHANNEL_ID)?.importance
         return manager.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
     }
@@ -92,7 +95,7 @@ object GlowNotifications {
             .setAutoCancel(true)
             .setTimeoutAfter(timeoutAfterMs(durationMs))
             .build()
-        context.getSystemService(NotificationManager::class.java).notify(TEST_NOTIFICATION_ID, notification)
+        context.notificationManager.notify(TEST_NOTIFICATION_ID, notification)
     }
 
     /**
@@ -117,12 +120,12 @@ object GlowNotifications {
             .build()
         // Updating a live notification doesn't re-alert, so its full-screen intent wouldn't fire again.
         cancelLockScreenWake(context)
-        context.getSystemService(NotificationManager::class.java).notify(GLOW_NOTIFICATION_ID, notification)
+        context.notificationManager.notify(GLOW_NOTIFICATION_ID, notification)
     }
 
     /** Removes the trampoline once its lock-screen glow has ended. */
     fun cancelLockScreenWake(context: Context) {
-        context.getSystemService(NotificationManager::class.java).cancel(GLOW_NOTIFICATION_ID)
+        context.notificationManager.cancel(GLOW_NOTIFICATION_ID)
     }
 
     /** A channel that never makes a sound, vibrates or badges: the glow is the only signal. */

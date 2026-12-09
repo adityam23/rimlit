@@ -1,10 +1,8 @@
 package app.rimlit
 
-import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,7 +27,6 @@ import app.rimlit.engine.SurfaceInstance
 import app.rimlit.engine.opensOnRequest
 import app.rimlit.ui.glow.GlowHost
 import app.rimlit.ui.glow.drawIntoCutout
-import java.util.UUID
 
 /**
  * AOD-style glow for when the screen is off or locked: the machine's lock-screen surface, launched via a
@@ -119,32 +116,12 @@ class LockScreenGlowActivity :
      */
     override fun runUnlocked(action: () -> Unit) {
         handedOver = true
-        val keyguard = getSystemService(KeyguardManager::class.java)
-        if (keyguard?.isKeyguardLocked != true) {
-            dismissed(action)
-            return
-        }
         dismissing = true
-        keyguard.requestDismissKeyguard(
-            this,
-            object : KeyguardManager.KeyguardDismissCallback() {
-                override fun onDismissSucceeded() = dismissed(action)
-
-                override fun onDismissCancelled() = dismissed(null)
-
-                override fun onDismissError() {
-                    Log.w(TAG, "Couldn't dismiss the keyguard; not opening")
-                    dismissed(null)
-                }
-            },
-        )
-    }
-
-    /** The keyguard is out of the way, or stays: runs [action] if it unlocked, then finishes. */
-    private fun dismissed(action: (() -> Unit)?) {
-        dismissing = false
-        action?.invoke()
-        close()
+        dismissKeyguard { unlocked ->
+            dismissing = false
+            if (unlocked) action()
+            close()
+        }
     }
 
     /** Reported gone, which also closes (finishes) it; a handed-over instance is only closed. */
@@ -154,16 +131,12 @@ class LockScreenGlowActivity :
     private fun openRequested() = glowCoordinator.openRequested(Surface.LOCK_SCREEN, this)
 
     companion object {
-        private const val TAG = "LockScreenGlowActivity"
-
         /**
          * Starts a fresh instance, directly or through the trampoline. Each launch has its own identity: an intent
          * equal to the root of this activity's task (a handed-over instance still waiting on its unlock) would only
          * bring that task forward, so no new instance would start or report, and the glow would never open. A UUID,
          * not a counter, since the task can outlive the process.
          */
-        fun newIntent(context: Context): Intent = Intent(context, LockScreenGlowActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .setIdentifier(UUID.randomUUID().toString())
+        fun newIntent(context: Context): Intent = context.uniqueTaskIntent(LockScreenGlowActivity::class.java)
     }
 }

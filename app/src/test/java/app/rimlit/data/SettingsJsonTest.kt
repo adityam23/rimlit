@@ -18,6 +18,7 @@ import app.rimlit.model.ParticlePicture
 import app.rimlit.model.ParticlePreset
 import app.rimlit.model.ParticleSpec
 import app.rimlit.model.ParticleTint
+import app.rimlit.model.customParticles
 import app.rimlit.model.Premade
 import app.rimlit.model.Rule
 import app.rimlit.model.ScreenSide
@@ -63,7 +64,7 @@ class SettingsJsonTest {
         Look(
             id = "mine",
             name = "Mine",
-            particles = ParticleSpec(ParticlePicture.Custom(listOf(imageA, imageB)), ParticleMotion.RISE),
+            particles = customParticles(listOf(imageA, imageB)).copy(motion = ParticleMotion.RISE),
         ),
         Look(id = "icon", name = "Icon", particles = ParticleSpec(ParticlePicture.AppIcon, ParticleMotion.DRIFT)),
         Look(id = "top", name = "Top", sides = setOf(ScreenSide.TOP)),

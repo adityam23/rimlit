@@ -19,7 +19,7 @@ fun GlowSettings.appsUsing(id: String): Int = appRules.values.count { it == Rule
  * by package name.
  */
 fun GlowSettings.appsUsingByName(id: String, labels: Map<String, String>): List<String> =
-    useFor(id).apps.sortedWith(compareBy({ it !in labels }, { (labels[it] ?: it).lowercase() }, { it }))
+    useFor(id).apps.sortedWith(compareBy({ it !in labels }, { appNameKey(labels[it] ?: it) }, { it }))
 
 /**
  * The look [packageName] has as its own instead of the look [lookId], so it glows with that one and isn't ticked in

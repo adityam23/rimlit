@@ -16,7 +16,7 @@ class LookEditsTest {
     private val work = Look(id = "work", name = "Work", style = GlowStyle.BLADE, colorMode = ColorMode.RAINBOW)
     private val settings = GlowSettings(looks = listOf(Look(), work))
 
-    private fun full() = GlowSettings(looks = listOf(Look()) + (2..MAX_LOOKS).map { Look(id = "$it", name = "Look $it") })
+    private fun full() = settingsWithLooks(MAX_LOOKS)
 
     @Test
     fun namesAreValidAndUniqueRegardlessOfCase() {
@@ -56,19 +56,10 @@ class LookEditsTest {
 
     @Test
     fun aNewLookCopiesTheLookItStartsFrom() {
-        val added = settings.addLook(work, "Night", id = "night")
+        val added = assertNotNull(settings.addLookNumbered(work, "Night", "night"))
         assertEquals(work.copy(id = "night", name = "Night"), added.look("night"))
         assertEquals(settings.looks, added.looks.dropLast(1), "the others are unchanged")
         assertEquals(settings.defaultLookId, added.defaultLookId)
-    }
-
-    @Test
-    fun aLookIsNotAddedPastTheLimitOrUnderAnUnusableNameOrId() {
-        assertFalse(full().canAddLook)
-        assertEquals(full(), full().addLook(work, "Night", id = "night"), "full")
-        assertEquals(settings, settings.addLook(work, "work", id = "night"), "name taken")
-        assertEquals(settings, settings.addLook(work, " Night", id = "night"), "name untrimmed")
-        assertEquals(settings, settings.addLook(Look(), "Night", id = "work"), "id taken")
     }
 
     @Test
@@ -134,13 +125,14 @@ class LookEditsTest {
     }
 
     @Test
-    fun theFirstFreeNameIsSuggested() {
-        val numbered = generateSequence(1) { it + 1 }.map { "Look $it" }
-        assertEquals("Work copy", settings.firstFreeName(sequenceOf("Work copy") + numbered))
-        assertEquals("Look 1", settings.firstFreeName(sequenceOf("work") + numbered), "skips a taken name")
-        val nine = GlowSettings(looks = listOf(Look()) + (1..MAX_LOOKS - 2).map { Look(id = "$it", name = "Look $it") })
-        assertEquals("Look ${MAX_LOOKS - 1}", nine.firstFreeName(numbered))
-        assertNull(settings.firstFreeName(sequenceOf("Work", "")))
+    fun theFirstFreeNumberedNameIsSuggested() {
+        assertEquals("Work copy", settings.numberedName("Work copy"))
+        assertEquals("work (2)", settings.numberedName("work"), "skips a taken name")
+        assertEquals("Work", settings.numberedName("Work", exceptId = "work"))
+        val taken = listOf("Look") + (2 until MAX_LOOKS).map { "Look ($it)" }
+        val numbered = GlowSettings(looks = listOf(Look()) + taken.map { Look(id = it, name = it) })
+        assertEquals("Look ($MAX_LOOKS)", numbered.numberedName("Look"))
+        assertNull(settings.numberedName(""))
     }
 
     @Test
@@ -176,8 +168,10 @@ class LookEditsTest {
     @Test
     fun aNumberedLookIsAddedElseNothingIs() {
         assertEquals(work.copy(id = "new", name = "Work (2)"), settings.addLookNumbered(work, "Work", "new")?.look("new"))
+        assertFalse(full().canAddLook)
         assertNull(full().addLookNumbered(work, "Night", "new"), "full")
         assertNull(settings.addLookNumbered(work, "Night", "work"), "id taken")
+        assertNull(settings.addLookNumbered(work, "", "new"), "no look name")
     }
 
     @Test
@@ -208,9 +202,9 @@ class LookEditsTest {
         assertEquals(Premade.WAVE.look("wave", "Wave"), added.defaultLook, "a new look, the default")
         assertEquals(custom.looks, added.looks.dropLast(1), "the old default and every other look as they were")
         assertEquals("Work (2)", settings.defaultLookAdded(Premade.BLADE, "Work", id = "new")?.defaultLook?.name)
-        assertEquals("x".repeat(30), settings.defaultLookAdded(Premade.BLADE, "x".repeat(40))?.defaultLook?.name)
-        assertNull(full().defaultLookAdded(Premade.WAVE, "Wave"), "no room")
+        assertEquals("x".repeat(30), settings.defaultLookAdded(Premade.BLADE, "x".repeat(40), id = "new")?.defaultLook?.name)
+        assertNull(full().defaultLookAdded(Premade.WAVE, "Wave", id = "new"), "no room")
         assertNull(settings.defaultLookAdded(Premade.WAVE, "Wave", id = "work"), "id taken")
-        assertNull(settings.defaultLookAdded(Premade.WAVE, "   "), "no look name")
+        assertNull(settings.defaultLookAdded(Premade.WAVE, "   ", id = "new"), "no look name")
     }
 }

@@ -37,12 +37,12 @@ import app.rimlit.model.changedControls
 import app.rimlit.model.changedParts
 import app.rimlit.model.freshName
 import app.rimlit.model.freshNameOrNull
+import app.rimlit.model.newLookId
 import app.rimlit.model.showingSomething
 import app.rimlit.model.switchedTo
 import app.rimlit.model.useFor
 import app.rimlit.model.withImages
 import app.rimlit.ui.titleRes
-import java.util.UUID
 
 /** The editor's tabs: one per [LookPart] of the look, then where it applies. */
 internal enum class EditorTab(val part: LookPart?) {
@@ -174,7 +174,7 @@ internal class LookEditorState(
 
     /** Carries on editing a copy of the draft, named [copyName] (numbered when taken), as a new look used nowhere. */
     fun duplicate(copyName: String) {
-        look = look.copy(id = UUID.randomUUID().toString(), name = settings.freshName(copyName))
+        look = look.copy(id = newLookId(), name = settings.freshName(copyName))
         isNew = true
         useFor = null
         tickedHere = emptySet()
@@ -261,13 +261,13 @@ internal class LookEditorState(
                 is EditorTarget.Edit -> saved.look(target.lookId)
 
                 is EditorTarget.Copy -> saved.look(target.lookId)?.let { original ->
-                    original.copy(id = UUID.randomUUID().toString(), name = saved.freshName(names.copy(original.name)))
+                    original.copy(id = newLookId(), name = saved.freshName(names.copy(original.name)))
                 }
 
                 is EditorTarget.New -> target.premade.let { premade ->
                     // An app's label is untrusted: one that makes no look name ("   ") gives way to the premade's.
                     val name = target.app?.label?.let(saved::freshNameOrNull) ?: saved.freshName(names.premade(premade))
-                    premade.look(id = UUID.randomUUID().toString(), name = name)
+                    premade.look(id = newLookId(), name = name)
                 }
             }
             val useFor = (target as? EditorTarget.New)?.app?.let {
