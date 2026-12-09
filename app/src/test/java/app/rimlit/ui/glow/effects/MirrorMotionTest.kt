@@ -2,31 +2,14 @@ package app.rimlit.ui.glow.effects
 
 import org.junit.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-class TwinBladesEffectTest {
+class MirrorMotionTest {
 
-    private val length = 5_900f
+    private val length = OUTLINE_LENGTH
     private val tail = BLADE_TAIL * length
-    private val laps = listOf(0f, 0.13f, 0.5f, 0.99f, 2.71f, 1_000.4f)
 
     /** [distance] wrapped onto the outline, in [0, length). */
     private fun wrap(distance: Float) = clockwiseArc(0f, distance, length)
-
-    @Test
-    fun loopBladesStayHalfALapApartOnTheOutline() {
-        for (lap in laps) {
-            val first = loopHead(lap, blade = 0, length)
-            val second = loopHead(lap, blade = 1, length)
-            assertTrue(first in 0f..<length && second in 0f..<length, "lap $lap")
-            assertEquals(length / 2, clockwiseArc(first, second, length), 0.5f, "lap $lap")
-        }
-    }
-
-    @Test
-    fun loopsFirstBladeRacesLikeBlade() {
-        for (lap in laps) assertEquals(lapHead(lap, length), loopHead(lap, blade = 0, length), "lap $lap")
-    }
 
     @Test
     fun mirrorBladesRunSymmetricallyAboutTheStart() {

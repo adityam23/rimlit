@@ -12,38 +12,16 @@ internal fun interface GlowEffectPainter {
     fun draw(canvas: Canvas, t: Float)
 }
 
-/** The styles whose blade races round the outline. */
-private val BLADES = setOf(GlowStyle.BLADE, GlowStyle.LOOP, GlowStyle.MIRROR, GlowStyle.BOOMERANG)
-
-/**
- * The painter for this style on [brush]'s outline. A still blade can't race, so it glows: the whole outline lit, with
- * its halo.
- */
-internal fun GlowStyle.painter(brush: OutlineBrush): GlowEffectPainter =
-    if (brush.still && this in BLADES) GlowEffect(brush) else movingPainter(brush)
-
-/** The painter for this style on [brush]'s outline, when the glow may move. */
-private fun GlowStyle.movingPainter(brush: OutlineBrush): GlowEffectPainter = when (this) {
+internal fun GlowStyle.painter(brush: OutlineBrush): GlowEffectPainter = when (this) {
     GlowStyle.BASIC -> BasicEffect(brush)
-
     GlowStyle.GLOW -> GlowEffect(brush)
-
-    GlowStyle.BLADE -> BladeEffect(brush)
-
+    GlowStyle.BLADE -> blades(brush) { ChaseMotion(blades = 1, it) }
     GlowStyle.WAVE -> WaveEffect(brush)
-
     GlowStyle.GLITTER -> GlitterEffect(brush)
-
     GlowStyle.ECHO -> EchoEffect(brush)
-
-    GlowStyle.LOOP -> TwinBladesEffect(brush, TwinMode.LOOP)
-
-    GlowStyle.MIRROR -> TwinBladesEffect(brush, TwinMode.MIRROR)
-
-    GlowStyle.BOOMERANG -> BoomerangEffect(brush)
-
+    GlowStyle.LOOP -> blades(brush) { ChaseMotion(blades = 2, it) }
+    GlowStyle.MIRROR -> blades(brush, ::MirrorMotion)
+    GlowStyle.BOOMERANG -> blades(brush, ::BoomerangMotion)
     GlowStyle.FIREWORKS -> FireworksEffect(brush)
-
-    // No edge: the look shows its particles alone.
     GlowStyle.NONE -> GlowEffectPainter { _, _ -> }
 }

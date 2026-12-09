@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class BoomerangEffectTest {
+class BoomerangMotionTest {
 
     @Test
     fun itSweepsOneWholeLapOutThenBack() {
