@@ -1,18 +1,10 @@
 package app.rimlit.ui
 
-import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class LookActionSaverTest {
-
-    private val scope = SaverScope { true }
-
-    private fun roundTrip(action: LookAction?): LookAction? {
-        val saved = with(LookAction.Saver) { scope.save(action) } ?: return null
-        return LookAction.Saver.restore(saved)
-    }
 
     @Test
     fun everyActionSurvivesAConfigurationChange() {
@@ -20,8 +12,8 @@ class LookActionSaverTest {
             LookAction.Rename("work"),
             LookAction.Delete("work"),
         )
-        for (action in actions) assertEquals(action, roundTrip(action))
-        assertNull(roundTrip(null))
+        for (action in actions) assertEquals(action, LookAction.Saver.roundTrip(action))
+        assertNull(LookAction.Saver.roundTrip(null))
     }
 
     @Test

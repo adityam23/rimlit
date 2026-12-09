@@ -7,10 +7,7 @@ import kotlin.test.assertNull
 
 class OverlayFallbackTest {
 
-    private fun statuses(vararg granted: PermissionKind) =
-        PermissionKind.entries.map { PermissionStatus(it, it in granted) }
-
-    private val both = statuses(PermissionKind.OVERLAY, PermissionKind.ACCESSIBILITY)
+    private val both = statusesGranting(PermissionKind.OVERLAY, PermissionKind.ACCESSIBILITY)
 
     @Test
     fun theAccessibilityOverlayDrawsEveryOnScreenGlow() {
@@ -24,12 +21,12 @@ class OverlayFallbackTest {
 
     @Test
     fun withoutDisplayOverOtherAppsNothingDraws() {
-        assertEquals(OverlayFallback.NO_OVERLAY, overlayFallback(statuses(), Surface.APP_OVERLAY))
+        assertEquals(OverlayFallback.NO_OVERLAY, overlayFallback(statusesGranting(), Surface.APP_OVERLAY))
     }
 
     @Test
     fun theServiceOffFallsBack() {
-        assertEquals(OverlayFallback.SERVICE_OFF, overlayFallback(statuses(PermissionKind.OVERLAY), Surface.APP_OVERLAY))
+        assertEquals(OverlayFallback.SERVICE_OFF, overlayFallback(statusesGranting(PermissionKind.OVERLAY), Surface.APP_OVERLAY))
     }
 
     @Test
