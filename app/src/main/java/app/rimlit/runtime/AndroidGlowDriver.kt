@@ -1,6 +1,5 @@
 package app.rimlit.runtime
 
-import android.app.KeyguardManager
 import android.content.Context
 import android.os.PowerManager
 import android.util.Log
@@ -13,6 +12,7 @@ import app.rimlit.engine.GlowDriver
 import app.rimlit.engine.Post
 import app.rimlit.engine.Surface
 import app.rimlit.engine.SurfaceInstance
+import app.rimlit.isKeyguardLocked
 import app.rimlit.model.AutoColors
 import app.rimlit.model.GlowSpec
 import app.rimlit.notify.AbandoningLane
@@ -50,7 +50,7 @@ class AndroidGlowDriver(
 
     override fun environment() = Environment(
         screenOn = context.getSystemService(PowerManager::class.java)?.isInteractive == true,
-        locked = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true,
+        locked = context.isKeyguardLocked,
         canWakeScreen = WAKE_ACCESS.all { it.isGranted(context) },
         minuteOfDay = LocalTime.now().get(ChronoField.MINUTE_OF_DAY),
     )
@@ -99,7 +99,7 @@ class AndroidGlowDriver(
         val job = scope.launch {
             val colors = withContext(extractionDispatcher) {
                 NotificationColorExtractor.extract(context, post.packageName, autoColors, imageLane) {
-                    listener?.notification(post.key)
+                    listener?.posted(post.key)?.notification
                 }
             }
             deliver(colors)

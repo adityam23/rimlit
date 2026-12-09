@@ -57,9 +57,6 @@ class GlowListenerService : NotificationListenerService() {
         null
     }
 
-    /** [posted]'s notification alone. Any thread. */
-    fun notification(key: String): Notification? = posted(key)?.notification
-
     /**
      * Dismisses the notification posted under [key], as the user would in the shade (the system keeps ongoing and
      * non-clearable ones). Main thread.
