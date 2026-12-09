@@ -14,11 +14,10 @@ import app.rimlit.model.CutoutShape
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.ui.components.RadioCard
-import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.glow.displayCutout
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * Where the cutout sliders start when the user stops matching the camera: a circle the size of the cutout this
@@ -92,13 +91,13 @@ private fun LazyListScope.cutoutSlider(
 ) {
     // Keyed, so a slider's drag state never moves to another one when a shape change shows or hides sliders.
     item(key = "cutout_slider_$label") {
-        SettingSlider(
+        DraftSlider(
             label = stringResource(label),
             value = value,
             range = range,
-            valueText = { stringResource(R.string.value_dp, it.roundToInt()) },
-            onPreview = { v -> editor.preview { it.editCutout { c -> set(c, v) } } },
-            onCommit = { v -> editor.persist { it.editCutout { c -> set(c, v) } } },
+            valueText = SliderText.dp,
+            editor = editor,
+            set = { v -> editCutout { c -> set(c, v) } },
         )
     }
 }

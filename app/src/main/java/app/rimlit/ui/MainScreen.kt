@@ -1,17 +1,9 @@
 package app.rimlit.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rimlit.MainViewModel
 import app.rimlit.R
@@ -31,8 +22,11 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.UiPrefs
 import app.rimlit.model.canAddLook
 import app.rimlit.permissions.OverlayFallback
+import app.rimlit.ui.components.ContentCard
 import app.rimlit.ui.components.LookLimitNote
+import app.rimlit.ui.components.MenuAction
 import app.rimlit.ui.components.NavCard
+import app.rimlit.ui.components.OverflowMenu
 import app.rimlit.ui.components.PreviewButtons
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingsList
@@ -210,12 +204,11 @@ private fun LazyListScope.settingsItems(onOpenApps: () -> Unit, onOpenBehavior: 
         )
     }
     item {
-        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        ContentCard {
             Text(
                 text = stringResource(R.string.info_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
             )
         }
     }
@@ -227,32 +220,12 @@ private fun UiPrefs.putOff(name: String) = copy(dismissedPermissions = dismissed
 /** The gallery's menu: import a look file (while another look fits), and export or share several looks. */
 @Composable
 private fun GalleryMenu(sharing: LookSharing, canImport: Boolean) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) {
-        Icon(Icons.Filled.MoreVert, stringResource(R.string.looks_menu))
-    }
-    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.looks_import)) },
-            onClick = {
-                open = false
-                sharing.import()
-            },
-            enabled = canImport,
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.looks_export)) },
-            onClick = {
-                open = false
-                sharing.export()
-            },
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.looks_share)) },
-            onClick = {
-                open = false
-                sharing.share()
-            },
-        )
-    }
+    OverflowMenu(
+        contentDescription = stringResource(R.string.looks_menu),
+        actions = listOf(
+            MenuAction(stringResource(R.string.looks_import), enabled = canImport, onClick = sharing::import),
+            MenuAction(stringResource(R.string.looks_export), onClick = sharing::export),
+            MenuAction(stringResource(R.string.looks_share), onClick = sharing::share),
+        ),
+    )
 }

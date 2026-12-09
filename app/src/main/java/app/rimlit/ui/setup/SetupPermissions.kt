@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import app.rimlit.ui.NeedLabel
 import app.rimlit.ui.components.NavCard
 import app.rimlit.ui.components.SettingCard
 import app.rimlit.ui.components.SettingIcon
+import app.rimlit.ui.components.StatusLabel
 import app.rimlit.ui.icon
 import app.rimlit.ui.reason
 import app.rimlit.ui.title
@@ -128,5 +128,5 @@ private val RESTRICTED = setOf(PermissionKind.NOTIFICATION_ACCESS, PermissionKin
 /** A grant's state where Home shows how much it is needed: granted, or the on-screen fallback. */
 @Composable
 private fun GrantLabel(text: String) {
-    Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    StatusLabel(text = text, color = MaterialTheme.colorScheme.primary)
 }

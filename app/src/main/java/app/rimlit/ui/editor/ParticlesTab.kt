@@ -1,13 +1,7 @@
 package app.rimlit.ui.editor
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.model.GlowSettings.Ranges
@@ -25,10 +19,11 @@ import app.rimlit.model.resetToPreset
 import app.rimlit.model.tweaks
 import app.rimlit.model.withAppIcon
 import app.rimlit.model.withoutImage
-import app.rimlit.ui.ParticleImagesCard
 import app.rimlit.ui.components.RadioCard
+import app.rimlit.ui.components.ResetButton
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
 import kotlin.math.roundToInt
 
@@ -97,11 +92,10 @@ private fun LazyListScope.presetItems(editor: LookEditorState) {
     }
     if (picked == null || particles == null || !tweaked) return
     item(key = "reset_preset") {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            OutlinedButton(onClick = { editor.edit(editor.look.copy(particles = particles.resetToPreset())) }) {
-                Text(stringResource(R.string.editor_reset_to, stringResource(picked.titleRes)))
-            }
-        }
+        ResetButton(
+            to = stringResource(picked.titleRes),
+            onClick = { editor.edit(editor.look.copy(particles = particles.resetToPreset())) },
+        )
     }
 }
 
@@ -161,7 +155,7 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
             label = stringResource(R.string.particle_size_label),
             value = particles.sizeDp,
             range = Ranges.particleSizeDp,
-            valueText = { stringResource(R.string.value_dp, it.roundToInt()) },
+            valueText = SliderText.dp,
             changed = ParticleControl.SIZE in tweaked,
             onPreview = tune { copy(sizeDp = it) },
         )
@@ -171,7 +165,7 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
             label = stringResource(R.string.particle_speed_label),
             value = particles.speed,
             range = Ranges.particleSpeed,
-            valueText = { stringResource(R.string.value_multiplier, it) },
+            valueText = SliderText.multiplier,
             changed = ParticleControl.SPEED in tweaked,
             onPreview = tune { copy(speed = it) },
         )
@@ -181,7 +175,7 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
             label = stringResource(R.string.particle_amount_label),
             value = particles.amount,
             range = Ranges.particleAmount,
-            valueText = { stringResource(R.string.value_percent, (it * 100).roundToInt()) },
+            valueText = SliderText.percent,
             changed = ParticleControl.AMOUNT in tweaked,
             onPreview = tune { copy(amount = it) },
         )

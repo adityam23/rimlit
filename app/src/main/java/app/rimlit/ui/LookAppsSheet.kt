@@ -42,7 +42,7 @@ internal fun LookAppsSheet(settings: GlowSettings, look: Look, apps: StateFlow<L
             modifier = Modifier.padding(horizontal = 24.dp),
         )
         LazyColumn(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)) {
-            items(using, key = { it.packageName }) { app -> AppRow(app = app, trailing = {}) }
+            items(using, key = { it.packageName }) { app -> AppRow(app = app) }
         }
     }
 }

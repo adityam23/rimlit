@@ -53,26 +53,14 @@ private val PresetColors = listOf(
 /**
  * Edits a 1–[MAX_PALETTE_COLORS] color palette: one color = solid, more = gradient.
  * Tap a slot to select it, then pick a preset or drag the hue slider to recolor it.
- *
- * [onPreview] fires for every change (in-memory, instant); [onCommit] once per finished edit — taps
- * commit immediately, the hue slider commits on release. [onCommit] defaults to [onPreview], for a draft.
+ * Every change goes to [onChange].
  */
 @Composable
-fun PaletteEditor(
-    colors: List<Int>,
-    onPreview: (List<Int>) -> Unit,
-    modifier: Modifier = Modifier,
-    onCommit: (List<Int>) -> Unit = onPreview,
-) {
+fun PaletteEditor(colors: List<Int>, onChange: (List<Int>) -> Unit, modifier: Modifier = Modifier) {
     var selected by remember { mutableIntStateOf(0) }
     val slot = selected.coerceIn(colors.indices)
 
     fun edited(argb: Int) = colors.toMutableList().also { it[slot] = argb }
-
-    fun commit(newColors: List<Int>) {
-        onPreview(newColors)
-        onCommit(newColors)
-    }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         GradientBar(colors)
@@ -82,7 +70,7 @@ fun PaletteEditor(
             }
             if (colors.size < MAX_PALETTE_COLORS) {
                 IconButton(onClick = {
-                    commit(colors + shiftHue(colors.last(), 40f))
+                    onChange(colors + shiftHue(colors.last(), 40f))
                     selected = colors.size
                 }) {
                     Icon(Icons.Filled.Add, stringResource(R.string.palette_add))
@@ -91,7 +79,7 @@ fun PaletteEditor(
             Spacer(modifier = Modifier.weight(1f))
             if (colors.size > 1) {
                 IconButton(onClick = {
-                    commit(colors.filterIndexed { index, _ -> index != slot })
+                    onChange(colors.filterIndexed { index, _ -> index != slot })
                     selected = (slot - 1).coerceAtLeast(0)
                 }) {
                     Icon(Icons.Filled.Delete, stringResource(R.string.palette_remove))
@@ -100,7 +88,7 @@ fun PaletteEditor(
         }
         PresetColors.chunked(6).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { argb -> Swatch(argb, selected = false, onClick = { commit(edited(argb)) }) }
+                row.forEach { argb -> Swatch(argb, selected = false, onClick = { onChange(edited(argb)) }) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,13 +98,14 @@ fun PaletteEditor(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.weight(1f))
-            ColorCode(colors[slot], onChange = { commit(edited(it)) })
+            ColorCode(colors[slot], onChange = { onChange(edited(it)) })
         }
+        val recolor: (Float) -> Unit = { onChange(edited(vividColor(it))) }
         CommitSlider(
             value = hueOf(colors[slot]),
             valueRange = 0f..359f,
-            onPreview = { onPreview(edited(vividColor(it))) },
-            onCommit = { onCommit(edited(vividColor(it))) },
+            onPreview = recolor,
+            onCommit = recolor,
         )
     }
 }

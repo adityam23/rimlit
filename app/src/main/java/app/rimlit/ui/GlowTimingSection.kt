@@ -3,10 +3,7 @@ package app.rimlit.ui
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
@@ -15,10 +12,9 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
-import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.glow.BATTERY_SAVER_FPS
-import kotlin.math.roundToInt
 
 private const val DURATION_FINE_STEP_MS = 100L
 private const val DURATION_FINE_BELOW_MS = 1_000L
@@ -40,13 +36,13 @@ internal fun LazyListScope.glowTimingSection(
 ) {
     item { SectionTitle(stringResource(R.string.every_glow_section)) }
     item {
-        SettingSlider(
+        DraftSlider(
             label = stringResource(R.string.duration_label),
             value = draft.durationMs.toFloat(),
             range = Ranges.durationMs.first.toFloat()..Ranges.durationMs.last.toFloat(),
             valueText = { stringResource(R.string.value_seconds, it / 1000f) },
-            onPreview = { v -> editor.preview { it.copy(durationMs = v.toLong()) } },
-            onCommit = { v -> editor.persist { it.copy(durationMs = v.toLong()) } },
+            editor = editor,
+            set = { copy(durationMs = it.toLong()) },
             snap = { snapDurationMs(it.toLong()).toFloat() },
         )
     }
@@ -72,22 +68,14 @@ private fun LazyListScope.screenOffBrightnessItems(
     }
     val screenOff = draft.screenOffBrightness ?: return
     item {
-        // The preview ends with the slider too, should it leave mid-drag (relinked, scrolled away): never left on.
-        val dragging by rememberUpdatedState(onDragging)
-        DisposableEffect(Unit) { onDispose { dragging(false) } }
-        SettingSlider(
+        DraftSlider(
             label = stringResource(R.string.screen_off_brightness_label),
             value = screenOff,
             range = Ranges.brightness,
-            valueText = { stringResource(R.string.value_percent, (it * 100).roundToInt()) },
-            onPreview = { v ->
-                onDragging(true)
-                editor.preview { it.copy(screenOffBrightness = v) }
-            },
-            onCommit = { v ->
-                onDragging(false)
-                editor.persist { it.copy(screenOffBrightness = v) }
-            },
+            valueText = SliderText.percent,
+            editor = editor,
+            set = { copy(screenOffBrightness = it) },
+            onDragging = onDragging,
         )
     }
 }

@@ -10,14 +10,7 @@ class StartRouteTest {
 
     @Test
     fun theAppOpensOnSetupUntilItIsFinished() {
-        assertNull(startRoute(null), "not read yet: nothing drawn, so Home never flashes first")
-        assertEquals(Routes.SETUP, startRoute(UiPrefs()))
-        assertEquals(Routes.HOME, startRoute(UiPrefs(setupDone = true)))
-    }
-
-    @Test
-    fun theStartIsChosenOnceTheyAreRead() {
-        assertNull(startRoute(pinned = null, prefs = null))
+        assertNull(startRoute(pinned = null, prefs = null), "not read yet: nothing drawn, so Home never flashes first")
         assertEquals(Routes.SETUP, startRoute(pinned = null, prefs = UiPrefs()))
         assertEquals(Routes.HOME, startRoute(pinned = null, prefs = UiPrefs(setupDone = true)))
     }

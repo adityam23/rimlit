@@ -1,7 +1,7 @@
 package app.rimlit.ui.setup
 
 import app.rimlit.permissions.PermissionKind
-import app.rimlit.permissions.PermissionStatus
+import app.rimlit.permissions.statusesMissing
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -9,10 +9,7 @@ import kotlin.test.assertNull
 /** The guided first launch's order, and how each step moves on. */
 class SetupStepTest {
 
-    private fun statuses(vararg missing: PermissionKind) =
-        PermissionKind.entries.map { PermissionStatus(it, granted = it !in missing) }
-
-    private val none = statuses(*PermissionKind.entries.toTypedArray())
+    private val none = statusesMissing(*PermissionKind.entries.toTypedArray())
 
     @Test
     fun theStepsRunInTheDesignedOrder() {
@@ -31,10 +28,10 @@ class SetupStepTest {
     @Test
     fun onlyNotificationAccessHasNoWayPast() {
         assertEquals(Onward.WAIT, SetupStep.NOTIFICATION_ACCESS.onward(none))
-        assertEquals(Onward.NEXT, SetupStep.NOTIFICATION_ACCESS.onward(statuses()))
+        assertEquals(Onward.NEXT, SetupStep.NOTIFICATION_ACCESS.onward(statusesMissing()))
         for (step in listOf(SetupStep.ON_SCREEN, SetupStep.SCREEN_OFF, SetupStep.BATTERY)) {
             assertEquals(Onward.NOT_NOW, step.onward(none), "$step can be put off")
-            assertEquals(Onward.NEXT, step.onward(statuses()), "$step granted: shown, then Next")
+            assertEquals(Onward.NEXT, step.onward(statusesMissing()), "$step granted: shown, then Next")
         }
         assertEquals(Onward.START, SetupStep.WELCOME.onward(none))
         assertEquals(Onward.NEXT, SetupStep.DEVICE_FIT.onward(none))
@@ -45,9 +42,9 @@ class SetupStepTest {
 
     @Test
     fun eitherOverlayGlowsOnScreenButTheScreenOffWakeNeedsBothGrants() {
-        assertEquals(Onward.NEXT, SetupStep.ON_SCREEN.onward(statuses(PermissionKind.OVERLAY)))
-        assertEquals(Onward.NEXT, SetupStep.ON_SCREEN.onward(statuses(PermissionKind.ACCESSIBILITY)))
-        assertEquals(Onward.NOT_NOW, SetupStep.SCREEN_OFF.onward(statuses(PermissionKind.FULL_SCREEN_INTENT)))
-        assertEquals(Onward.NOT_NOW, SetupStep.SCREEN_OFF.onward(statuses(PermissionKind.NOTIFICATIONS)))
+        assertEquals(Onward.NEXT, SetupStep.ON_SCREEN.onward(statusesMissing(PermissionKind.OVERLAY)))
+        assertEquals(Onward.NEXT, SetupStep.ON_SCREEN.onward(statusesMissing(PermissionKind.ACCESSIBILITY)))
+        assertEquals(Onward.NOT_NOW, SetupStep.SCREEN_OFF.onward(statusesMissing(PermissionKind.FULL_SCREEN_INTENT)))
+        assertEquals(Onward.NOT_NOW, SetupStep.SCREEN_OFF.onward(statusesMissing(PermissionKind.NOTIFICATIONS)))
     }
 }

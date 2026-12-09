@@ -40,6 +40,7 @@ import app.rimlit.permissions.Permissions
 import app.rimlit.ui.DeviceFit
 import app.rimlit.ui.PillPosition
 import app.rimlit.ui.components.SettingsList
+import app.rimlit.ui.rememberSettingsDraft
 import app.rimlit.ui.title
 
 /**
@@ -50,17 +51,19 @@ import app.rimlit.ui.title
 @Composable
 fun SetupScreen(viewModel: MainViewModel, onFinish: (customiseLookId: String?) -> Unit, modifier: Modifier = Modifier) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val editor = rememberSettingsDraft(settings, viewModel::update)
     val statuses by viewModel.permissions.collectAsStateWithLifecycle()
     val testPostable by viewModel.testPostable.collectAsStateWithLifecycle()
     val overlayFallback by viewModel.overlayFallback.collectAsStateWithLifecycle()
     // Settled as the screen opens (the stored preferences are read by then: the app draws nothing before), so
     // finishing the first run doesn't make it a rerun.
-    val run = rememberSaveable(saver = RunSaver) { SetupRun.of(viewModel.storedUiPrefs.value) }
+    val run = rememberSaveable(saver = enumSaver<SetupRun>()) { SetupRun.of(viewModel.storedUiPrefs.value) }
     // The id a rerun adds its look under, so picking again replaces that look rather than adding another.
     val addedId = rememberSaveable { newLookId() }
-    var step by rememberSaveable(stateSaver = StepSaver) { mutableStateOf(SetupStep.WELCOME) }
+    var step by rememberSaveable(stateSaver = enumSaver<SetupStep>()) { mutableStateOf(SetupStep.WELCOME) }
     // The premade picked for the first look, applied on moving on; null keeps the default look as it is.
-    var picked by rememberSaveable(stateSaver = PremadeSaver) { mutableStateOf<Premade?>(null) }
+    var pickedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val picked = pickedName.toEnumOrNull<Premade>()
     var customise by rememberSaveable { mutableStateOf(false) }
     // Set once Finish is tapped, so a second tap before leaving doesn't finish twice.
     var finished by rememberSaveable { mutableStateOf(false) }
@@ -77,7 +80,7 @@ fun SetupScreen(viewModel: MainViewModel, onFinish: (customiseLookId: String?) -
     val onOnward = {
         if (step == SetupStep.FIRST_LOOK && pickedLook != null) {
             viewModel.pickFirstLook(run, pickedLook, addedId)
-            picked = null
+            pickedName = null
         }
         val next = step.next
         if (next != null) {
@@ -92,7 +95,7 @@ fun SetupScreen(viewModel: MainViewModel, onFinish: (customiseLookId: String?) -
     val onTest = { player.play(play, settings.previewSpec()) }
     // A pick, or the same pick again, plays the look it picks: a preview, as it isn't the notifications' look yet.
     val onPick = { premade: Premade? ->
-        picked = premade
+        pickedName = premade?.name
         val spec = if (premade == null) settings.previewSpec() else settings.previewSpec(premade)
         player.play(previewPlay(statuses, overlayFallback), spec)
     }
@@ -103,9 +106,9 @@ fun SetupScreen(viewModel: MainViewModel, onFinish: (customiseLookId: String?) -
         when (step) {
             SetupStep.WELCOME -> frame { welcomeItems(settings) }
 
-            SetupStep.DEVICE_FIT -> DeviceFit(settings, viewModel::update) { fitItems -> frame(fitItems) }
+            SetupStep.DEVICE_FIT -> DeviceFit(editor) { fitItems -> frame(fitItems) }
 
-            SetupStep.PILL -> PillPosition(settings, viewModel::update) { pillItems -> frame(pillItems) }
+            SetupStep.PILL -> PillPosition(editor) { pillItems -> frame(pillItems) }
 
             SetupStep.FIRST_LOOK -> frame {
                 val canPick = run.canPick(settings, addedId)
@@ -129,14 +132,8 @@ private fun MainViewModel.pickFirstLook(run: SetupRun, picked: Pair<Premade, Str
     update { run.picking(it, premade, name, addedId) ?: it }
 }
 
-/** Saves a step by name; one an update renamed or dropped restores as the welcome. */
-private val StepSaver = Saver<SetupStep, String>(save = { it.name }, restore = { it.toEnumOrNull<SetupStep>() })
-
-/** Saves the run by name; one an update renamed or dropped is settled again from the stored preferences. */
-private val RunSaver = Saver<SetupRun, String>(save = { it.name }, restore = { it.toEnumOrNull<SetupRun>() })
-
-/** Saves the picked premade by name, none unsaved; one an update renamed or dropped restores as none. */
-private val PremadeSaver = Saver<Premade?, String>(save = { it?.name }, restore = { it.toEnumOrNull<Premade>() })
+private inline fun <reified E : Enum<E>> enumSaver() =
+    Saver<E, String>(save = { it.name }, restore = { it.toEnumOrNull<E>() })
 
 /**
  * A step's page: how far along the flow it is, its [items], then back (but on the first step) and the way on, as

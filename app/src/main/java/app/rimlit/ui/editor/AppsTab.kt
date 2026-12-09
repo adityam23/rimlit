@@ -50,7 +50,6 @@ internal fun LazyListScope.appsTab(editor: LookEditorState) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
-                trailing = {},
             )
             return@items
         }

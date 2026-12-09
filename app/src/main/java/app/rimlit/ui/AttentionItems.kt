@@ -1,20 +1,16 @@
 package app.rimlit.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
@@ -27,6 +23,8 @@ import app.rimlit.permissions.Need
 import app.rimlit.permissions.PermissionKind
 import app.rimlit.ui.components.NavCard
 import app.rimlit.ui.components.SectionTitle
+import app.rimlit.ui.components.StatusLabel
+import app.rimlit.ui.components.WholeSheet
 
 /** [attentions] under [title] as compact rows, each opening its sheet ([onOpen]); nothing at all for none. */
 internal fun LazyListScope.attentionItems(title: Int, attentions: List<Attention>, onOpen: (Attention) -> Unit) {
@@ -56,41 +54,29 @@ internal fun AttentionSheet(
     onClose: () -> Unit,
 ) {
     attention ?: return
-    // Short enough to show whole: half open, its buttons would be out of sight.
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 24.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(attention.title(), style = MaterialTheme.typography.headlineSmall)
-            NeedLabel(attention.need)
-            Text(
-                attention.explanation(),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                if (onNotNow != null && attention.dismissible) {
-                    TextButton(
-                        onClick = {
-                            onNotNow(attention)
-                            onClose()
-                        },
-                    ) { Text(stringResource(R.string.attention_not_now)) }
-                }
-                Button(
+    WholeSheet(onDismiss = onClose, modifier = Modifier.padding(horizontal = 24.dp)) {
+        Text(attention.title(), style = MaterialTheme.typography.headlineSmall)
+        NeedLabel(attention.need)
+        Text(
+            attention.explanation(),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            if (onNotNow != null && attention.dismissible) {
+                TextButton(
                     onClick = {
-                        onOpenSettings(attention.kind)
+                        onNotNow(attention)
                         onClose()
                     },
-                ) { Text(stringResource(R.string.attention_open_settings)) }
+                ) { Text(stringResource(R.string.attention_not_now)) }
             }
+            Button(
+                onClick = {
+                    onOpenSettings(attention.kind)
+                    onClose()
+                },
+            ) { Text(stringResource(R.string.attention_open_settings)) }
         }
     }
 }
@@ -98,14 +84,13 @@ internal fun AttentionSheet(
 /** How much glows depend on it: "Required" or "Recommended", in its colour. */
 @Composable
 internal fun NeedLabel(need: Need) {
-    Text(
+    StatusLabel(
         text = stringResource(
             when (need) {
                 Need.REQUIRED -> R.string.status_needed
                 Need.RECOMMENDED -> R.string.status_recommended
             },
         ),
-        style = MaterialTheme.typography.labelLarge,
         color = need.color(),
     )
 }

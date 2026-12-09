@@ -1,19 +1,19 @@
 package app.rimlit.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import app.rimlit.model.GlowSettings
-import app.rimlit.model.Look
+import app.rimlit.ui.components.SettingSlider
 import kotlinx.coroutines.Job
 
 internal typealias SettingsEdit = (GlowSettings) -> GlowSettings
-
-/** The settings edit that applies [edit] to this look. */
-internal fun Look.edit(edit: (Look) -> Look): SettingsEdit = { it.updateLook(id, edit) }
 
 /**
  * A screen's in-memory settings, changed by [preview] (re-renders only, mid-drag), [persist] (writes only, once the
@@ -56,4 +56,38 @@ internal fun rememberSettingsDraft(saved: GlowSettings, save: (SettingsEdit) -> 
     val draft = remember { SettingsDraft(saved, save) }
     LaunchedEffect(saved) { draft.follow(saved) }
     return draft
+}
+
+@Composable
+internal fun DraftSlider(
+    label: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    valueText: @Composable (Float) -> String,
+    editor: SettingsDraft,
+    set: GlowSettings.(Float) -> GlowSettings,
+    modifier: Modifier = Modifier,
+    onDragging: (Boolean) -> Unit = {},
+    steps: Int = 0,
+    snap: (Float) -> Float = { it },
+) {
+    val dragging by rememberUpdatedState(onDragging)
+    DisposableEffect(Unit) { onDispose { dragging(false) } }
+    SettingSlider(
+        label = label,
+        value = value,
+        range = range,
+        valueText = valueText,
+        onPreview = { v ->
+            onDragging(true)
+            editor.preview { it.set(v) }
+        },
+        onCommit = { v ->
+            onDragging(false)
+            editor.persist { it.set(v) }
+        },
+        modifier = modifier,
+        steps = steps,
+        snap = snap,
+    )
 }

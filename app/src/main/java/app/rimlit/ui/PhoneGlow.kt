@@ -36,8 +36,8 @@ internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp 
     }
     Box(
         modifier = modifier
-            .size(width = width, height = width * PHONE_ASPECT)
-            .clip(RoundedCornerShape(width / 8))
+            .phoneSize(width)
+            .clip(RoundedCornerShape(phoneCorner(width)))
             .background(Color.Black),
     ) {
         EdgeGlow(
@@ -48,6 +48,10 @@ internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp 
         )
     }
 }
+
+internal fun Modifier.phoneSize(width: Dp): Modifier = size(width = width, height = width * PHONE_ASPECT)
+
+internal fun phoneCorner(width: Dp): Dp = width / 8
 
 /** [premade] untouched, in a [PhoneGlow], as these [settings] would play it. */
 @Composable

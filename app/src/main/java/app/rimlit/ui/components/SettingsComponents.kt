@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.permissions.OverlayFallback
+import kotlin.math.roundToInt
 
 /** Standard screen chrome: centered title, optional back arrow, and the screen's own [actions]. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -314,6 +315,12 @@ fun SettingSlider(
     }
 }
 
+object SliderText {
+    val dp: @Composable (Float) -> String = { stringResource(R.string.value_dp, it.roundToInt()) }
+    val percent: @Composable (Float) -> String = { stringResource(R.string.value_percent, (it * 100).roundToInt()) }
+    val multiplier: @Composable (Float) -> String = { stringResource(R.string.value_multiplier, it) }
+}
+
 /**
  * The two full-size previews, the on-screen overlay and the lock-screen glow, then a real test notification
  * ([onSendTest]). [fallback]: why the on-screen one doesn't get the accessibility overlay, so a note says what the user
@@ -332,10 +339,8 @@ fun PreviewButtons(
             Text(stringResource(R.string.preview_unlocked))
         }
         if (fallback != null) {
-            Text(
+            NoteText(
                 text = stringResource(fallback.previewHintRes, stringResource(R.string.accessibility_service_label)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         OutlinedButton(onClick = onPreviewLockScreen, modifier = Modifier.fillMaxWidth()) {
