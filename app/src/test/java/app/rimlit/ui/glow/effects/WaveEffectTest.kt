@@ -2,15 +2,17 @@ package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.CutoutRing
 import app.rimlit.ui.glow.RoundRect
+import app.rimlit.ui.glow.TAU
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.sin
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class WaveEffectTest {
 
-    private val length = 5_900f
+    private val length = OUTLINE_LENGTH
     private val amplitude = 22f
 
     @Test
@@ -144,4 +146,7 @@ class WaveEffectTest {
         }
         return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0
     }
+
+    private fun waveOffset(distance: Float, length: Float, waves: Int, phase: Float, amplitude: Float): Float =
+        amplitude * (1f + sin(TAU * (waves * distance / length - phase)))
 }

@@ -1,7 +1,7 @@
 package app.rimlit.ui.glow.particles
 
 import app.rimlit.engine.fadesFor
-import kotlin.math.floor
+import app.rimlit.ui.glow.MILLIS_PER_SECOND
 import kotlin.math.min
 
 /**
@@ -34,7 +34,7 @@ internal class ParticleTimeline(
     val cycle: Float = spawnEnd + fadeOutSeconds
 
     /** [t] (seconds since the first frame, at least 0) within the current repetition. */
-    fun local(t: Float): Float = t - cycle * floor(t / cycle)
+    fun local(t: Float): Float = t.mod(cycle)
 
     /**
      * Every particle's opacity at [t] seconds since the first frame. A surface's host fades its whole glow, particles
@@ -53,9 +53,5 @@ internal class ParticleTimeline(
         val fadingIn = local / fadeInSeconds
         val fadingOut = (cycle - local) / fadeOutSeconds
         return min(fadingIn, fadingOut).coerceIn(0f, 1f)
-    }
-
-    private companion object {
-        const val MILLIS_PER_SECOND = 1_000f
     }
 }

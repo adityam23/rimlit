@@ -67,6 +67,9 @@ internal class GlowOutline(val geometry: GlowGeometry, val key: GlowLayoutKey) {
         }
     }
 
+    fun fit(thicknesses: Float, glows: Float, share: Float): Float =
+        geometry.shape.fit(key.thicknessPx, key.glowPx, thicknesses, glows, share)
+
     private val parts = HashMap<OutlinePart<*>, Any>()
 
     /** This outline's [part], built on first use. Main thread only. */

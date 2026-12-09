@@ -87,7 +87,7 @@ internal class RoundRect(
     /** Starts at the start of the top side; the normal points inside. */
     override fun pointAt(distance: Float, point: FloatArray) {
         val length = perimeter
-        var rest = (distance % length + length) % length
+        var rest = distance.mod(length)
         for (side in 0 until 4) {
             // Along the side, then round the corner after it.
             val corner = (side + 1) % 4

@@ -1,7 +1,6 @@
 package app.rimlit.ui.glow
 
 import android.graphics.Path
-import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -52,7 +51,7 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
             normalDegrees[i] = Math.toDegrees(atan2(normalY[i], normalX[i]).toDouble()).toFloat()
         }
         for (i in 0 until corners) {
-            val turn = ((normalDegrees[(i + 1) % corners] - normalDegrees[i]) % FULL_TURN + FULL_TURN) % FULL_TURN
+            val turn = (normalDegrees[(i + 1) % corners] - normalDegrees[i]).mod(FULL_TURN)
             turnDegrees[i] = if (corners == 1) FULL_TURN else turn
         }
     }
@@ -81,11 +80,11 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
     }
 
     /** The hull's sides and a whole turn of [radius]. */
-    override val perimeter: Float = sideLengths.sum() + 2f * PI.toFloat() * radius
+    override val perimeter: Float = sideLengths.sum() + TAU * radius
 
     /** Starts at the start of the first hull side; the normal points out. */
     override fun pointAt(distance: Float, point: FloatArray) {
-        var rest = (distance % perimeter + perimeter) % perimeter
+        var rest = distance.mod(perimeter)
         for (i in 0 until corners) {
             // Along the side, then round the corner after it.
             val next = (i + 1) % corners

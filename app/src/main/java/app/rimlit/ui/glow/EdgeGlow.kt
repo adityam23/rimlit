@@ -116,7 +116,6 @@ private fun rememberFrameSeconds(running: Boolean, maxFps: Int?): State<Float> {
 }
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
-private const val MILLIS_PER_SECOND = 1_000f
 
 /** Share of a capped frame interval the clock wakes early by, so the frame after it isn't a vsync late. */
 private const val FRAME_JITTER = 0.12f

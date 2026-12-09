@@ -4,7 +4,6 @@ import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.Shader
 import app.rimlit.ui.glow.OutlineShape
-import kotlin.math.floor
 
 /** Journeys each ring completes per second at speed 1. */
 private const val ECHOES_PER_SECOND = 0.5f
@@ -33,8 +32,7 @@ private const val STILL_PROGRESS = 0.4f
  */
 internal class EchoEffect(private val brush: OutlineBrush) : GlowEffectPainter {
     private val shape = brush.geometry.shape
-    private val reach =
-        shape.fit(brush.thicknessPx * REACH_THICKNESSES + brush.glowPx * REACH_GLOWS, MAX_REACH_SHARE)
+    private val reach = brush.outline.fit(REACH_THICKNESSES, REACH_GLOWS, MAX_REACH_SHARE)
     private val ring = Path()
 
     override fun draw(canvas: Canvas, t: Float) {
@@ -43,10 +41,9 @@ internal class EchoEffect(private val brush: OutlineBrush) : GlowEffectPainter {
         if (brush.still) {
             drawRing(canvas, STILL_PROGRESS, palette)
         } else {
-            val cycle = t * ECHOES_PER_SECOND * brush.spec.speed
+            val cycle = brush.cycles(t, ECHOES_PER_SECOND)
             for (i in 0 until RINGS) {
-                val progress = cycle + i.toFloat() / RINGS
-                drawRing(canvas, progress - floor(progress), palette)
+                drawRing(canvas, (cycle + i.toFloat() / RINGS).mod(1f), palette)
             }
         }
     }

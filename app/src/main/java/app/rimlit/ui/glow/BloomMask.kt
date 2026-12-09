@@ -43,7 +43,7 @@ internal class BloomMask(geometry: GlowGeometry, width: Float, height: Float, st
         bitmap = area.takeIf { !it.isEmpty }?.let { render(geometry, it, strokePx, blurPx) }
         // Along the straight edges the halo ends `reach` in from the bounds. Corners curve inward by at most
         // their radius, so near them it ends within reach + radius; each corner square is that size.
-        val corner = reach + geometry.cornerRadius
+        val corner = reach + geometry.shape.cornerRadius
         val bounds = geometry.bounds
         destinations = if (bounds.width() > 2f * corner && bounds.height() > 2f * corner) {
             // Edge strip inner sides and corner square inner sides, rounded outward so no halo pixel is lost.
@@ -79,10 +79,7 @@ internal class BloomMask(geometry: GlowGeometry, width: Float, height: Float, st
     }
 
     private fun render(geometry: GlowGeometry, area: Rect, strokePx: Float, blurPx: Float): Bitmap {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = strokePx
-            strokeJoin = Paint.Join.ROUND
+        val paint = roundStrokePaint(Paint.ANTI_ALIAS_FLAG, strokePx).apply {
             maskFilter = BlurMaskFilter(blurPx, BlurMaskFilter.Blur.NORMAL)
         }
         return createBitmap(area.width(), area.height(), Bitmap.Config.ALPHA_8).also {

@@ -1,7 +1,6 @@
 package app.rimlit.ui.glow
 
 import android.graphics.Matrix
-import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.RectF
@@ -115,11 +114,7 @@ internal fun Path.polygon(): FloatArray {
 internal fun cutoutGeometry(cutout: Cutout, gapPx: Float, strokePx: Float): GlowGeometry {
     val pad = gapPx + strokePx / 2f
     val hole = cutout.path()
-    val grow = Paint().apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f * pad
-        strokeJoin = Paint.Join.ROUND
-    }
+    val grow = roundStrokePaint(0, 2f * pad)
     val ring = Path().apply {
         grow.getFillPath(hole, this)
         op(hole, Path.Op.UNION)

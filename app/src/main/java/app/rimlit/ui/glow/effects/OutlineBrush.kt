@@ -2,11 +2,9 @@ package app.rimlit.ui.glow.effects
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.ComposeShader
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
@@ -17,8 +15,9 @@ import app.rimlit.ui.glow.GlowOutline
 import app.rimlit.ui.glow.PaletteFlow
 import app.rimlit.ui.glow.Playback
 import app.rimlit.ui.glow.SideMask
-import kotlin.math.PI
-import kotlin.math.cos
+import app.rimlit.ui.glow.keptWhere
+import app.rimlit.ui.glow.raisedCosine
+import app.rimlit.ui.glow.roundStrokePaint
 
 /** Breathing rate of the pulse at speed 1, in cycles per second. */
 private const val PULSE_HZ = 0.7f
@@ -34,15 +33,12 @@ private const val FLOW_LOOPS_PER_SECOND = 0.12f
  * and mask; a frame allocates only the palette's shader and, under a mask, its cut.
  */
 internal class OutlineBrush(
-    val spec: GlowSpec,
+    private val spec: GlowSpec,
     private val playback: Playback,
     val outline: GlowOutline,
     sideMask: SideMask?,
 ) {
     val geometry: GlowGeometry get() = outline.geometry
-
-    /** Line thickness, from the outline's layout. */
-    val thicknessPx: Float get() = outline.key.thicknessPx
 
     /** Glow width (the halo's blur radius), from the outline's layout. */
     val glowPx: Float get() = outline.key.glowPx
@@ -54,10 +50,10 @@ internal class OutlineBrush(
     val solidColor: Int? = (spec.palette as? GlowPalette.Colors)?.argb?.singleOrNull()
 
     // Filtered, so a side mask's coarse bitmap is sampled smoothly.
-    private val core = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = thicknessPx
-        strokeJoin = Paint.Join.ROUND
+    private val core = roundStrokePaint(
+        Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG,
+        outline.key.thicknessPx,
+    ).apply {
         solidColor?.let { color = it }
     }
 
@@ -70,13 +66,15 @@ internal class OutlineBrush(
     private val sideCut = sideMask?.let { SideCut(it.shader, solidColor) }
 
     /** The palette's shader at time [t]; `null` for a solid color, which the paints already hold. */
-    fun palette(t: Float): Shader? = flow?.shader(phase = t * FLOW_LOOPS_PER_SECOND * spec.speed)
+    fun palette(t: Float): Shader? = flow?.shader(phase = cycles(t, FLOW_LOOPS_PER_SECOND))
+
+    fun cycles(t: Float, perSecond: Float): Float = t * perSecond * spec.speed
 
     /** Smooth breathing in [0.6, 1]; full and steady when still. */
     fun pulse(t: Float): Float = if (still) {
         1f
     } else {
-        0.6f + 0.4f * (0.5f - 0.5f * cos(2f * PI.toFloat() * PULSE_HZ * spec.speed * t))
+        0.6f + 0.4f * raisedCosine(cycles(t, PULSE_HZ))
     }
 
     /** Strokes the outline itself. */
@@ -117,7 +115,7 @@ private class SideCut(private val mask: Shader, solidColor: Int?) {
     /** The solid color, opaque (a paint's alpha replaces its color's), cut; `null` for a multicolor palette. */
     private val solid = solidColor?.let {
         val opaque = ColorUtils.setAlphaComponent(it, OPAQUE)
-        compose(LinearGradient(0f, 0f, 1f, 0f, opaque, opaque, Shader.TileMode.CLAMP))
+        LinearGradient(0f, 0f, 1f, 0f, opaque, opaque, Shader.TileMode.CLAMP).keptWhere(mask)
     }
 
     private var lastColor: Shader? = null
@@ -128,13 +126,10 @@ private class SideCut(private val mask: Shader, solidColor: Int?) {
         if (color == null) return checkNotNull(solid) { "Only a solid palette draws without a shader" }
         if (color !== lastColor) {
             lastColor = color
-            lastCut = compose(color)
+            lastCut = color.keptWhere(mask)
         }
         return checkNotNull(lastCut)
     }
-
-    /** DST_IN keeps [color] where the mask is opaque, as the blade's comet keeps its palette. */
-    private fun compose(color: Shader): Shader = ComposeShader(color, mask, PorterDuff.Mode.DST_IN)
 }
 
 private const val OPAQUE = 255

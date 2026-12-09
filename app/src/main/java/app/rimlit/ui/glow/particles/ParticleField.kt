@@ -2,6 +2,7 @@ package app.rimlit.ui.glow.particles
 
 import app.rimlit.model.ParticleMotion
 import app.rimlit.model.ParticleSpec
+import app.rimlit.ui.glow.TAU
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -172,7 +173,6 @@ internal class ParticleField(
     }
 
     private companion object {
-        const val TAU = 2f * PI.toFloat()
 
         /** How much shorter the nearest particle's life is than the farthest's: nearer ones move quicker. */
         const val NEAR_SPEEDUP = 0.25f

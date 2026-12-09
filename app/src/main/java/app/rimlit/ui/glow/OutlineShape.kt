@@ -46,3 +46,11 @@ internal sealed interface OutlineShape {
      */
     fun smoothedFor(reach: Float): OutlineShape
 }
+
+internal fun OutlineShape.fit(
+    thicknessPx: Float,
+    glowPx: Float,
+    thicknesses: Float,
+    glows: Float,
+    share: Float,
+): Float = fit(thicknessPx * thicknesses + glowPx * glows, share)

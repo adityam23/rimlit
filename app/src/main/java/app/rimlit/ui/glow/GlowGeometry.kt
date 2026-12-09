@@ -9,7 +9,6 @@ import android.view.RoundedCorner
 import android.view.View
 import app.rimlit.model.CustomCutout
 import app.rimlit.model.ScreenSide
-import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.min
 
@@ -19,9 +18,6 @@ import kotlin.math.min
  * cutout ring draws its exact outline (see [cutoutGeometry]). Built once per size/shape (never per frame).
  */
 internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().also { shape.trace(it, by = 0f) }) {
-
-    /** How far the corners of [path] curve in from its bounds, at most. */
-    val cornerRadius: Float get() = shape.cornerRadius
 
     private val measure = PathMeasure(path, true)
     val length: Float = measure.length
@@ -40,8 +36,8 @@ internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().als
     /** Angle around [center], in [0, 1), of the outline point at arc [distance] (any real; wraps). */
     fun angleAt(distance: Float): Float {
         pointAt(distance, pos)
-        val angle = atan2(pos[1] - center.y, pos[0] - center.x) / (2 * PI).toFloat()
-        return (angle + 1f) % 1f
+        val angle = atan2(pos[1] - center.y, pos[0] - center.x) / TAU
+        return angle.mod(1f)
     }
 
     /**
@@ -51,7 +47,7 @@ internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().als
      */
     fun distanceAt(turn: Float): Float {
         // How far an angle lies past [turn], in [0, 1): it wraps from near 1 to near 0 where the outline meets [turn].
-        fun past(angle: Float) = ((angle - turn) % 1f + 1f) % 1f
+        fun past(angle: Float) = (angle - turn).mod(1f)
         val sample = (0 until SAMPLES).first { past(sampleAngles[(it + 1) % SAMPLES]) < past(sampleAngles[it]) }
         var low = length * sample / SAMPLES
         var high = length * (sample + 1) / SAMPLES
@@ -62,12 +58,8 @@ internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().als
         return high % length
     }
 
-    /**
-     * Writes the outline point at arc [distance] (any real; wraps) into [position] as (x, y), and its unit tangent,
-     * clockwise on screen, into [tangent] unless `null`.
-     */
-    fun pointAt(distance: Float, position: FloatArray, tangent: FloatArray? = null) {
-        measure.getPosTan((distance % length + length) % length, position, tangent)
+    fun pointAt(distance: Float, position: FloatArray) {
+        measure.getPosTan(distance.mod(length), position, null)
     }
 
     companion object {

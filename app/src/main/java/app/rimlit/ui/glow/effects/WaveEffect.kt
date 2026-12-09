@@ -4,7 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Path
 import app.rimlit.ui.glow.OutlinePart
 import app.rimlit.ui.glow.OutlineShape
-import kotlin.math.PI
+import app.rimlit.ui.glow.TAU
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -51,7 +51,7 @@ internal class WaveEffect(private val brush: OutlineBrush) : GlowEffectPainter {
         if (brush.still) {
             brush.drawOutline(canvas, palette, 1f)
         } else {
-            bend(phase = t * WAVES_PER_SECOND * brush.spec.speed)
+            bend(phase = brush.cycles(t, WAVES_PER_SECOND))
             brush.drawPath(canvas, path, palette, 1f)
         }
     }
@@ -67,13 +67,6 @@ internal class WaveEffect(private val brush: OutlineBrush) : GlowEffectPainter {
 /** Whole waves around an outline [length] long, each about [wavelength]: a whole number, so the ripple joins up. */
 internal fun waveCount(length: Float, wavelength: Float): Int =
     (length / wavelength.coerceAtLeast(1f)).roundToInt().coerceAtLeast(MIN_WAVES)
-
-/**
- * How far the wave sits off the outline toward the open side at arc [distance], with [waves] whole waves around an
- * outline [length] long, travelled [phase] waves along: in [0, 2 × [amplitude]], and the same at 0 and [length].
- */
-internal fun waveOffset(distance: Float, length: Float, waves: Int, phase: Float, amplitude: Float): Float =
-    amplitude * (1f + sin(2f * PI.toFloat() * (waves * distance / length - phase)))
 
 /**
  * The line a wave of [amplitude] bends along [shape]: points evenly spaced around it, each with its unit normal toward
@@ -107,18 +100,14 @@ internal class WaveTrack(shape: OutlineShape, val amplitude: Float) {
             y[i] = point[1]
             normalX[i] = point[2]
             normalY[i] = point[3]
-            val angle = 2f * PI.toFloat() * waves * i / count
+            val angle = TAU * waves * i / count
             sinAt[i] = sin(angle)
             cosAt[i] = cos(angle)
         }
     }
 
-    /**
-     * Hands each point of the line bent into the wave [phase] waves along to [to], in order round the track: the
-     * [waveOffset] at each point, from one sine and cosine per frame (sin(a − p) = sin a cos p − cos a sin p).
-     */
     inline fun bend(phase: Float, to: (index: Int, x: Float, y: Float) -> Unit) {
-        val shift = 2f * PI.toFloat() * phase
+        val shift = TAU * phase
         val sinShift = sin(shift)
         val cosShift = cos(shift)
         for (i in 0 until count) {
@@ -129,6 +118,5 @@ internal class WaveTrack(shape: OutlineShape, val amplitude: Float) {
 }
 
 private val Track = OutlinePart {
-    val amplitude = it.geometry.shape.fit(it.key.thicknessPx * AMPLITUDE_THICKNESSES, MAX_AMPLITUDE_SHARE)
-    WaveTrack(it.geometry.shape, amplitude)
+    WaveTrack(it.geometry.shape, amplitude = it.fit(AMPLITUDE_THICKNESSES, glows = 0f, MAX_AMPLITUDE_SHARE))
 }

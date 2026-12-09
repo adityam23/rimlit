@@ -6,11 +6,10 @@ import android.graphics.SweepGradient
 import androidx.core.graphics.ColorUtils
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.vividColor
-import kotlin.math.floor
 
 /** Color of [palette] at outline position [t] (any real; wraps every 1.0), so gradients loop seamlessly. */
 internal fun GlowPalette.colorAt(t: Float): Int {
-    val u = t - floor(t)
+    val u = t.mod(1f)
     return when (this) {
         GlowPalette.Rainbow -> vividColor(u * 360f)
 
@@ -18,7 +17,7 @@ internal fun GlowPalette.colorAt(t: Float): Int {
             if (argb.size == 1) return argb[0]
             val x = u * argb.size
             val i = x.toInt() % argb.size
-            ColorUtils.blendARGB(argb[i], argb[(i + 1) % argb.size], x - floor(x))
+            ColorUtils.blendARGB(argb[i], argb[(i + 1) % argb.size], x.mod(1f))
         }
     }
 }
