@@ -17,11 +17,9 @@ import kotlin.test.assertTrue
  */
 class SideLightTest {
 
-    /** A 1080 × 1920 screen edge with 100 px top corners and 60 px bottom corners. */
-    private val screen = RoundRect(0f, 0f, 1080f, 1920f, floatArrayOf(100f, 100f, 60f, 60f))
     private val taper = 50f
 
-    private fun light(vararg sides: ScreenSide) = SideLight(screen, sides.toSet(), taper)
+    private fun light(vararg sides: ScreenSide) = SideLight(SCREEN_EDGE, sides.toSet(), taper)
 
     // On the outline, a point near each corner (inside its curve) and each side's midpoint.
     private val topLeft = 10f to 10f
@@ -41,7 +39,7 @@ class SideLightTest {
 
     @Test
     fun aFadeNeedsALength() {
-        assertFailsWith<IllegalArgumentException> { SideLight(screen, setOf(TOP), 0f) }
+        assertFailsWith<IllegalArgumentException> { SideLight(SCREEN_EDGE, setOf(TOP), 0f) }
     }
 
     @Test

@@ -30,9 +30,9 @@ class GlitterEffectTest {
 
     @Test
     fun aLongOutlineKeepsTheWantedSparkleSize() {
-        val radius = sparkleRadius(wanted = 20f, length = 5_900f)
+        val radius = sparkleRadius(wanted = 20f, length = OUTLINE_LENGTH)
         assertEquals(20f, radius)
-        assertEquals(118, sparkleCount(radius, length = 5_900f))
+        assertEquals(118, sparkleCount(radius, length = OUTLINE_LENGTH))
     }
 
     @Test

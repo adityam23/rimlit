@@ -17,19 +17,16 @@ class RoundRectTest {
     private val bounds = FloatArray(4)
     private val radii = FloatArray(8)
 
-    /** A 1080 × 1920 screen edge with 100 px top corners and 60 px bottom corners. */
-    private val screen = RoundRect(0f, 0f, 1080f, 1920f, floatArrayOf(100f, 100f, 60f, 60f))
-
     @Test
     fun anUnchangedShapeKeepsItsBoundsAndCorners() {
-        assertTrue(screen.offset(0f, bounds, radii))
+        assertTrue(SCREEN_EDGE.offset(0f, bounds, radii))
         assertContentEquals(floatArrayOf(0f, 0f, 1080f, 1920f), bounds)
         assertContentEquals(floatArrayOf(100f, 100f, 100f, 100f, 60f, 60f, 60f, 60f), radii)
     }
 
     @Test
     fun aRingInsideTheEdgeShrinksItsSidesAndCornersAlike() {
-        assertTrue(screen.offset(-80f, bounds, radii))
+        assertTrue(SCREEN_EDGE.offset(-80f, bounds, radii))
         assertContentEquals(floatArrayOf(80f, 80f, 1000f, 1840f), bounds)
         // Corners tighter than the inset turn square, as an exact inset does.
         assertContentEquals(floatArrayOf(20f, 20f, 20f, 20f, 0f, 0f, 0f, 0f), radii)
@@ -52,17 +49,17 @@ class RoundRectTest {
 
     @Test
     fun aRingThatShrinksAwayIsNotDrawn() {
-        assertFalse(screen.offset(-540f, bounds, radii))
-        assertFalse(screen.offset(-600f, bounds, radii))
+        assertFalse(SCREEN_EDGE.offset(-540f, bounds, radii))
+        assertFalse(SCREEN_EDGE.offset(-600f, bounds, radii))
     }
 
     @Test
     fun anOffsetShapeFollowsTheSameRule() {
-        val inset = assertNotNull(screen.offset(-80f))
+        val inset = assertNotNull(SCREEN_EDGE.offset(-80f))
         assertContentEquals(floatArrayOf(80f, 80f, 1000f, 1840f), inset.sides)
         assertContentEquals(floatArrayOf(20f, 20f, 0f, 0f), inset.cornerRadii)
-        assertContentEquals(floatArrayOf(100f, 100f, 60f, 60f), screen.cornerRadii, "the original is untouched")
-        assertNull(screen.offset(-540f))
+        assertContentEquals(floatArrayOf(100f, 100f, 60f, 60f), SCREEN_EDGE.cornerRadii, "the original is untouched")
+        assertNull(SCREEN_EDGE.offset(-540f))
     }
 
     @Test
@@ -81,7 +78,7 @@ class RoundRectTest {
 
     @Test
     fun aSizeFitsWithinAShareOfTheShorterSide() {
-        assertEquals(30f, screen.fit(30f, share = 0.2f), "the screen edge has room")
+        assertEquals(30f, SCREEN_EDGE.fit(30f, share = 0.2f), "the screen edge has room")
         val ring = RoundRect(500f, 30f, 580f, 70f, FloatArray(4) { 20f })
         assertEquals(8f, ring.fit(30f, share = 0.2f), "a small outline caps it at a share of its 40 px height")
     }
@@ -120,10 +117,6 @@ class RoundRectTest {
         assertPoint(floatArrayOf(100f, 20f, -1f, 0f), point, "on the right side")
         square.pointAt(299f, point)
         assertPoint(floatArrayOf(0f, 1f, 1f, 0f), point, "on the left side, just before the start")
-    }
-
-    private fun assertPoint(expected: FloatArray, actual: FloatArray, message: String) {
-        for (i in expected.indices) assertEquals(expected[i], actual[i], 1e-3f, "$message [$i]")
     }
 }
 
