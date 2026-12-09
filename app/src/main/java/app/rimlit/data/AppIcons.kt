@@ -1,7 +1,10 @@
 package app.rimlit.data
 
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
+import android.os.UserHandle
 import android.util.Log
 import android.util.LruCache
 import androidx.core.graphics.drawable.toBitmap
@@ -10,18 +13,19 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "AppIcons"
 
-/**
- * [packageName]'s icon, rasterised to a [sizePx] square here so a broken one fails now rather than mid-draw; `null`
- * when the app is gone (uninstalled, or not visible to Rimlit) or its icon doesn't load. Its resources are untrusted
- * input, and no failure of theirs may take down the process (the listener with it). The notification colours load the
- * icon at its own size, under their own untrusted-load guard (`NotificationColorExtractor`).
- */
-@Suppress("TooGenericExceptionCaught") // Untrusted input from any app: every failure falls back, none crashes.
 fun PackageManager.appIcon(packageName: String, sizePx: Int): Bitmap? = try {
-    getApplicationIcon(packageName).toBitmap(sizePx, sizePx)
+    rasterised(packageName, sizePx) { getApplicationIcon(packageName) }
 } catch (e: PackageManager.NameNotFoundException) {
     Log.w(TAG, "No icon for $packageName", e)
     null
+}
+
+fun PackageManager.appIcon(info: ApplicationInfo, user: UserHandle, sizePx: Int): Bitmap? =
+    rasterised(info.packageName, sizePx) { getUserBadgedIcon(getApplicationIcon(info), user) }
+
+@Suppress("TooGenericExceptionCaught")
+private inline fun rasterised(packageName: String, sizePx: Int, icon: () -> Drawable): Bitmap? = try {
+    icon().toBitmap(sizePx, sizePx)
 } catch (e: RuntimeException) {
     Log.w(TAG, "Skipping $packageName's broken icon", e)
     null

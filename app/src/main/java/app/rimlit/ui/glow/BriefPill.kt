@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import app.rimlit.GlowListenerService
 import app.rimlit.R
+import app.rimlit.data.appIcon
 import app.rimlit.engine.GlowState
 import app.rimlit.engine.PillApp
 import app.rimlit.engine.Surface
@@ -241,7 +241,7 @@ private data class AppLabel(val name: String, val icon: ImageBitmap?) {
             val owner = user ?: Process.myUserHandle()
             val info = applicationInfo(context, packageName, owner) ?: return AppLabel(packageName, icon = null)
             val name = pm.getUserBadgedLabel(pm.getApplicationLabel(info), owner).toString()
-            return AppLabel(name, icon(pm, info, owner, iconPx))
+            return AppLabel(name, pm.appIcon(info, owner, iconPx)?.asImageBitmap())
         }
 
         /**
@@ -259,19 +259,6 @@ private data class AppLabel(val name: String, val icon: ImageBitmap?) {
             null
         } catch (e: SecurityException) {
             Log.w(TAG, "Not allowed to look up $packageName in $user; the pill names its package", e)
-            null
-        }
-
-        /**
-         * [info]'s icon with [user]'s badge, or `null` if it can't be drawn. Another app's icon is untrusted input,
-         * as for palette extraction: whatever it throws, the pill only goes without it, rather than taking the
-         * process down.
-         */
-        @Suppress("TooGenericExceptionCaught")
-        private fun icon(pm: PackageManager, info: ApplicationInfo, user: UserHandle, px: Int): ImageBitmap? = try {
-            pm.getUserBadgedIcon(pm.getApplicationIcon(info), user).toBitmap(px, px).asImageBitmap()
-        } catch (e: RuntimeException) {
-            Log.w(TAG, "Can't draw ${info.packageName}'s icon", e)
             null
         }
     }
