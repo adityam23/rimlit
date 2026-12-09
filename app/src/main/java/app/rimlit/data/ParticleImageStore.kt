@@ -107,7 +107,7 @@ class ParticleImageStore(context: Context, private val io: CoroutineDispatcher =
 
     /**
      * Deletes every stored file but the images [keep] names, once past its grace ([UNUSED_IMAGE_GRACE_MS]). Only for
-     * [deleteUnusedParticleImages].
+     * [LookLibrary].
      */
     override suspend fun retainOnly(keep: Set<String>) = withContext(io) {
         val files = dir.listFiles() ?: return@withContext
@@ -174,14 +174,16 @@ internal fun isExportedImage(width: Int, height: Int, mimeType: String): Boolean
     width == PARTICLE_IMAGE_PX && height == PARTICLE_IMAGE_PX && mimeType == "image/png"
 
 /**
- * The size an image of [width] × [height] decodes at: scaled to fit a [side] square, keeping its shape; `null` when
- * its claimed size is empty or absurd (past [MAX_IMPORT_SIDE] or [MAX_IMPORT_PIXELS]), so it is never decoded.
+ * The size an image of [width] × [height] decodes at: scaled to fit a [PARTICLE_IMAGE_PX] square, keeping its
+ * shape; `null` when its claimed size is empty or absurd (past [MAX_IMPORT_SIDE] or [MAX_IMPORT_PIXELS]), so it is
+ * never decoded.
  */
-internal fun fittedSize(width: Int, height: Int, side: Int = PARTICLE_IMAGE_PX): Pair<Int, Int>? {
+internal fun fittedSize(width: Int, height: Int): Pair<Int, Int>? {
     if (width !in 1..MAX_IMPORT_SIDE || height !in 1..MAX_IMPORT_SIDE) return null
     if (width.toLong() * height > MAX_IMPORT_PIXELS) return null
-    val scale = min(side.toFloat() / width, side.toFloat() / height)
-    return (width * scale).roundToInt().coerceIn(1, side) to (height * scale).roundToInt().coerceIn(1, side)
+    val scale = min(PARTICLE_IMAGE_PX.toFloat() / width, PARTICLE_IMAGE_PX.toFloat() / height)
+    val fit = { length: Int -> (length * scale).roundToInt().coerceIn(1, PARTICLE_IMAGE_PX) }
+    return fit(width) to fit(height)
 }
 
 /**
