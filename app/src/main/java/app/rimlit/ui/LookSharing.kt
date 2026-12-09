@@ -53,8 +53,8 @@ internal class LookSharing(
     val pending: LookArchive?,
     private val onSend: (Sending, Set<String>) -> Unit,
     private val onOpen: () -> Unit,
-    val onImportPicked: (Set<String>) -> Unit,
-    val onCancelImport: () -> Unit,
+    private val onImportPicked: (Set<String>) -> Unit,
+    private val onCancelImport: () -> Unit,
 ) {
     /** Where the looks picked go: a file saved where the user says, or the share sheet. */
     enum class Sending { EXPORT, SHARE }
@@ -75,6 +75,10 @@ internal class LookSharing(
 
     /** Opens a look file to import, through the system file picker. */
     fun import() = onOpen()
+
+    fun importPicked(ids: Set<String>) = onImportPicked(ids)
+
+    fun cancelImport() = onCancelImport()
 
     /** Sends the looks [ids] where [sending] says. */
     fun send(ids: Set<String>) {
@@ -151,8 +155,8 @@ internal fun LookSharingDialogs(sharing: LookSharing, settings: GlowSettings) {
             looks = archive.looks,
             max = room,
             confirmLabel = stringResource(R.string.looks_import),
-            onConfirm = sharing.onImportPicked,
-            onDismiss = sharing.onCancelImport,
+            onConfirm = sharing::importPicked,
+            onDismiss = sharing::cancelImport,
         )
     }
 }

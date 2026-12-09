@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -14,10 +13,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +35,7 @@ import app.rimlit.model.looksDefaultFirst
 import app.rimlit.model.otherAppsSharingLook
 import app.rimlit.ui.components.LookLimitNote
 import app.rimlit.ui.components.NoteText
+import app.rimlit.ui.components.WholeSheet
 import app.rimlit.ui.editor.EditorTarget
 
 /**
@@ -60,33 +58,22 @@ internal fun AppLookSheet(
         onOpenEditor(target)
     }
     val current = settings.lookFor(app.packageName)
-    // Short enough to show whole: half open, its buttons would be out of sight.
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(bottom = 24.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            AppHeader(app, Modifier.padding(horizontal = 24.dp))
-            Text(
-                stringResource(R.string.app_look_glows_with),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
-            LookTiles(settings, current, onPick)
-            AppLookActions(
-                app = app,
-                current = current,
-                sharedWith = settings.otherAppsSharingLook(app.packageName),
-                canAdd = settings.canAddLook,
-                onEdit = { open(EditorTarget.Edit(it.id)) },
-                onNew = { picking = true },
-            )
-        }
+    WholeSheet(onDismiss = onClose) {
+        AppHeader(app, Modifier.padding(horizontal = 24.dp))
+        Text(
+            stringResource(R.string.app_look_glows_with),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+        LookTiles(settings, current, onPick)
+        AppLookActions(
+            app = app,
+            current = current,
+            sharedWith = settings.otherAppsSharingLook(app.packageName),
+            canAdd = settings.canAddLook,
+            onEdit = { open(EditorTarget.Edit(it.id)) },
+            onNew = { picking = true },
+        )
     }
     // Above the sheet, which stays open beneath it: cancelling goes back to the sheet.
     if (picking) {

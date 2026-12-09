@@ -22,7 +22,7 @@ internal fun AppRow(
     app: AppInfo,
     modifier: Modifier = Modifier,
     supporting: (@Composable () -> Unit)? = null,
-    trailing: @Composable () -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -39,6 +39,6 @@ internal fun AppRow(
             Text(text = app.label, style = MaterialTheme.typography.bodyLarge)
             supporting?.invoke()
         }
-        trailing()
+        trailing?.invoke()
     }
 }

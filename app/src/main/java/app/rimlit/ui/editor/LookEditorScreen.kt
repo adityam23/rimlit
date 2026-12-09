@@ -35,7 +35,7 @@ import app.rimlit.R
 import app.rimlit.model.EdgeRegion
 import app.rimlit.model.GlowSpec
 import app.rimlit.model.LookSave
-import app.rimlit.ui.LookNameDialog
+import app.rimlit.ui.RenameLookDialog
 import app.rimlit.ui.ScreenGlow
 import app.rimlit.ui.rememberCutoutSeed
 
@@ -158,11 +158,9 @@ private fun EditorDialogs(editor: LookEditorState, onSave: () -> Unit, onLeave: 
             onDismiss = { editor.dialog = null },
         )
 
-        EditorDialog.Rename -> LookNameDialog(
-            title = stringResource(R.string.look_rename_title),
-            initial = editor.look.name,
+        EditorDialog.Rename -> RenameLookDialog(
+            look = editor.look,
             settings = editor.settings,
-            exceptId = editor.look.id,
             onConfirm = editor::rename,
             onDismiss = { editor.dialog = null },
         )

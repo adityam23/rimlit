@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import app.rimlit.model.GlowSpec
 import app.rimlit.ui.glow.EdgeGlow
 import app.rimlit.ui.glow.LocalDeviceConditions
+import app.rimlit.ui.glow.Playback
 import app.rimlit.ui.glow.playback
 
 /**
@@ -14,9 +15,14 @@ import app.rimlit.ui.glow.playback
  */
 @Composable
 internal fun ScreenGlow(spec: GlowSpec, lockScreen: Boolean, modifier: Modifier = Modifier) {
+    ScreenGlow(spec, spec.playback(lockScreen, LocalDeviceConditions.current), modifier)
+}
+
+@Composable
+internal fun ScreenGlow(spec: GlowSpec, playback: Playback, modifier: Modifier = Modifier) {
     EdgeGlow(
         spec = spec,
-        playback = spec.playback(lockScreen, LocalDeviceConditions.current),
+        playback = playback,
         preview = true,
         scaled = false,
         modifier = modifier.fillMaxSize(),

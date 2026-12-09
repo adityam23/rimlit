@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,8 +42,12 @@ import app.rimlit.model.Look
 import app.rimlit.model.appsUsing
 import app.rimlit.model.canAddLook
 import app.rimlit.model.looksDefaultFirst
+import app.rimlit.ui.components.ActionMenu
+import app.rimlit.ui.components.MenuAction
 
 private val TileWidth = 96.dp
+
+private val PhoneWidth = TileWidth * 3 / 4
 
 /** What a gallery tile's long press offers for its look. */
 internal enum class TileAction { DUPLICATE, RENAME, SHARE, DELETE }
@@ -114,16 +116,15 @@ internal fun LookCard(
     selected: Boolean = false,
     below: @Composable () -> Unit = {},
 ) {
-    val phoneWidth = TileWidth * 3 / 4
     Column(modifier = modifier.width(TileWidth), horizontalAlignment = Alignment.CenterHorizontally) {
         PhoneGlow(
             settings.previewSpec(look),
-            width = phoneWidth,
+            width = PhoneWidth,
             modifier = Modifier
                 .border(
                     width = 2.dp,
                     color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    shape = RoundedCornerShape(phoneWidth / 8 + SelectionGap),
+                    shape = RoundedCornerShape(phoneCorner(PhoneWidth) + SelectionGap),
                 )
                 .padding(SelectionGap),
         )
@@ -174,23 +175,18 @@ private fun LookTile(
         ) {
             if (isDefault) DefaultBadge() else LookUsage(settings.appsUsing(look.id), onShowApps)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            val canDelete = !isDefault
-            for (action in TileAction.entries) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(action.labelRes)) },
-                    onClick = {
-                        menu = false
-                        onAction(action)
-                    },
-                    enabled = when (action) {
-                        TileAction.DUPLICATE -> settings.canAddLook
-                        TileAction.DELETE -> canDelete
-                        TileAction.RENAME, TileAction.SHARE -> true
-                    },
-                )
-            }
-        }
+        ActionMenu(
+            expanded = menu,
+            onDismiss = { menu = false },
+            actions = TileAction.entries.map { action ->
+                val enabled = when (action) {
+                    TileAction.DUPLICATE -> settings.canAddLook
+                    TileAction.DELETE -> !isDefault
+                    TileAction.RENAME, TileAction.SHARE -> true
+                }
+                MenuAction(stringResource(action.labelRes), enabled) { onAction(action) }
+            },
+        )
     }
 }
 
@@ -226,8 +222,8 @@ private fun NewLookTile(onNew: () -> Unit) {
         Box(
             modifier = Modifier
                 .padding(SelectionGap)
-                .size(width = TileWidth * 3 / 4, height = TileWidth * 3 / 2)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(TileWidth * 3 / 32)),
+                .phoneSize(PhoneWidth)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(phoneCorner(PhoneWidth))),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

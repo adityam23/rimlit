@@ -41,11 +41,9 @@ internal fun LookActionDialog(
     onDismiss: () -> Unit,
 ) {
     when (action) {
-        is LookAction.Rename -> LookNameDialog(
-            title = stringResource(R.string.look_rename_title),
-            initial = look.name,
+        is LookAction.Rename -> RenameLookDialog(
+            look = look,
             settings = settings,
-            exceptId = look.id,
             onConfirm = { name -> onDone { it.renameLook(look.id, name) } },
             onDismiss = onDismiss,
         )
@@ -67,27 +65,20 @@ internal fun LookActionDialog(
     }
 }
 
-/** A look name, checked as the model checks it: valid, and unused by any look but [exceptId]. */
+/** A new name for [look], checked as the model checks it: valid, and unused by any other look. */
 @Composable
-internal fun LookNameDialog(
-    title: String,
-    initial: String,
-    settings: GlowSettings,
-    exceptId: String?,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
+internal fun RenameLookDialog(look: Look, settings: GlowSettings, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     val maxLength = Ranges.lookNameLength.last
     val invalid = pluralStringResource(R.plurals.look_name_invalid, maxLength, maxLength)
     val taken = stringResource(R.string.look_name_taken)
     TextFieldDialog(
-        title = title,
+        title = stringResource(R.string.look_rename_title),
         label = stringResource(R.string.look_name_label),
-        initial = initial,
+        initial = look.name,
         errorFor = { name ->
             when {
                 !isValidLookName(name) -> invalid
-                !settings.canName(name, exceptId) -> taken
+                !settings.canName(name, look.id) -> taken
                 else -> null
             }
         },
