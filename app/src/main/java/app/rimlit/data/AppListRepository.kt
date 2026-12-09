@@ -2,6 +2,7 @@ package app.rimlit.data
 
 import android.content.Context
 import android.content.Intent
+import app.rimlit.model.appNameKey
 
 /** A launchable app, as the Apps list shows it; its icon is loaded apart ([AppIcons]). */
 data class AppInfo(val packageName: String, val label: String)
@@ -23,6 +24,6 @@ class AppListRepository(private val context: Context) {
                 AppInfo(packageName = packageName, label = label)
             }
             .distinctBy { it.packageName }
-            .sortedBy { it.label.lowercase() }
+            .sortedBy { appNameKey(it.label) }
     }
 }

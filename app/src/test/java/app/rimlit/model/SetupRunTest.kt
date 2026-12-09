@@ -13,7 +13,7 @@ class SetupRunTest {
     private val added = "added"
     private val settings = GlowSettings(looks = listOf(Look(speed = 2f), Look(id = "work", name = "Work")))
 
-    private fun full() = GlowSettings(looks = listOf(Look()) + (2..MAX_LOOKS).map { Look(id = "$it", name = "Look $it") })
+    private fun full() = settingsWithLooks(MAX_LOOKS)
 
     @Test
     fun aRerunOnceSetupIsFinished() {

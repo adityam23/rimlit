@@ -1,46 +1,31 @@
 package app.rimlit.model
 
-import java.util.UUID
-
 // The look library's edits on GlowSettings: adding, renaming and deleting looks (named as LookNames.kt allows; an
 // app's look is set in UseFor.kt). Each returns the settings unchanged when the edit isn't allowed, so the settings'
 // invariants always hold.
 
-/** Whether another look fits, at most [MAX_LOOKS]. */
-val GlowSettings.canAddLook: Boolean get() = looks.size < MAX_LOOKS
+val GlowSettings.lookRoom: Int get() = MAX_LOOKS - looks.size
 
-/**
- * These settings with a copy of [from] added as [name], under [id]; unchanged when no look fits, the name can't be
- * used, or the id is taken.
- */
-fun GlowSettings.addLook(from: Look, name: String, id: String = UUID.randomUUID().toString()): GlowSettings =
-    withLookAdded(from, name, id) ?: this
+val GlowSettings.canAddLook: Boolean get() = lookRoom > 0
 
 /**
  * These settings with copies of [imported] added after their own looks, each under a new id from [newId], as many as
  * fit. A name already taken gets a number, "Work (2)". Rules and the default look are unchanged.
  */
-fun GlowSettings.addImportedLooks(
-    imported: List<Look>,
-    newId: () -> String = { UUID.randomUUID().toString() },
-): GlowSettings = imported.fold(this) { settings, look ->
-    settings.addLookNumbered(look, look.name, newId()) ?: settings
-}
+fun GlowSettings.addImportedLooks(imported: List<Look>, newId: () -> String = ::newLookId): GlowSettings =
+    imported.fold(this) { settings, look ->
+        settings.addLookNumbered(look, look.name, newId()) ?: settings
+    }
 
 /**
  * These settings with a copy of [from] added as [name] (a valid look name), numbered when taken, "Work (2)", under
  * [id]; `null` when it isn't added: no look fits, or the id is taken.
  */
-fun GlowSettings.addLookNumbered(from: Look, name: String, id: String): GlowSettings? =
-    numberedName(name)?.let { withLookAdded(from, it, id) }
-
-/** These settings with a copy of [from] added as [name] under [id]; `null` when it isn't allowed (see [addLook]). */
-private fun GlowSettings.withLookAdded(from: Look, name: String, id: String): GlowSettings? =
-    if (!canAddLook || !canName(name) || look(id) != null) {
-        null
-    } else {
-        copy(looks = looks + from.copy(id = id, name = name))
-    }
+fun GlowSettings.addLookNumbered(from: Look, name: String, id: String): GlowSettings? {
+    if (!canAddLook || look(id) != null) return null
+    val numbered = numberedName(name) ?: return null
+    return copy(looks = looks + from.copy(id = id, name = numbered))
+}
 
 /**
  * These settings with the default look switched to [premade] (everything it changed is lost) and renamed [name], cut
@@ -55,11 +40,7 @@ fun GlowSettings.defaultLookSwitchedTo(premade: Premade, name: String): GlowSett
  * under [id], and made the default look; the old default stays as it is. `null` when it isn't added (see
  * [addLookNumbered]), or [name], cut, is no look name: the look picked when the guided first launch is run again.
  */
-fun GlowSettings.defaultLookAdded(
-    premade: Premade,
-    name: String,
-    id: String = UUID.randomUUID().toString(),
-): GlowSettings? {
+fun GlowSettings.defaultLookAdded(premade: Premade, name: String, id: String): GlowSettings? {
     val fitted = fitLookName(name).takeIf(::isValidLookName) ?: return null
     return addLookNumbered(premade.look(id, fitted), fitted, id)?.copy(defaultLookId = id)
 }

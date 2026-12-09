@@ -6,6 +6,7 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowStyle
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
+import app.rimlit.model.settingsWithLooks
 import app.rimlit.model.ParticlePreset
 import org.junit.Test
 import kotlin.coroutines.cancellation.CancellationException
@@ -22,8 +23,7 @@ class PaletteLooksTest {
     private val green = GlowPalette.Colors(listOf(0xFF00FF00.toInt()))
 
     /** Settings holding the default look and enough others to leave [room] free. */
-    private fun withRoom(room: Int) =
-        GlowSettings(looks = listOf(Look()) + (1 until MAX_LOOKS - room).map { Look(id = "l$it", name = "Look $it") })
+    private fun withRoom(room: Int) = settingsWithLooks(MAX_LOOKS - room)
 
     /** Packages `p0`, `p1`… labelled `App 00`, `App 01`… so they sort by number. */
     private val names = FakePaletteLookNames((0..30).associate { "p$it" to "App %02d".format(it) })

@@ -4,9 +4,9 @@ import android.net.Uri
 import android.util.Log
 import app.rimlit.model.Look
 import app.rimlit.model.LookSave
-import app.rimlit.model.MAX_LOOKS
 import app.rimlit.model.UseFor
 import app.rimlit.model.addImportedLooks
+import app.rimlit.model.lookRoom
 import app.rimlit.model.particleImageIds
 import app.rimlit.model.savingLook
 import app.rimlit.model.withImageIds
@@ -34,7 +34,11 @@ class LookLibrary(private val repository: SettingsRepository, private val images
      */
     suspend fun deleteUnusedImagesOnChange() {
         repository.settings.map { it.particleImageIds }.distinctUntilChanged().collect {
-            lock.withLock { deleteUnusedImages() }
+            try {
+                deleteUnusedImages()
+            } catch (e: IOException) {
+                Log.w(TAG, "Couldn't read the settings; keeping every particle image", e)
+            }
         }
     }
 
@@ -72,8 +76,7 @@ class LookLibrary(private val repository: SettingsRepository, private val images
         write(repository.settings.first().looks.filter { it.id in ids })
     }
 
-    /** How many more looks fit. */
-    suspend fun room(): Int = MAX_LOOKS - repository.settings.first().looks.size
+    suspend fun room(): Int = repository.settings.first().lookRoom
 
     /**
      * Adds [looks] from [archive], as many as fit: their images are imported first, through the particle image
@@ -107,16 +110,8 @@ class LookLibrary(private val repository: SettingsRepository, private val images
         added
     }
 
-    /**
-     * Deletes the image files no look draws, unless the settings can't be read: nothing is deleted then, and the
-     * files wait for the next clean-up. Only while holding [lock].
-     */
-    private suspend fun deleteUnusedImages() {
-        try {
-            deleteUnusedParticleImages(repository, images::retainOnly)
-        } catch (e: IOException) {
-            Log.w(TAG, "Couldn't read the settings; keeping every particle image", e)
-        }
+    internal suspend fun deleteUnusedImages() = lock.withLock {
+        images.retainOnly(repository.stored().particleImageIds)
     }
 
     private companion object {

@@ -1,6 +1,7 @@
 package app.rimlit.model
 
 import java.util.Locale
+import java.util.UUID
 
 /** The id of the look settings start with, and the one older settings migrate into. */
 const val DEFAULT_LOOK_ID = "default"
@@ -10,6 +11,8 @@ const val DEFAULT_LOOK_NAME = "Default"
 
 /** At most this many looks are saved. */
 const val MAX_LOOKS = 20
+
+fun newLookId(): String = UUID.randomUUID().toString()
 
 /**
  * A named, saved bundle of how a glow looks: its style, colours, region and sides, tuning and particles, started from

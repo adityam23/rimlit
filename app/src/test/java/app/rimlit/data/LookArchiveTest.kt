@@ -14,6 +14,7 @@ import app.rimlit.model.ParticlePicture
 import app.rimlit.model.ParticleSpec
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.addImportedLooks
+import app.rimlit.model.customParticles
 import app.rimlit.model.newParticleImageId
 import app.rimlit.model.particleImageIds
 import app.rimlit.model.withImageIds
@@ -50,12 +51,12 @@ class LookArchiveTest {
     private val photos = Look(
         id = "photos",
         name = "Photos",
-        particles = ParticleSpec(ParticlePicture.Custom(listOf(imageA, imageB)), ParticleMotion.DRIFT),
+        particles = customParticles(listOf(imageA, imageB)).copy(motion = ParticleMotion.DRIFT),
     )
     private val also = Look(
         id = "also",
         name = "Also",
-        particles = ParticleSpec(ParticlePicture.Custom(listOf(imageB)), ParticleMotion.RISE),
+        particles = customParticles(listOf(imageB)).copy(motion = ParticleMotion.RISE),
     )
     private val archive = LookArchive(listOf(snow, photos, also), mapOf(imageA to pngA, imageB to pngB))
 
