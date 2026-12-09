@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +27,7 @@ import app.rimlit.model.canName
 import app.rimlit.model.deleteLook
 import app.rimlit.model.isValidLookName
 import app.rimlit.model.renameLook
+import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.ConfirmDialog
 import app.rimlit.ui.components.TextFieldDialog
 
@@ -121,6 +121,6 @@ internal fun PremadePickerDialog(settings: GlowSettings, onPick: (Premade) -> Un
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { CancelButton(onClick = onDismiss) },
     )
 }

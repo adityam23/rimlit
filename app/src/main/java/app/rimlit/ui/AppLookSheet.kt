@@ -37,6 +37,7 @@ import app.rimlit.model.canAddLook
 import app.rimlit.model.looksDefaultFirst
 import app.rimlit.model.otherAppsSharingLook
 import app.rimlit.ui.components.LookLimitNote
+import app.rimlit.ui.components.NoteText
 import app.rimlit.ui.editor.EditorTarget
 
 /**
@@ -128,11 +129,7 @@ private fun AppHeader(app: AppInfo, modifier: Modifier = Modifier) {
         AppIcon(app)
         Column(modifier = Modifier.padding(start = 16.dp)) {
             Text(app.label, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                app.packageName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteText(app.packageName)
         }
     }
 }
@@ -158,11 +155,7 @@ private fun AppLookActions(
             Text(stringResource(R.string.app_look_edit, current.name))
         }
         if (sharedWith > 0) {
-            Text(
-                text = pluralStringResource(R.plurals.app_look_shared, sharedWith, sharedWith),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteText(pluralStringResource(R.plurals.app_look_shared, sharedWith, sharedWith))
         }
         Button(onClick = onNew, enabled = canAdd, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.app_look_new, app.label))

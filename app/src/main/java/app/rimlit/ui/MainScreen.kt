@@ -1,7 +1,5 @@
 package app.rimlit.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -9,7 +7,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.rimlit.MainViewModel
 import app.rimlit.R
@@ -31,6 +27,7 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.UiPrefs
 import app.rimlit.model.canAddLook
 import app.rimlit.permissions.OverlayFallback
+import app.rimlit.ui.components.ContentCard
 import app.rimlit.ui.components.LookLimitNote
 import app.rimlit.ui.components.NavCard
 import app.rimlit.ui.components.PreviewButtons
@@ -210,12 +207,11 @@ private fun LazyListScope.settingsItems(onOpenApps: () -> Unit, onOpenBehavior: 
         )
     }
     item {
-        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+        ContentCard {
             Text(
                 text = stringResource(R.string.info_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
             )
         }
     }

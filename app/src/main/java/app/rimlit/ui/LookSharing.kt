@@ -39,6 +39,7 @@ import app.rimlit.data.LookFileResult
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
+import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.CheckboxCard
 
 /**
@@ -191,7 +192,7 @@ private fun LookChecklistDialog(
         confirmButton = {
             TextButton(onClick = { onConfirm(picked) }, enabled = picked.isNotEmpty()) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { CancelButton(onClick = onDismiss) },
     )
 }
 

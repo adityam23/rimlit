@@ -1,17 +1,12 @@
 package app.rimlit.ui.editor
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.model.Look
 import app.rimlit.model.LookPart
 import app.rimlit.model.reset
+import app.rimlit.ui.components.ResetButton
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.title
 
@@ -36,14 +31,11 @@ internal fun LazyListScope.tabContent(editor: LookEditorState, hasCutout: Boolea
  */
 private fun LazyListScope.partFooter(editor: LookEditorState, part: LookPart) {
     item(key = "footer_reset") {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            OutlinedButton(
-                onClick = { editor.edit(editor.look.reset(part)) },
-                enabled = part in editor.changedParts,
-            ) {
-                Text(stringResource(R.string.editor_reset_to, editor.look.basedOn.title()))
-            }
-        }
+        ResetButton(
+            to = editor.look.basedOn.title(),
+            onClick = { editor.edit(editor.look.reset(part)) },
+            enabled = part in editor.changedParts,
+        )
     }
     if (editor.alwaysTinker) return
     item(key = "footer_tinker") {

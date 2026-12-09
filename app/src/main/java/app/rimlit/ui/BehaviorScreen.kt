@@ -41,6 +41,8 @@ import app.rimlit.R
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.QuietHours
 import app.rimlit.model.QuietScope
+import app.rimlit.ui.components.CancelButton
+import app.rimlit.ui.components.DragPreviewScreen
 import app.rimlit.ui.components.NavCard
 import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
@@ -71,15 +73,19 @@ fun BehaviorScreen(
     // The recommended permissions put off on Home, while still missing.
     val putOff = attentions(permissions, fallback = null)
         .filter { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
-    // While the screen-off brightness slider is dragged, the default look glows on black, as the lock screen shows it.
-    var draggingScreenOff by remember { mutableStateOf(false) }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        PillPosition(saved, viewModel::update) { pillItems ->
+    DragPreviewScreen(
+        preview = {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                ScreenGlow(settings.previewSpec(), lockScreen = true)
+            }
+        },
+        modifier = modifier,
+    ) { onDraggingScreenOff ->
+        PillPosition(editor) { pillItems ->
             SubScreenScaffold(title = stringResource(R.string.nav_behavior_title), onBack = onBack) { innerPadding ->
                 SettingsList(innerPadding) {
                     whereSection(settings, lockScreenNeedsService = fallback != null, editor::commit)
-                    glowTimingSection(settings, editor) { draggingScreenOff = it }
+                    glowTimingSection(settings, editor, onDraggingScreenOff)
                     quietHoursSection(settings.quietHours) { edit ->
                         editor.commit { it.copy(quietHours = edit(it.quietHours)) }
                     }
@@ -89,11 +95,6 @@ fun BehaviorScreen(
                     }
                     attentionItems(R.string.section_recommended_permissions, putOff) { opened = it }
                 }
-            }
-        }
-        if (draggingScreenOff) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                ScreenGlow(settings.previewSpec(), lockScreen = true)
             }
         }
     }
@@ -281,7 +282,7 @@ private fun TimeDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit
             }
         },
         title = { Text(title) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { CancelButton(onClick = onDismiss) },
     ) {
         TimePicker(state = state)
     }

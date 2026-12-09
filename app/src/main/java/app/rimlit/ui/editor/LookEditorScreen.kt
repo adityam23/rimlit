@@ -37,7 +37,6 @@ import app.rimlit.model.GlowSpec
 import app.rimlit.model.LookSave
 import app.rimlit.ui.LookNameDialog
 import app.rimlit.ui.ScreenGlow
-import app.rimlit.ui.rememberAddParticleImages
 import app.rimlit.ui.rememberCutoutSeed
 
 /** How much of the screen the sheet takes when pulled up: the glow's top edge and sides stay in sight. */

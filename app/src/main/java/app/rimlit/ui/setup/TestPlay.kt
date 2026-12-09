@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +28,7 @@ import app.rimlit.permissions.OverlayFallback
 import app.rimlit.permissions.PermissionStatus
 import app.rimlit.permissions.canSendTest
 import app.rimlit.ui.ScreenGlow
+import app.rimlit.ui.components.NoteText
 import kotlinx.coroutines.delay
 
 // How setup shows a glow round the real screen with the grants given ("Try it", and a first look as it is picked),
@@ -111,11 +111,7 @@ internal fun LazyListScope.testItems(play: TestPlay, onTest: () -> Unit) {
     }
     if (note != null) {
         item(key = "test_note") {
-            Text(
-                stringResource(note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteText(stringResource(note))
         }
     }
 }

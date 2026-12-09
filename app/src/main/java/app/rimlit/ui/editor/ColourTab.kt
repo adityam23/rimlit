@@ -1,19 +1,15 @@
 package app.rimlit.ui.editor
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.ColorMode
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.LookControl
+import app.rimlit.ui.components.ContentCard
 import app.rimlit.ui.components.PaletteEditor
 import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
@@ -47,11 +43,10 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
                 )
             }
             item(key = "palette") {
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                ContentCard {
                     PaletteEditor(
                         colors = look.customColors.argb,
-                        onPreview = { colors -> editor.edit(look.copy(customColors = GlowPalette.Colors(colors))) },
-                        modifier = Modifier.padding(16.dp),
+                        onChange = { colors -> editor.edit(look.copy(customColors = GlowPalette.Colors(colors))) },
                     )
                 }
             }
