@@ -11,7 +11,7 @@ Rimlit lights up the edges of your screen when a notification arrives: the edge 
 
 <b>How it looks</b>
 <ul>
-<li>Edge styles: a breathing edge, a soft bloom, a racing blade, a wave, glitter, echoing rings, twin blades, a boomerang, fireworks, a dashed Morse blade, a marquee, a fill and a heartbeat.</li>
+<li>Edge styles: a breathing edge, a soft bloom, a racing blade, a wave, glitter, echoing rings, twin blades, a boomerang, fireworks, a dashed Morse blade, a marquee, a fill, a heartbeat, rain, an aurora and converging lights.</li>
 <li>Particles across the screen while it glows: snow, petals, rain, hearts, bubbles, confetti, stars, sparks, your own pictures, or the notifying app's icon.</li>
 <li>Colors picked from the app's icon or the notification's picture, a color of your own (type its code, like #00BCD4, or drag the hue), a gradient, or a flowing rainbow.</li>
 <li>Thickness, glow width, speed, brightness and duration, down to a 0.3 second flash, with a live preview as you drag.</li>

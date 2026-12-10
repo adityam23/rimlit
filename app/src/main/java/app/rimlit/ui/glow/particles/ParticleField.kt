@@ -3,6 +3,7 @@ package app.rimlit.ui.glow.particles
 import app.rimlit.model.ParticleMotion
 import app.rimlit.model.ParticleSpec
 import app.rimlit.ui.glow.TAU
+import app.rimlit.ui.glow.unitNoise
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
@@ -127,10 +128,7 @@ internal class ParticleField(
     private fun inset(unit: Float, extent: Float, margin: Float): Float =
         if (extent > 2f * margin) margin + unit * (extent - 2f * margin) else extent / 2f
 
-    private fun noise(index: Int, generation: Int, channel: Int): Float {
-        val hash = mix(mix(mix(mix(seed) + index) + generation) + channel)
-        return (hash ushr FRACTION_SHIFT) * FRACTION_SCALE
-    }
+    private fun noise(index: Int, generation: Int, channel: Int): Float = unitNoise(seed, index, generation, channel)
 
     private companion object {
 
@@ -162,17 +160,5 @@ internal class ParticleField(
         const val Y = 9
         const val DIRECTION = 10
         const val DISTANCE = 11
-
-        const val FRACTION_SHIFT = 8
-        const val FRACTION_SCALE = 1f / (1 shl 24)
-
-        fun mix(value: Int): Int {
-            var h = value
-            h = h xor (h ushr 16)
-            h *= 0x7feb352d
-            h = h xor (h ushr 15)
-            h *= -0x7b935975
-            return h xor (h ushr 16)
-        }
     }
 }

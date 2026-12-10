@@ -12,3 +12,5 @@ internal fun roundStrokePaint(flags: Int, width: Float): Paint = Paint(flags).ap
 }
 
 internal fun Shader.keptWhere(mask: Shader): Shader = ComposeShader(this, mask, PorterDuff.Mode.DST_IN)
+
+internal fun Shader?.within(mask: Shader): Shader = this?.keptWhere(mask) ?: mask

@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.graphics.PathEffect
 import android.graphics.Shader
 import app.rimlit.ui.glow.GlowOutline
+import kotlin.math.max
+import kotlin.math.min
 
 internal const val BLADE_TAIL = 0.25f
 
@@ -30,19 +32,24 @@ internal class BladePlace {
         private set
     var to = Float.POSITIVE_INFINITY
         private set
+    var alpha = 1f
+        private set
 
-    fun set(
-        head: Float,
-        clockwise: Boolean,
-        tail: Float,
-        from: Float = Float.NEGATIVE_INFINITY,
-        to: Float = Float.POSITIVE_INFINITY,
-    ) {
+    fun set(head: Float, clockwise: Boolean, tail: Float) {
+        place(head, clockwise, tail, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, alpha = 1f)
+    }
+
+    fun along(start: Float, leg: Float, travelled: Float, tail: Float, alpha: Float = 1f) {
+        place(start + travelled, leg > 0f, tail, min(start, start + leg), max(start, start + leg), alpha)
+    }
+
+    private fun place(head: Float, clockwise: Boolean, tail: Float, from: Float, to: Float, alpha: Float) {
         this.head = head
         this.clockwise = clockwise
         this.tail = tail
         this.from = from
         this.to = to
+        this.alpha = alpha
     }
 }
 
@@ -60,7 +67,7 @@ internal class BladesEffect(brush: OutlineBrush, private val motion: BladeMotion
         val laps = laps(t)
         for (blade in comets.indices) {
             motion.place(blade, laps, place)
-            comets[blade].draw(canvas, palette, place, cometDash(laps))
+            if (place.alpha > 0f) comets[blade].draw(canvas, palette, place, cometDash(laps))
         }
     }
 

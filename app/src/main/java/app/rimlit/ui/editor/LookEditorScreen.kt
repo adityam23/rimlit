@@ -78,8 +78,8 @@ fun LookEditorScreen(
             .fillMaxSize()
             .background(if (editor.offScreen) Color.Black else Color.Black.copy(alpha = WALLPAPER_DIM)),
     ) {
-        ScreenGlow(spec, lockScreen = editor.offScreen)
         EditorSheet(editor, spec, hasCutout, onBack = leave, onSave = save, onAddImages = addImages)
+        ScreenGlow(spec, lockScreen = editor.offScreen)
     }
     EditorDialogs(editor, onSave = save, onLeave = close)
 }

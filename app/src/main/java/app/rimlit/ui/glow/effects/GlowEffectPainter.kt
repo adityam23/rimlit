@@ -23,8 +23,10 @@ internal fun GlowStyle.painter(brush: OutlineBrush): GlowEffectPainter = when (t
 
     GlowStyle.FIREWORKS -> FireworksEffect(brush)
 
+    GlowStyle.AURORA -> AuroraEffect(brush)
+
     GlowStyle.BLADE, GlowStyle.LOOP, GlowStyle.MIRROR, GlowStyle.BOOMERANG,
-    GlowStyle.MORSE, GlowStyle.MARQUEE, GlowStyle.FILL,
+    GlowStyle.MORSE, GlowStyle.MARQUEE, GlowStyle.FILL, GlowStyle.RAIN, GlowStyle.CONVERGE,
     -> blades(brush, bladeDashing, ::bladeMotion)
 
     GlowStyle.NONE -> GlowEffectPainter { _, _ -> }
@@ -42,5 +44,7 @@ private fun GlowStyle.bladeMotion(outline: GlowOutline): BladeMotion = when (thi
     GlowStyle.MIRROR -> MirrorMotion(outline)
     GlowStyle.BOOMERANG -> BoomerangMotion(outline)
     GlowStyle.FILL -> FillMotion(outline)
+    GlowStyle.RAIN -> RainMotion(outline)
+    GlowStyle.CONVERGE -> ConvergeMotion(outline)
     else -> ChaseMotion(blades = 1, outline)
 }

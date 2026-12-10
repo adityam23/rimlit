@@ -13,10 +13,10 @@ import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSpec
 import app.rimlit.ui.glow.GlowGeometry
 import app.rimlit.ui.glow.GlowOutline
-import app.rimlit.ui.glow.PaletteFlow
 import app.rimlit.ui.glow.Playback
 import app.rimlit.ui.glow.SideMask
 import app.rimlit.ui.glow.keptWhere
+import app.rimlit.ui.glow.paletteFlow
 import app.rimlit.ui.glow.roundStrokePaint
 
 private const val FLOW_LOOPS_PER_SECOND = 0.12f
@@ -44,7 +44,7 @@ internal class OutlineBrush(
 
     private val mask = Paint(Paint.FILTER_BITMAP_FLAG).apply { solidColor?.let { color = it } }
 
-    private val flow = if (solidColor == null) PaletteFlow(outline.geometry, spec.palette) else null
+    private val flow = if (solidColor == null) paletteFlow(outline.geometry, spec.palette) else null
 
     private val sideCut = sideMask?.let { SideCut(it.shader, solidColor) }
 

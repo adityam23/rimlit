@@ -15,6 +15,9 @@ enum class Premade(val style: GlowStyle) {
     MARQUEE(GlowStyle.MARQUEE),
     FILL(GlowStyle.FILL),
     HEARTBEAT(GlowStyle.HEARTBEAT),
+    RAIN(GlowStyle.RAIN),
+    AURORA(GlowStyle.AURORA),
+    CONVERGE(GlowStyle.CONVERGE),
     ;
 
     fun look(id: String, name: String): Look = Look(

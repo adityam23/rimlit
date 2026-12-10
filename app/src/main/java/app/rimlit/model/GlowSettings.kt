@@ -15,6 +15,9 @@ enum class GlowStyle {
     MARQUEE,
     FILL,
     HEARTBEAT,
+    RAIN,
+    AURORA,
+    CONVERGE,
     NONE,
 }
 

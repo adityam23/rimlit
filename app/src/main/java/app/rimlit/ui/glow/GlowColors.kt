@@ -21,16 +21,23 @@ internal fun GlowPalette.colorAt(t: Float): Int {
     }
 }
 
-internal class PaletteFlow(private val geometry: GlowGeometry, private val palette: GlowPalette) {
+internal fun interface SampleColor {
+    fun at(along: Float, phase: Float): Int
+}
+
+internal class OutlineFlow(private val geometry: GlowGeometry, private val color: SampleColor) {
 
     private val colors = IntArray(GlowGeometry.SAMPLES)
     private val gradient = OutlineGradient(GlowGeometry.SAMPLES)
 
     fun shader(phase: Float): Shader {
-        for (i in colors.indices) colors[i] = palette.colorAt(i.toFloat() / colors.size + phase)
+        for (i in colors.indices) colors[i] = color.at(i.toFloat() / colors.size, phase)
         return gradient.shader(geometry, geometry.sampleAngles, colors)
     }
 }
+
+internal fun paletteFlow(geometry: GlowGeometry, palette: GlowPalette) =
+    OutlineFlow(geometry) { along, phase -> palette.colorAt(along + phase) }
 
 internal class BladeFade(private val geometry: GlowGeometry, color: Int) {
 
