@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathEffect
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
@@ -16,10 +17,7 @@ import app.rimlit.ui.glow.PaletteFlow
 import app.rimlit.ui.glow.Playback
 import app.rimlit.ui.glow.SideMask
 import app.rimlit.ui.glow.keptWhere
-import app.rimlit.ui.glow.raisedCosine
 import app.rimlit.ui.glow.roundStrokePaint
-
-private const val PULSE_HZ = 0.7f
 
 private const val FLOW_LOOPS_PER_SECOND = 0.12f
 
@@ -54,15 +52,13 @@ internal class OutlineBrush(
 
     fun cycles(t: Float, perSecond: Float): Float = t * perSecond * spec.speed
 
-    fun pulse(t: Float): Float = if (still) {
-        1f
-    } else {
-        0.6f + 0.4f * raisedCosine(cycles(t, PULSE_HZ))
-    }
+    fun pulse(t: Float, beat: Beat = Beat.STEADY): Float = if (still) 1f else beat.level(cycles(t, beat.perSecond))
 
-    fun drawOutline(canvas: Canvas, shader: Shader?, alpha: Float) = drawPath(canvas, geometry.path, shader, alpha)
+    fun drawOutline(canvas: Canvas, shader: Shader?, alpha: Float, dash: PathEffect? = null) =
+        drawPath(canvas, geometry.path, shader, alpha, dash)
 
-    fun drawPath(canvas: Canvas, path: Path, shader: Shader?, alpha: Float) {
+    fun drawPath(canvas: Canvas, path: Path, shader: Shader?, alpha: Float, dash: PathEffect? = null) {
+        core.pathEffect = dash
         canvas.drawPath(path, core.tint(shader, alpha))
     }
 

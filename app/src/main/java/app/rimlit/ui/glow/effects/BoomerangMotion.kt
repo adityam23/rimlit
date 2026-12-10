@@ -1,7 +1,7 @@
 package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
-import app.rimlit.ui.glow.raisedCosine
+import app.rimlit.ui.glow.easeInOut
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -27,7 +27,5 @@ internal fun boomerangLap(laps: Float): Float {
 }
 
 internal fun boomerangTail(laps: Float): Float = BLADE_TAIL * easeSpeed(boomerangLeg(laps).mod(1f))
-
-private fun easeInOut(x: Float): Float = raisedCosine(x / 2f)
 
 private fun easeSpeed(x: Float): Float = sin(PI.toFloat() * x)

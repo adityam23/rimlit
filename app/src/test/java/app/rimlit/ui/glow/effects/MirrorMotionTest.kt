@@ -11,8 +11,8 @@ class MirrorMotionTest {
     private fun wrap(distance: Float) = clockwiseArc(0f, distance, length)
 
     private fun assertBothHeadsReach(meet: Float, progress: Float, start: Float, run: Float) {
-        assertEquals(meet, wrap(mirrorHead(progress, start, run, tail)), 0.5f)
-        assertEquals(meet, wrap(mirrorHead(progress, start, run - length, tail)), 0.5f)
+        assertEquals(meet, wrap(start + mirrorHead(progress, run, tail)), 0.5f)
+        assertEquals(meet, wrap(start + mirrorHead(progress, run - length, tail)), 0.5f)
     }
 
     @Test
@@ -22,8 +22,8 @@ class MirrorMotionTest {
             assertEquals(length / 2, run, 0.5f)
             for (step in 0..100) {
                 val progress = step / 100f
-                val clockwise = mirrorHead(progress, start, run, tail)
-                val counterclockwise = mirrorHead(progress, start, run - length, tail)
+                val clockwise = start + mirrorHead(progress, run, tail)
+                val counterclockwise = start + mirrorHead(progress, run - length, tail)
                 assertEquals(clockwise - start, start - counterclockwise, 0.5f, "start $start, progress $progress")
             }
         }
@@ -36,9 +36,9 @@ class MirrorMotionTest {
         val run = clockwiseArc(start, meet, length)
         val meeting = run / (run + tail)
         assertBothHeadsReach(meet, meeting, start, run)
-        assertEquals(start + run + tail, mirrorHead(1f, start, run, tail), 0.5f)
-        assertEquals(start + run - length - tail, mirrorHead(1f, start, run - length, tail), 0.5f)
-        assertEquals(start, mirrorHead(0f, start, run, tail))
+        assertEquals(start + run + tail, start + mirrorHead(1f, run, tail), 0.5f)
+        assertEquals(start + run - length - tail, start + mirrorHead(1f, run - length, tail), 0.5f)
+        assertEquals(start, start + mirrorHead(0f, run, tail))
     }
 
     @Test
