@@ -1,6 +1,7 @@
 package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.wrap
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.withSign
@@ -37,4 +38,4 @@ internal fun mirrorHead(progress: Float, start: Float, run: Float, tail: Float):
         start + run + drained * tail.withSign(run)
     }
 
-internal fun clockwiseArc(from: Float, to: Float, length: Float): Float = (to - from).mod(length)
+internal fun clockwiseArc(from: Float, to: Float, length: Float): Float = (to - from).wrap(length)

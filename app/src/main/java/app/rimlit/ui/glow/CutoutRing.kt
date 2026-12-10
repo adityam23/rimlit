@@ -38,7 +38,7 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
             normalDegrees[i] = Math.toDegrees(atan2(normalY[i], normalX[i]).toDouble()).toFloat()
         }
         for (i in 0 until corners) {
-            val turn = (normalDegrees[(i + 1) % corners] - normalDegrees[i]).mod(FULL_TURN)
+            val turn = (normalDegrees[(i + 1) % corners] - normalDegrees[i]).wrap(FULL_TURN)
             turnDegrees[i] = if (corners == 1) FULL_TURN else turn
         }
     }
@@ -69,7 +69,7 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
     override val perimeter: Float = sideLengths.sum() + TAU * radius
 
     override fun pointAt(distance: Float, point: FloatArray) {
-        var rest = distance.mod(perimeter)
+        var rest = distance.wrap(perimeter)
         for (i in 0 until corners) {
             val next = (i + 1) % corners
             if (rest <= sideLengths[i]) {

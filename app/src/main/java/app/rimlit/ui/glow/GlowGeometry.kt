@@ -28,11 +28,11 @@ internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().als
     fun angleAt(distance: Float): Float {
         pointAt(distance, pos)
         val angle = atan2(pos[1] - center.y, pos[0] - center.x) / TAU
-        return angle.mod(1f)
+        return angle.wrap(1f)
     }
 
     fun distanceAt(turn: Float): Float {
-        fun past(angle: Float) = (angle - turn).mod(1f)
+        fun past(angle: Float) = (angle - turn).wrap(1f)
         val sample = (0 until SAMPLES).first { past(sampleAngles[(it + 1) % SAMPLES]) < past(sampleAngles[it]) }
         var low = length * sample / SAMPLES
         var high = length * (sample + 1) / SAMPLES
@@ -44,7 +44,7 @@ internal class GlowGeometry(val shape: OutlineShape, val path: Path = Path().als
     }
 
     fun pointAt(distance: Float, position: FloatArray) {
-        measure.getPosTan(distance.mod(length), position, null)
+        measure.getPosTan(distance.wrap(length), position, null)
     }
 
     companion object {

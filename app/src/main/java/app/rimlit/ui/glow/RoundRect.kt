@@ -70,7 +70,7 @@ internal class RoundRect(
 
     override fun pointAt(distance: Float, point: FloatArray) {
         val length = perimeter
-        var rest = distance.mod(length)
+        var rest = distance.wrap(length)
         for (side in 0 until 4) {
             val corner = (side + 1) % 4
             val straight = (centerX(corner) - centerX(side)) * SIDE_X[side] +
