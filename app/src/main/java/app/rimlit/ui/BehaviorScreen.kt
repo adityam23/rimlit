@@ -63,13 +63,11 @@ fun BehaviorScreen(
 ) {
     val saved by viewModel.settings.collectAsStateWithLifecycle()
     val fallback by viewModel.overlayFallback.collectAsStateWithLifecycle()
-    // Sliders render from the draft while dragged; each finished edit is written once.
     val editor = rememberSettingsDraft(saved, viewModel::update)
     val settings = editor.value
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val uiPrefs by viewModel.uiPrefs.collectAsStateWithLifecycle()
     var opened by rememberSaveable(stateSaver = Attention.Saver) { mutableStateOf<Attention?>(null) }
-    // The recommended permissions put off on Home, while still missing.
     val putOff = attentions(permissions, fallback = null)
         .filter { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
     DragPreviewScreen(
@@ -100,10 +98,6 @@ fun BehaviorScreen(
     AttentionSheet(attention = opened, onOpenSettings = viewModel::openPermission, onNotNow = null) { opened = null }
 }
 
-/**
- * The device: how the glow fits the screen ([onOpenDevice]) and the guided first launch again ([onOpenSetup]); then
- * the look editor's "Always tinker".
- */
 private fun LazyListScope.deviceAndEditorSections(
     alwaysTinker: Boolean,
     onOpenDevice: () -> Unit,
@@ -139,10 +133,6 @@ private fun LazyListScope.deviceAndEditorSections(
     }
 }
 
-/**
- * The three places a glow can show, each with its own toggle. [lockScreenNeedsService]: the accessibility overlay
- * isn't up, so the lock-screen toggle can't take effect yet, and says so.
- */
 private fun LazyListScope.whereSection(
     settings: GlowSettings,
     lockScreenNeedsService: Boolean,
@@ -212,7 +202,6 @@ private fun LazyListScope.quietHoursSection(quiet: QuietHours, update: ((QuietHo
     )
 }
 
-/** The app pill ([pillItems]), and what touching the screen-off glow or the pill does. */
 private fun LazyListScope.gesturesSection(
     settings: GlowSettings,
     pillItems: LazyListScope.() -> Unit,
@@ -240,7 +229,6 @@ private fun LazyListScope.gesturesSection(
     }
 }
 
-/** A time of day, as a card that opens a time picker. */
 @Composable
 private fun TimeCard(title: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
     var picking by remember { mutableStateOf(false) }
@@ -263,7 +251,6 @@ private fun TimeCard(title: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
     }
 }
 
-/** Material's time picker dialog for [minuteOfDay], in the system's 12- or 24-hour format. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -286,10 +273,6 @@ private fun TimeDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit
     }
 }
 
-/**
- * [minuteOfDay] in the user's time format (12- or 24-hour, as the system is set). A wall-clock time, not today's
- * instant: a time the clocks skip on the day they change still reads as itself.
- */
 @Composable
 @ReadOnlyComposable
 private fun timeText(minuteOfDay: Int): String {

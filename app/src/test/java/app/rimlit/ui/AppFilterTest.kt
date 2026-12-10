@@ -7,7 +7,6 @@ import app.rimlit.model.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
 
-/** The Apps list: customised apps first, each part in name order, and the filters by the mode. */
 class AppFilterTest {
 
     private val apps = listOf("Alpha", "Bravo", "Charlie", "Delta").map { AppInfo("com.example.${it.lowercase()}", it) }

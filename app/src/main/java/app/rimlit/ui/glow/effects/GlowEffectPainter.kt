@@ -3,11 +3,6 @@ package app.rimlit.ui.glow.effects
 import android.graphics.Canvas
 import app.rimlit.model.GlowStyle
 
-/**
- * Paints one outline in one edge style, frame after frame. Built once per spec and layout from the outline's
- * [OutlineBrush]; a frame allocates at most shaders. Every outline of a glow plays on the same clock [t], in seconds,
- * so effects that move stay in step across outlines.
- */
 internal fun interface GlowEffectPainter {
     fun draw(canvas: Canvas, t: Float)
 }

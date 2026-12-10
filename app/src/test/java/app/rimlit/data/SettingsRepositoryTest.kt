@@ -15,7 +15,6 @@ import kotlinx.coroutines.yield
 import org.junit.Test
 import kotlin.test.assertEquals
 
-/** The settings and the UI preferences share one store, each with its own flow and update, neither waking the other. */
 class SettingsRepositoryTest {
 
     private val store = FakeStore()
@@ -24,7 +23,6 @@ class SettingsRepositoryTest {
     private val prefs =
         UiPrefs(tinkering = setOf(LookPart.COLOUR), alwaysTinker = true, dismissedPermissions = setOf("BATTERY"))
 
-    /** Runs [block] while every emission of [flow] is collected, as they come, into the list it gets. */
     private fun <T> collecting(flow: Flow<T>, block: suspend CoroutineScope.(List<T>) -> Unit) = runBlocking {
         val emitted = mutableListOf<T>()
         val collector = launch { flow.collect { emitted += it } }
@@ -33,7 +31,6 @@ class SettingsRepositoryTest {
         collector.cancel()
     }
 
-    /** Lets the collectors take what was just written. */
     private suspend fun settle() = repeat(3) { yield() }
 
     @Test

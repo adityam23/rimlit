@@ -43,24 +43,16 @@ import app.rimlit.model.lookRoom
 import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.CheckboxCard
 
-/**
- * The look gallery's export, share and import, from [rememberLookSharing]; [LookSharingDialogs] shows what they ask.
- * Export and share first ask which looks to send; import opens a look file and, when its looks don't all fit, asks
- * which to add ([pending]). A toast says how each ended.
- */
 internal class LookSharing(
     private val asking: MutableState<Sending?>,
-    /** A look file read for import whose looks don't all fit, while the user picks which to add. */
     val pending: LookArchive?,
     private val onSend: (Sending, Set<String>) -> Unit,
     private val onOpen: () -> Unit,
     private val onImportPicked: (Set<String>) -> Unit,
     private val onCancelImport: () -> Unit,
 ) {
-    /** Where the looks picked go: a file saved where the user says, or the share sheet. */
     enum class Sending { EXPORT, SHARE }
 
-    /** Where the looks being picked go, while the dialog asking which is up. */
     val sending: Sending? get() = asking.value
 
     fun export() {
@@ -71,17 +63,14 @@ internal class LookSharing(
         asking.value = Sending.SHARE
     }
 
-    /** Sends the look [id] alone to the share sheet, with no list to pick from. */
     fun shareLook(id: String) = onSend(Sending.SHARE, setOf(id))
 
-    /** Opens a look file to import, through the system file picker. */
     fun import() = onOpen()
 
     fun importPicked(ids: Set<String>) = onImportPicked(ids)
 
     fun cancelImport() = onCancelImport()
 
-    /** Sends the looks [ids] where [sending] says. */
     fun send(ids: Set<String>) {
         asking.value?.let { onSend(it, ids) }
         asking.value = null
@@ -92,14 +81,10 @@ internal class LookSharing(
     }
 }
 
-/** The look picker's export, share and import, carried out by [viewModel]. */
 @Composable
 internal fun rememberLookSharing(viewModel: MainViewModel): LookSharing {
     val context = LocalContext.current
-    // The application's for the toast: the result may arrive after this screen is gone.
     val report = { result: LookFileResult -> context.applicationContext.report(result) }
-    // The looks picked for export while the system asks where to save them; saved, since the activity may be
-    // recreated meanwhile, and the document then already exists, waiting to be written.
     var exporting by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val createDocument = rememberLauncherForActivityResult(CreateDocument(LOOK_DOCUMENT_MIME)) { uri ->
         if (uri != null && exporting.isNotEmpty()) viewModel.exportLooks(exporting, uri, report)
@@ -119,7 +104,6 @@ internal fun rememberLookSharing(viewModel: MainViewModel): LookSharing {
                 }
 
                 LookSharing.Sending.SHARE -> viewModel.shareLooks(ids) { result ->
-                    // The application's, as for the toast: the file may be ready after this activity is gone.
                     if (result is LookFileResult.Shareable) {
                         context.applicationContext.share(result.uri)
                     } else {
@@ -134,7 +118,6 @@ internal fun rememberLookSharing(viewModel: MainViewModel): LookSharing {
     )
 }
 
-/** The dialogs [sharing] asks with, for the looks in [settings]: which to send, or which of an import to add. */
 @Composable
 internal fun LookSharingDialogs(sharing: LookSharing, settings: GlowSettings) {
     sharing.sending?.let { sending ->
@@ -162,7 +145,6 @@ internal fun LookSharingDialogs(sharing: LookSharing, settings: GlowSettings) {
     }
 }
 
-/** Picks up to [max] of [looks], the first [max] to start with; [onConfirm] gets the ids picked, at least one. */
 @Composable
 private fun LookChecklistDialog(
     title: String,
@@ -201,11 +183,6 @@ private fun LookChecklistDialog(
     )
 }
 
-/**
- * Opens the share sheet for the look file at [uri], granting the app it is sent to read access to it alone. The URI
- * is also the intent's clip data, which is what carries the grant and lets the sheet show the file. From any context:
- * the sheet opens in its own task.
- */
 private fun Context.share(uri: Uri) {
     val send = Intent(Intent.ACTION_SEND)
         .setType(LOOK_FILE_MIME)
@@ -216,7 +193,6 @@ private fun Context.share(uri: Uri) {
     startActivity(chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
-/** Says how [result] ended, in a toast; nothing for a file ready to share, which opens the share sheet instead. */
 private fun Context.report(result: LookFileResult) {
     val text = when (result) {
         is LookFileResult.Exported -> resources.getQuantityString(R.plurals.looks_exported, result.looks, result.looks)
@@ -228,7 +204,6 @@ private fun Context.report(result: LookFileResult) {
     Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 }
 
-/** Why a look file was refused, or for `null`, that it couldn't be read or written. */
 private val Problem?.messageRes
     get() = when (this) {
         Problem.INVALID -> R.string.looks_file_invalid

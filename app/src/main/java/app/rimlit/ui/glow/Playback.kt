@@ -23,22 +23,12 @@ import app.rimlit.model.BatterySaver
 import app.rimlit.model.GlowSpec
 import app.rimlit.powerManager
 
-/** Frame rate cap while battery saver applies: the glow keeps its look, at fewer frames. */
 const val BATTERY_SAVER_FPS = 30
 
-/** Share of a glow's particles drawn while battery saver applies. */
 const val BATTERY_SAVER_PARTICLE_SHARE = 0.5f
 
-/** Device conditions that change how a glow plays. */
-data class DeviceConditions(
-    /** Remove animations (an animator duration scale of 0) is on. */
-    val animationsOff: Boolean,
-    /** The system's battery saver is on. */
-    val powerSave: Boolean,
-) {
+data class DeviceConditions(val animationsOff: Boolean, val powerSave: Boolean) {
     companion object {
-        // The setting itself rather than ValueAnimator.areAnimatorsEnabled(): when its change is observed, the
-        // process's own copy of the scale may not have caught up yet.
         fun of(context: Context) = DeviceConditions(
             animationsOff = Settings.Global.getFloat(context.contentResolver, ANIMATOR_SCALE, 1f) == 0f,
             powerSave = context.powerManager?.isPowerSaveMode == true,
@@ -46,26 +36,14 @@ data class DeviceConditions(
     }
 }
 
-/** How a glow plays on one surface; the renderer reads this instead of the device or the settings. */
-data class Playback(
-    /** Peak opacity in [0, 1]. */
-    val brightness: Float,
-    /** Holds still: no pulse, flow or moving blade. */
-    val still: Boolean,
-    /** At most this many frames per second; `null` for the display's own rate. */
-    val maxFps: Int?,
-    /** Share of the spec's particle amount drawn; 0 for none. */
-    val particleShare: Float,
-)
+data class Playback(val brightness: Float, val still: Boolean, val maxFps: Int?, val particleShare: Float)
 
-/** How [this] plays under [device], on the lock-screen surface when [lockScreen]. */
 fun GlowSpec.playback(lockScreen: Boolean, device: DeviceConditions): Playback {
     val saving = batterySaver == BatterySaver.ALWAYS || (batterySaver == BatterySaver.WITH_SYSTEM && device.powerSave)
     return Playback(
         brightness = if (lockScreen) screenOffBrightness else brightness,
         still = device.animationsOff,
         maxFps = BATTERY_SAVER_FPS.takeIf { saving },
-        // Particles are nothing but motion, so a still glow draws none.
         particleShare = when {
             device.animationsOff -> 0f
             saving -> BATTERY_SAVER_PARTICLE_SHARE
@@ -74,24 +52,15 @@ fun GlowSpec.playback(lockScreen: Boolean, device: DeviceConditions): Playback {
     )
 }
 
-/** The device conditions every glow below [ProvideDeviceConditions] plays by. */
 val LocalDeviceConditions = compositionLocalOf<DeviceConditions> {
     error("No device conditions: the composition root provides them with ProvideDeviceConditions")
 }
 
-/**
- * Provides [content] with the device conditions ([LocalDeviceConditions]), read once for the whole composition and
- * followed live. Once per composition root: every window or activity that draws a glow.
- */
 @Composable
 fun ProvideDeviceConditions(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDeviceConditions provides rememberDeviceConditions(), content = content)
 }
 
-/**
- * The device conditions, followed live: a screen stays open while the user flips battery saver or Remove animations
- * from Quick Settings.
- */
 @Composable
 private fun rememberDeviceConditions(): DeviceConditions {
     val context = LocalContext.current

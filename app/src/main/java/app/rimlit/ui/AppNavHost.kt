@@ -19,11 +19,6 @@ import app.rimlit.MainViewModel
 import app.rimlit.ui.editor.EditorTarget
 import app.rimlit.ui.setup.SetupScreen
 
-/**
- * The app's screens; the look editor is its own activity ([LookEditorActivity]), opened from Home, Apps and the end
- * of setup. The app opens where [startRoute] says, and draws nothing until the stored preferences are read, so Home
- * never flashes first. The start is pinned once chosen, so finishing setup doesn't rebuild the screens on Home.
- */
 @Composable
 fun AppNavHost(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val stored by viewModel.storedUiPrefs.collectAsStateWithLifecycle()
@@ -33,7 +28,6 @@ fun AppNavHost(viewModel: MainViewModel, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val openEditor = { target: EditorTarget -> LookEditorActivity.start(context, target) }
-    // Screen transitions cross-fade; this keeps the theme background behind them, not the window's.
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier) {
         NavHost(navController = navController, startDestination = start ?: return@Surface) {
             composable(Routes.SETUP) {

@@ -31,7 +31,6 @@ import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.ConfirmDialog
 import app.rimlit.ui.components.TextFieldDialog
 
-/** The dialog for [action] on [look], its look in [settings]; [onDone] gets the settings edit to make. */
 @Composable
 internal fun LookActionDialog(
     action: LookAction,
@@ -65,7 +64,6 @@ internal fun LookActionDialog(
     }
 }
 
-/** A new name for [look], checked as the model checks it: valid, and unused by any other look. */
 @Composable
 internal fun RenameLookDialog(look: Look, settings: GlowSettings, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     val maxLength = Ranges.lookNameLength.last
@@ -87,7 +85,6 @@ internal fun RenameLookDialog(look: Look, settings: GlowSettings, onConfirm: (St
     )
 }
 
-/** The premades a new look starts from, each playing its edge; [onPick] gets the one picked. */
 @Composable
 internal fun PremadePickerDialog(settings: GlowSettings, onPick: (Premade) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(

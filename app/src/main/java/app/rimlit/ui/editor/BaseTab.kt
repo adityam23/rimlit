@@ -16,18 +16,12 @@ import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.premadeItems
 
-/**
- * The premade the look is based on, each playing its edge; picking another switches the whole look to it (asking
- * first when that loses changes). Tinkering, the region too, on a device with a camera cutout to ring (or for a look
- * that doesn't trace the edge, to set it back), and the sides of the screen edge it lights, while it traces the edge.
- */
 internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) {
     val look = editor.look
     val changed = editor.changed
     item(key = "premades") {
         SectionTitle(stringResource(R.string.editor_premade_section), changed = LookControl.STYLE in changed)
     }
-    // Still: the editor's own glow already plays the one picked, beside them.
     premadeItems(
         settings = editor.settings,
         selected = look.basedOn,
@@ -35,7 +29,6 @@ internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) 
         animatesSelected = false,
     )
     if (!editor.tinkering) return
-    // A look not tracing the edge (an imported one) offers its region even with no cutout, to set it back to the edge.
     if (hasCutout || !look.region.tracesEdge) {
         item(key = "region") {
             SectionTitle(stringResource(R.string.region_section), changed = LookControl.REGION in changed)
@@ -51,7 +44,6 @@ internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) 
     if (look.region.tracesEdge) sideChips(editor)
 }
 
-/** The sides of the screen edge the look lights, one chip each; the last one lit can't be turned off. */
 private fun LazyListScope.sideChips(editor: LookEditorState) {
     val look = editor.look
     item(key = "sides_title") {
@@ -73,7 +65,6 @@ private fun LazyListScope.sideChips(editor: LookEditorState) {
     }
 }
 
-/** The order the side chips read in. */
 private val SIDE_CHIPS = listOf(ScreenSide.TOP, ScreenSide.BOTTOM, ScreenSide.LEFT, ScreenSide.RIGHT)
 
 private val ScreenSide.labelRes

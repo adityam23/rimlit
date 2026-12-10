@@ -36,10 +36,6 @@ import app.rimlit.ui.components.SubScreenScaffold
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.editor.EditorTarget
 
-/**
- * Which apps glow, and with which look: the reverse of the look editor's "Use for". Every app glows but those
- * switched off, or only those switched on ("Only apps I choose"); tapping an app opens its look ([AppLookSheet]).
- */
 @Composable
 fun AppsScreen(
     viewModel: MainViewModel,
@@ -53,9 +49,6 @@ fun AppsScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(AppFilter.ALL) }
     var opened by rememberSaveable { mutableStateOf<String?>(null) }
-    // Arranged by the settings as they are when the list is opened, searched or filtered, the mode flips, or the stored
-    // settings are first read (so they decide, not the defaults before them): never as an app is changed, so its row
-    // stays under the finger.
     val shown = remember(apps, query, filter, settings.onlyChosenApps, stored == null) {
         apps.matching(query).arranged(settings, filter)
     }
@@ -70,8 +63,6 @@ fun AppsScreen(
                 viewModel.update { it.copy(onlyChosenApps = only) }
             }
             appRows(shown, settings, onOpen = { opened = it.packageName }) { app, on ->
-                // One app set on or off, applied to the stored settings as they are when written: never this
-                // screen's copy, so quick switches in a row each keep the others.
                 viewModel.update { it.withAppSwitched(app.packageName, on) }
             }
         }
@@ -87,7 +78,6 @@ fun AppsScreen(
     )
 }
 
-/** The mode, the search and the filter chips. */
 private fun LazyListScope.appsHeader(
     settings: GlowSettings,
     query: String,
@@ -121,7 +111,6 @@ private fun LazyListScope.appsHeader(
     }
 }
 
-/** The apps [shown], or that none are. */
 private fun LazyListScope.appRows(
     shown: List<AppInfo>,
     settings: GlowSettings,
@@ -151,7 +140,6 @@ private fun LazyListScope.appRows(
     }
 }
 
-/** The look an app glows with, under its name: its [ownLook]'s name, or "Default (Glow)" when it has none. */
 @Composable
 private fun LookLine(ownLook: Look?, defaultLook: Look) {
     Text(

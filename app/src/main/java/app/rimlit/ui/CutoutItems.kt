@@ -18,10 +18,6 @@ import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.glow.displayCutout
 import kotlin.math.min
 
-/**
- * Where the cutout sliders start when the user stops matching the camera: a circle the size of the cutout this
- * window detects, or `null` when the display has none.
- */
 @Composable
 internal fun rememberCutoutSeed(): CustomCutout? {
     val view = LocalView.current
@@ -35,10 +31,6 @@ internal fun rememberCutoutSeed(): CustomCutout? {
     }
 }
 
-/**
- * The camera cutout the ring hugs: the detected one until the user unlinks it, then a shape they draw, starting
- * from [seed]. Only the sliders the chosen shape reads are shown.
- */
 internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, editor: SettingsDraft) {
     item {
         SwitchCard(
@@ -79,7 +71,6 @@ internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, 
     }
 }
 
-/** One dp slider of the hand-drawn cutout, setting its value with [set]. */
 private fun LazyListScope.cutoutSlider(
     @StringRes label: Int,
     value: Float,
@@ -87,7 +78,6 @@ private fun LazyListScope.cutoutSlider(
     editor: SettingsDraft,
     set: (CustomCutout, Float) -> CustomCutout,
 ) {
-    // Keyed, so a slider's drag state never moves to another one when a shape change shows or hides sliders.
     item(key = "cutout_slider_$label") {
         DraftSlider(
             label = stringResource(label),
@@ -100,7 +90,6 @@ private fun LazyListScope.cutoutSlider(
     }
 }
 
-/** These settings with their hand-drawn cutout changed by [edit]; unchanged while the cutout is matched. */
 private fun GlowSettings.editCutout(edit: (CustomCutout) -> CustomCutout) = copy(customCutout = customCutout?.let(edit))
 
 private val CutoutShape.titleRes

@@ -20,7 +20,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The coordinator's own guarantees: the settings gate, fresh environment samples and the executor contracts. */
 class GlowCoordinatorTest {
 
     private class Instance : SurfaceInstance {
@@ -36,7 +35,6 @@ class GlowCoordinatorTest {
         }
     }
 
-    /** A virtual clock and recorded surfaces. [honoursCancel] off simulates a timer or extraction that races its cancel. */
     private class FakeDriver(var honoursCancel: Boolean = true) : GlowDriver {
         var environment = UNLOCKED
         var now = 0L
@@ -80,21 +78,18 @@ class GlowCoordinatorTest {
 
         override fun wakeScreenDenied() = Unit
 
-        /** Each open, with the instance handed over to it; left up, as if its unlock were still in flight. */
         val opened = mutableListOf<Pair<String, SurfaceInstance>>()
 
         override fun openNotification(post: Post, from: SurfaceInstance) {
             opened += post.key to from
         }
 
-        /** The keys cleared from the shade. */
         val cleared = mutableListOf<String>()
 
         override fun cancelNotification(post: Post) {
             cleared += post.key
         }
 
-        /** Runs every timer due within [ms], in order. */
         fun advance(ms: Long) {
             val until = now + ms
             while (true) {
@@ -110,7 +105,6 @@ class GlowCoordinatorTest {
     private val driver = FakeDriver()
     private val coordinator = GlowCoordinator { driver }
 
-    /** Posts [key], whose notification extracts to [colors]. */
     private fun posted(key: String, colors: List<Int> = listOf(0xFF00FF00.toInt())) {
         driver.colorsByKey[key] = colors
         coordinator.send(GlowEvent.Posted(post(key)))
@@ -140,7 +134,6 @@ class GlowCoordinatorTest {
         assertTrue(driver.opens.isEmpty())
 
         coordinator.settingsChanged(CUSTOM)
-        // a opened, its removal closed it, then b opened: the removal didn't overtake its post.
         assertEquals(listOf(Surface.APP_OVERLAY, Surface.APP_OVERLAY), driver.opens)
         assertEquals("b", glow?.source?.post?.key)
     }
@@ -188,7 +181,7 @@ class GlowCoordinatorTest {
         posted("a")
         assertNull(glow, "locked without the accessibility service: nowhere")
 
-        driver.environment = UNLOCKED // no broadcast: the next post samples it
+        driver.environment = UNLOCKED
         posted("b")
         assertEquals(Surface.APP_OVERLAY, glow?.surface)
 
@@ -207,7 +200,7 @@ class GlowCoordinatorTest {
         posted("a")
         assertNull(glow)
 
-        driver.environment = UNLOCKED.copy(minuteOfDay = Fixtures.DAYTIME) // morning: no broadcast, the post samples it
+        driver.environment = UNLOCKED.copy(minuteOfDay = Fixtures.DAYTIME)
         posted("b")
         assertEquals(Surface.APP_OVERLAY, glow?.surface)
     }
@@ -216,7 +209,6 @@ class GlowCoordinatorTest {
     fun aReportOvertakenByAnEarlierInputIsDropped() {
         coordinator.settingsChanged(CUSTOM)
         val window = Instance()
-        // Both arrive while the post's step runs: the removal is queued first and closes what the report is about.
         driver.onOpen = {
             coordinator.send(GlowEvent.Removed("a"))
             coordinator.surfaceOpened(Surface.APP_OVERLAY, window)
@@ -234,10 +226,9 @@ class GlowCoordinatorTest {
         coordinator.surfaceOpened(Surface.APP_OVERLAY, Instance())
         val fades = fadesFor(CUSTOM.durationMs)
         driver.advance(fades.inMs + 100)
-        posted("b") // re-targets: the hold's arming is replaced, though its timer still runs
-        driver.advance(CUSTOM.durationMs) // past where the replaced timers would have ended the first glow
+        posted("b")
+        driver.advance(CUSTOM.durationMs)
         assertEquals("b", glow?.source?.post?.key)
-        // b runs its own whole timeline from its post, so the remainder is what's left of it.
         driver.advance(fades.inMs + fades.outMs - 1)
         assertNotNull(glow, "the stale timers closed nothing early")
         driver.advance(1)
@@ -267,7 +258,7 @@ class GlowCoordinatorTest {
     fun theLatestStartedLockScreenInstanceIsBound() {
         postedWithTheScreenOff()
         assertEquals(listOf(Surface.LOCK_SCREEN), driver.opens)
-        driver.environment = LOCK_SCREEN // woken by the trampoline
+        driver.environment = LOCK_SCREEN
         val first = Instance()
         val second = Instance()
         coordinator.surfaceOpened(Surface.LOCK_SCREEN, first)
@@ -307,7 +298,7 @@ class GlowCoordinatorTest {
     @Test
     fun aStaleInstancesDoubleTapEndsItButNotTheGlow() {
         val shown = lockScreenGlow()
-        val stale = Instance() // e.g. an earlier glow's activity whose finish hasn't landed yet
+        val stale = Instance()
 
         coordinator.openRequested(Surface.LOCK_SCREEN, stale)
         assertTrue(stale.closed)
@@ -324,7 +315,7 @@ class GlowCoordinatorTest {
         posted("b")
         val next = Instance()
         coordinator.surfaceOpened(Surface.LOCK_SCREEN, next)
-        coordinator.surfaceGone(Surface.LOCK_SCREEN, shown) // its unlock ended
+        coordinator.surfaceGone(Surface.LOCK_SCREEN, shown)
         assertEquals("b", glow?.source?.post?.key, "the next glow's surface isn't the handed-over one")
         assertTrue(glow?.opened == true)
         assertFalse(next.closed)
@@ -333,7 +324,7 @@ class GlowCoordinatorTest {
     @Test
     fun anInstanceNobodyAskedForIsClosed() {
         postedWithTheScreenOff()
-        driver.advance(OPEN_TIMEOUT_MS) // the full-screen intent was never delivered
+        driver.advance(OPEN_TIMEOUT_MS)
         assertNull(glow)
         assertEquals(listOf(Surface.LOCK_SCREEN), driver.withdrawn, "closing withdraws the request (the trampoline)")
 
@@ -343,7 +334,6 @@ class GlowCoordinatorTest {
         assertFalse(driver.opens.size > 1)
     }
 
-    /** An overlay glow up on [window], the one instance standing for its edge and pill windows. */
     private fun onOverlay(window: Instance, settings: GlowSettings = CUSTOM) {
         coordinator.settingsChanged(settings)
         posted("a")
@@ -374,7 +364,7 @@ class GlowCoordinatorTest {
     fun aStaleInstancesSwipeEndsItButNotTheGlow() {
         val shown = Instance()
         onOverlay(shown, CUSTOM.copy(swipeClears = true))
-        val stale = Instance() // e.g. an earlier glow's windows whose removal hasn't landed yet
+        val stale = Instance()
 
         coordinator.dismissRequested(Surface.APP_OVERLAY, stale)
         assertTrue(stale.closed)

@@ -12,13 +12,8 @@ import app.rimlit.model.GlowStyle
 import app.rimlit.model.Look
 import app.rimlit.ui.glow.Playback
 
-/** The guide's line, in dp: as thin as an outline goes. */
 private const val GUIDE_THICKNESS_DP = 1f
 
-/**
- * Where a glow runs on this screen with these [settings]' corners and cutout, round the [region]: a thin, still,
- * neutral outline round the real screen edge, no look's glow. Drawn above a screen's content, it takes no touches.
- */
 @Composable
 internal fun FitGuide(settings: GlowSettings, region: EdgeRegion, modifier: Modifier = Modifier) {
     val outline = MaterialTheme.colorScheme.outline.toArgb()

@@ -33,10 +33,6 @@ import app.rimlit.ui.components.MenuAction
 import app.rimlit.ui.components.OverflowMenu
 import app.rimlit.ui.title
 
-/**
- * The editor's top bar, light on the dark screen behind it: back, the look's name (tap to rename), screen on or off,
- * Save, and a menu to play the draft for real ("Send test") or carry on from a copy of it.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun EditorTopBar(editor: LookEditorState, onBack: () -> Unit, onSave: () -> Unit, onSendTest: () -> Unit) {
@@ -86,7 +82,6 @@ internal fun EditorTopBar(editor: LookEditorState, onBack: () -> Unit, onSave: (
     )
 }
 
-/** The editor's menu: play the draft for real ("Send test"), or carry on from a copy of it while another look fits. */
 @Composable
 private fun EditorMenu(editor: LookEditorState, onSendTest: () -> Unit) {
     OverflowMenu(
@@ -100,7 +95,6 @@ private fun EditorMenu(editor: LookEditorState, onSendTest: () -> Unit) {
     )
 }
 
-/** Leaving with unsaved changes: save them (while [canSave], see [LookEditorState.canSave]), discard them, or stay. */
 @Composable
 internal fun LeaveDialog(canSave: Boolean, onSave: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -119,7 +113,6 @@ internal fun LeaveDialog(canSave: Boolean, onSave: () -> Unit, onDiscard: () -> 
     )
 }
 
-/** Switching a customised look to another premade, which loses what it changed. */
 @Composable
 internal fun SwitchPremadeDialog(from: Premade, to: Premade, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     ConfirmDialog(

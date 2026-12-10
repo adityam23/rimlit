@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 
-/** Saving an edited look with where it applies: its apps exactly, and the default look always one of them. */
 class UseForTest {
 
     private val work = Look(id = "work", name = "Work", style = GlowStyle.BLADE)
@@ -16,7 +15,6 @@ class UseForTest {
     private val full = settingsWithLooks(MAX_LOOKS)
     private val nowhere = UseFor(isDefault = false, apps = emptySet())
 
-    /** The settings [save] saved, failing when it was refused. */
     private fun saved(save: LookSave): GlowSettings = assertIs<LookSave.Saved>(save).settings
 
     @Test

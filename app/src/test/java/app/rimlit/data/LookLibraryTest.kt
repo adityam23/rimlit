@@ -17,10 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
-/**
- * An import adds what fits, and deletes at once every image it imported that no added look draws; a save says what it
- * came to, and writes nothing when refused.
- */
 class LookLibraryTest {
 
     private val store = FakeStore()
@@ -28,7 +24,6 @@ class LookLibraryTest {
     private val images = FakeImageFiles()
     private val library = LookLibrary(repository, images)
 
-    /** An image another look draws, or a draft's still in its grace: never this import's to delete. */
     private val earlier = newId().also { images.stored += it }
 
     private val imageA = newId()
@@ -36,7 +31,6 @@ class LookLibraryTest {
 
     private val looks = listOf(lookDrawing("a", "A", listOf(imageA)), lookDrawing("b", "B", listOf(imageA, imageB)))
 
-    /** A look file of [looks], whose second image's bytes are [imageB]. */
     private fun archive(imageB: ByteArray = byteArrayOf(2)) =
         LookArchive(looks, mapOf(imageA to byteArrayOf(1), this.imageB to imageB))
 

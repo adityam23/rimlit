@@ -42,7 +42,6 @@ import app.rimlit.R
 import app.rimlit.permissions.OverlayFallback
 import kotlin.math.roundToInt
 
-/** Standard screen chrome: centered title, optional back arrow, and the screen's own [actions]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubScreenScaffold(
@@ -71,7 +70,6 @@ fun SubScreenScaffold(
     )
 }
 
-/** Standard scrolling settings list. */
 @Composable
 fun SettingsList(innerPadding: PaddingValues, modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     LazyColumn(
@@ -84,7 +82,6 @@ fun SettingsList(innerPadding: PaddingValues, modifier: Modifier = Modifier, con
     )
 }
 
-/** A section's title; [changed] marks a setting in it that differs from where it started (see [ChangedMark]). */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, changed: Boolean = false) {
     Row(modifier = modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -93,10 +90,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, changed: Boolean =
     }
 }
 
-/**
- * The one settings row: card › [leading] › title/subtitle › [trailing].
- * Clickable when [onClick] is set; dimmed and inert when not [enabled].
- */
 @Composable
 fun SettingCard(
     title: String,
@@ -107,7 +100,6 @@ fun SettingCard(
     prominent: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    /** Under the subtitle, such as a label saying how much a setting matters. */
     below: (@Composable () -> Unit)? = null,
 ) {
     ElevatedCard(
@@ -148,18 +140,11 @@ fun SettingCard(
     }
 }
 
-/** Leading icon for a [SettingCard], in the accent color. */
 @Composable
 fun SettingIcon(icon: ImageVector, modifier: Modifier = Modifier) {
     Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = modifier)
 }
 
-/**
- * Slider that previews instantly and persists once: [onPreview] fires on every drag step (cheap,
- * in-memory), [onCommit] once with the final value on release (one DataStore write). Callers feed
- * previews back into [value]. [steps] > 0 snaps to that many values between the ends. [snap] adjusts the dragged
- * value before the thumb shows it, [onPreview] sees it and [onCommit] saves it, so all three agree.
- */
 @Composable
 fun CommitSlider(
     value: Float,
@@ -179,8 +164,6 @@ fun CommitSlider(
             dragging = snap(it)
             onPreview(dragging)
         },
-        // Commit the locally tracked value, not [value]: press and release can both land before
-        // recomposition delivers the preview, which would commit the old value.
         onValueChangeFinished = {
             if (!dragging.isNaN()) onCommit(dragging)
             dragging = Float.NaN
@@ -189,10 +172,6 @@ fun CommitSlider(
     )
 }
 
-/**
- * A labelled [CommitSlider] card showing the current value as [valueText]; [changed] marks it (see [ChangedMark]).
- * [onCommit] defaults to [onPreview], for a draft that writes nothing until saved.
- */
 @Composable
 fun SettingSlider(
     label: String,
@@ -236,11 +215,6 @@ object SliderText {
     val multiplier: @Composable (Float) -> String = { stringResource(R.string.value_multiplier, it) }
 }
 
-/**
- * The two full-size previews, the on-screen overlay and the lock-screen glow, then a real test notification
- * ([onSendTest]). [fallback]: why the on-screen one doesn't get the accessibility overlay, so a note says what the user
- * will see instead.
- */
 @Composable
 fun PreviewButtons(
     onPreviewOnScreen: () -> Unit,

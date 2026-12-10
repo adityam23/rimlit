@@ -18,14 +18,10 @@ import kotlin.test.assertFails
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 
-/** Older per-app palettes become looks: one per app while they fit, then shared by palette, then the default. */
 class PaletteLooksTest {
 
-
-    /** Settings holding the default look and enough others to leave [room] free. */
     private fun withRoom(room: Int) = settingsWithLooks(MAX_LOOKS - room)
 
-    /** Packages `p0`, `p1`… labelled `App 00`, `App 01`… so they sort by number. */
     private val names = FakePaletteLookNames((0..30).associate { "p$it" to "App %02d".format(it) })
 
     private fun migrated(room: Int, palettes: Map<String, GlowPalette.Colors>, names: PaletteLookNames) =
@@ -50,7 +46,6 @@ class PaletteLooksTest {
 
     @Test
     fun pastTheLimitTheAppsLastByNameShareOneLookPerPalette() {
-        // Five apps, three free looks: the first two get their own, and the rest share one per palette they need.
         val palettes =
             mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette, "p3" to greenPalette, "p4" to greenPalette)
         val migrated = migrated(3, palettes, names)
@@ -88,7 +83,6 @@ class PaletteLooksTest {
     fun appsSortByNameRegardlessOfCaseThenByPackage() {
         val names = FakePaletteLookNames(mapOf("b" to "zed", "a" to "Zed", "c" to "apple"))
         val migrated = migrated(3, mapOf("a" to redPalette, "b" to bluePalette, "c" to greenPalette), names)
-        // Added in that order, so the second "zed" (names clash regardless of case) is the one numbered.
         assertEquals(listOf("apple colors", "Zed colors", "zed colors (2)"), migrated.looks.drop(MAX_LOOKS - 3).map { it.name })
         assertEquals("zed colors (2)", migrated.lookNameOf("b"))
     }
@@ -122,7 +116,6 @@ class PaletteLooksTest {
 
     @Test
     fun aSharedLookWhoseFirstLabelCantNameItIsNamedByItsPackageName() {
-        // As in the test past the limit: the two green apps last by name share a look.
         val names = FakePaletteLookNames(names.labels + mapOf("q" to "X\uD800", "r" to "\uDC00Y"))
         val palettes =
             mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette, "q" to greenPalette, "r" to greenPalette)
@@ -157,7 +150,6 @@ class PaletteLooksTest {
         assertEquals("x".repeat(23) + " colors", names.fittedLookName(long, others = 0))
         assertEquals("x".repeat(19) + " + 2 colors", names.fittedLookName(long, others = 2))
         assertEquals("Short colors", names.fittedLookName("Short", others = 0))
-        // The rocket's pair would end at the cut: it is left out whole rather than split.
         val rocket = "🚀"
         assertEquals("x".repeat(22) + " colors", names.fittedLookName("x".repeat(22) + rocket, others = 0))
         assertEquals("x".repeat(21) + rocket + " colors", names.fittedLookName("x".repeat(21) + rocket, others = 0))

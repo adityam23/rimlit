@@ -33,7 +33,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-/** Look files: what is written reads back, and a hostile file is refused or its extras ignored, never trusted. */
 class LookArchiveTest {
 
     private val imageA = "0b8e1c5e-3f4a-4c2d-9a71-5d2e8f6b1a90"
@@ -75,7 +74,6 @@ class LookArchiveTest {
         return out.toByteArray()
     }
 
-    /** These zip bytes with every [from] name renamed [to] (as long): a repeated name, which a zip writer refuses. */
     private fun ByteArray.renamed(from: String, to: String): ByteArray {
         val (old, new) = from.toByteArray() to to.toByteArray()
         val bytes = copyOf()
@@ -124,7 +122,6 @@ class LookArchiveTest {
     @Test
     fun importedLooksDrawTheirReimportedImagesUnderNewIdsAndNames() {
         val read = read(written(archive))
-        // As the view model imports them: each image under a new id from the image pipeline.
         val newIds = read.images.keys.associateWith { newId() }
         val settings = GlowSettings(looks = listOf(Look(), Look(id = "mine", name = "Photos")))
         val imported = settings.addImportedLooks(read.looks.map { it.withImageIds(newIds) })
@@ -212,8 +209,6 @@ class LookArchiveTest {
         assertRefused(Problem.INVALID, zip("looks.json" to "{\"version\": 1, \"looks\": [".toByteArray(), *imageEntries()))
         assertRefused(Problem.INVALID, zip("looks.json" to "[]".toByteArray()))
         assertRefused(Problem.INVALID, zip("looks.json" to byteArrayOf(-1, -2, 0, 7)))
-        // Nested far deeper than the parser's stack would take: refused before it is parsed. Android's parser also
-        // takes single-quoted strings and comments, so a quote inside one must not hide the nesting from the bound.
         val nesting = "[".repeat(100_000) + "]".repeat(100_000)
         val deep = listOf(
             "{\"version\":1,\"x\":$nesting}",
@@ -223,7 +218,6 @@ class LookArchiveTest {
             "{\"version\":1,\"x\":# \"\n$nesting}",
         )
         for (json in deep) assertRefused(Problem.INVALID, zip("looks.json" to json.toByteArray()))
-        // Damaged compressed data: it fails to inflate, or its checksum doesn't match.
         val damaged = written(archive).also { bytes -> for (i in 40..60) bytes[i] = (bytes[i].toInt() xor 0xff).toByte() }
         assertRefused(Problem.INVALID, damaged)
         assertRefused(Problem.INVALID, Random(1).nextBytes(4096))
@@ -289,7 +283,6 @@ class LookArchiveTest {
 
     @Test
     fun aLargeFileIsRefused() {
-        // Each entry under its own cap, all of them past the file's.
         val chunk = MAX_STORED_BYTES - 1
         val entries = (0..MAX_ARCHIVE_BYTES / chunk).map { "extra$it" to Random(it).nextBytes(chunk) }.toTypedArray()
         assertRefused(Problem.TOO_LARGE, zip(looksEntry(), *imageEntries(), *entries))
@@ -297,7 +290,6 @@ class LookArchiveTest {
 
     @Test
     fun aZipBombWithALyingHeaderIsRefused() {
-        // 64 MiB of zeros deflate to about 64 KiB; its header claims 100 bytes.
         val bomb = ByteArrayOutputStream()
         ZipOutputStream(bomb).use { zip ->
             zip.putNextEntry(ZipEntry("looks.json"))
@@ -306,11 +298,10 @@ class LookArchiveTest {
         }
         val bytes = bomb.toByteArray()
         val header = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        header.putShort(6, (header.getShort(6).toInt() and 0x8.inv()).toShort()) // sizes in the header, no descriptor
-        header.putInt(18, 100) // compressed size
-        header.putInt(22, 100) // uncompressed size
+        header.putShort(6, (header.getShort(6).toInt() and 0x8.inv()).toShort())
+        header.putInt(18, 100)
+        header.putInt(22, 100)
         assertRefused(Problem.TOO_LARGE, bytes)
-        // As an ignored entry too: it is still counted as it expands.
         assertRefused(Problem.TOO_LARGE, zip(looksEntry(), *imageEntries(), "bomb" to ByteArray(MAX_STORED_BYTES * 4)))
     }
 }

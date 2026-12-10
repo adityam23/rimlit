@@ -35,7 +35,6 @@ class ParticleImageStoreTest {
         for ((width, height) in listOf(0 to 10, 10 to 0, -1 to 10, MAX_IMPORT_SIDE + 1 to 1, 1 to Int.MAX_VALUE)) {
             assertNull(fittedSize(width, height), "$width × $height")
         }
-        // Within each side's cap, but past the pixel cap (a decompression bomb claims both).
         assertNull(fittedSize(MAX_IMPORT_SIDE, MAX_IMPORT_SIDE))
         assertEquals(PARTICLE_IMAGE_PX to 90, fittedSize(8_500, 6_000), "exactly the pixel cap")
         assertNull(fittedSize(8_501, 6_000), "a pixel row past the cap")

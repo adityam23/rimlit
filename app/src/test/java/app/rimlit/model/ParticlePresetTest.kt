@@ -9,7 +9,6 @@ class ParticlePresetTest {
 
     @Test
     fun everyPresetIsValidAndHasItsOwnPictureAndMotion() {
-        // Each spec checks its ranges as it is built, so loading the entries validates them.
         assertEquals(8, ParticlePreset.entries.size)
         assertEquals(ParticlePreset.entries.size, ParticlePreset.entries.distinctBy { it.spec.picture }.size)
         assertTrue(ParticlePreset.entries.all { it.spec.picture is ParticlePicture.Builtin }, "presets are built in")

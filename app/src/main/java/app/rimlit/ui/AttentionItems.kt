@@ -26,7 +26,6 @@ import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.StatusLabel
 import app.rimlit.ui.components.WholeSheet
 
-/** [attentions] under [title] as compact rows, each opening its sheet ([onOpen]); nothing at all for none. */
 internal fun LazyListScope.attentionItems(title: Int, attentions: List<Attention>, onOpen: (Attention) -> Unit) {
     if (attentions.isEmpty()) return
     item(key = "attention_title") { SectionTitle(stringResource(title)) }
@@ -41,10 +40,6 @@ internal fun LazyListScope.attentionItems(title: Int, attentions: List<Attention
     }
 }
 
-/**
- * The whole of [attention], while one is open: its explanation, "Open settings" ([onOpenSettings], its permission's
- * page), and, where things may be put off ([onNotNow] set) and this one may, "Not now". Either closes it ([onClose]).
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AttentionSheet(
@@ -81,7 +76,6 @@ internal fun AttentionSheet(
     }
 }
 
-/** How much glows depend on it: "Required" or "Recommended", in its colour. */
 @Composable
 internal fun NeedLabel(need: Need) {
     StatusLabel(

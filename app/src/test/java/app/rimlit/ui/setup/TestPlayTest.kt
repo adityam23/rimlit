@@ -6,7 +6,6 @@ import app.rimlit.permissions.statusesMissing
 import org.junit.Test
 import kotlin.test.assertEquals
 
-/** How setup shows a glow, "Try it" and a first look picked: always somewhere the user sees it. */
 class TestPlayTest {
 
     @Test

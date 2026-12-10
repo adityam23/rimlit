@@ -10,19 +10,12 @@ import androidx.activity.enableEdgeToEdge
 import app.rimlit.ui.editor.EditorTarget
 import app.rimlit.ui.editor.LookEditorScreen
 
-/**
- * The look editor, in a window of its own: its theme shows the wallpaper behind it (with no permission; since Android
- * 13 no app may read the wallpaper), which only a translucent window can, so every other screen keeps an opaque one.
- * It handles configuration changes in place (see the manifest), so an import or save in flight always finds the editor
- * it was started from.
- */
 class LookEditorActivity : ComponentActivity() {
 
     private val viewModel by mainViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Light bars over the editor's dark screen, whichever theme the app is in.
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
         val target = EditorTarget.from(intent) ?: return finish()
@@ -30,7 +23,6 @@ class LookEditorActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Opens the editor on [target]. */
         fun start(context: Context, target: EditorTarget) {
             context.startActivity(target.putIn(Intent(context, LookEditorActivity::class.java)))
         }

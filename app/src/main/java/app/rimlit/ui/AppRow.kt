@@ -12,11 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.rimlit.data.AppInfo
 
-/**
- * An app as a list row: its icon, its name with [supporting] under it, then [trailing] (a switch, a checkbox). The one
- * face of an app wherever apps are listed: the Apps screen, the editor's Apps tab. [modifier] makes the row act (a
- * click, a toggle); [trailing] then only shows the state.
- */
 @Composable
 internal fun AppRow(
     app: AppInfo,

@@ -7,7 +7,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The look library's edits on [GlowSettings]: naming, adding, renaming, deleting, and app rules. */
 class LookEditsTest {
 
     private val app = "com.example.chat"
@@ -47,7 +46,6 @@ class LookEditsTest {
         val rocket = "🚀"
         assertEquals("Work copy", fitLookName("Work copy"))
         assertEquals("x".repeat(30), fitLookName("x".repeat(31)))
-        // The rocket's pair spans units 30 and 31: it is left out whole rather than split.
         assertEquals("x".repeat(29), fitLookName("x".repeat(29) + rocket + " copy"))
         assertEquals("x".repeat(28) + rocket, fitLookName("x".repeat(28) + rocket + " copy"))
         assertEquals("x".repeat(27), fitLookName("x".repeat(27) + "   copy"), "trimmed after the cut")
@@ -154,7 +152,6 @@ class LookEditsTest {
         assertEquals(workLook.copy(id = "new1", name = "Work (2)"), imported.look("new1"))
         assertEquals(ruled.appRules, imported.appRules, "rules untouched")
         assertEquals(ruled.defaultLookId, imported.defaultLookId, "default look untouched")
-        // Numbered again past a taken number, and the number always fits a long name.
         assertEquals("Work (3)", imported.addImportedLooks(listOf(workLook)).looks.last().name)
         val long = Look(id = "long", name = "x".repeat(30))
         val twice = settings.addImportedLooks(listOf(long, long))

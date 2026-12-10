@@ -51,15 +51,8 @@ private val TileWidth = 96.dp
 
 private val PhoneWidth = TileWidth * 3 / 4
 
-/** What a gallery tile's long press offers for its look. */
 internal enum class TileAction { DUPLICATE, RENAME, SHARE, DELETE }
 
-/**
- * The user's looks as one row of tiles that scrolls sideways, each playing its edge while on screen, named and
- * badged, the default look first and outlined, then "+ New" while another fits. A tap opens a look ([onOpen]), a long
- * press offers [TileAction]s ([onAction]); the default look can't be deleted. A look's app count asks to show the
- * apps using it ([onShowApps]).
- */
 @Composable
 internal fun LookGallery(
     settings: GlowSettings,
@@ -103,7 +96,6 @@ internal fun LookRow(
     }
 }
 
-/** Marks the default look: a star and "Default", wherever looks are listed. */
 @Composable
 internal fun DefaultBadge(modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -122,10 +114,6 @@ internal fun DefaultBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * A look as a tile: its edge playing in a small phone (outlined while [selected]), its name and what it is, then
- * [below]. The one face of a look wherever looks are listed: Home's gallery, an app's look sheet.
- */
 @Composable
 internal fun LookCard(
     settings: GlowSettings,
@@ -165,7 +153,6 @@ internal fun LookCard(
     }
 }
 
-/** Room round a tile's phone for its selection outline, kept when unselected so tiles line up. */
 private val SelectionGap = 4.dp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -208,7 +195,6 @@ private fun LookTile(
     }
 }
 
-/** Who has a look other than the default as their own: "Not used", or "3 apps", which opens them ([onShowApps]). */
 @Composable
 private fun LookUsage(apps: Int, onShowApps: () -> Unit) {
     val style = MaterialTheme.typography.labelSmall

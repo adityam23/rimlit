@@ -8,7 +8,6 @@ import app.rimlit.model.LookControl
 import app.rimlit.ui.components.SettingSlider
 import app.rimlit.ui.components.SliderText
 
-/** The edge's thickness, brightness and speed; tinkering, its glow's width too. Each marked once changed. */
 internal fun LazyListScope.tuningTab(editor: LookEditorState) {
     val look = editor.look
     val changed = editor.changed

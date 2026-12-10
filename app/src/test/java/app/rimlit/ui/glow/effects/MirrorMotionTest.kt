@@ -8,7 +8,6 @@ class MirrorMotionTest {
     private val length = OUTLINE_LENGTH
     private val tail = BLADE_TAIL * length
 
-    /** [distance] wrapped onto the outline, in [0, length). */
     private fun wrap(distance: Float) = clockwiseArc(0f, distance, length)
 
     private fun assertBothHeadsReach(meet: Float, progress: Float, start: Float, run: Float) {
@@ -18,7 +17,6 @@ class MirrorMotionTest {
 
     @Test
     fun mirrorBladesRunSymmetricallyAboutTheStart() {
-        // The bottom centre of an outline traced from its left edge, and the top centre half a lap on.
         for (start in listOf(1_200f, 5_800f)) {
             val run = clockwiseArc(start, start + length / 2, length)
             assertEquals(length / 2, run, 0.5f)
@@ -38,7 +36,6 @@ class MirrorMotionTest {
         val run = clockwiseArc(start, meet, length)
         val meeting = run / (run + tail)
         assertBothHeadsReach(meet, meeting, start, run)
-        // At the end of the trip each head is a whole tail past the meeting point, so nothing is left showing.
         assertEquals(start + run + tail, mirrorHead(1f, start, run, tail), 0.5f)
         assertEquals(start + run - length - tail, mirrorHead(1f, start, run - length, tail), 0.5f)
         assertEquals(start, mirrorHead(0f, start, run, tail))
@@ -46,9 +43,6 @@ class MirrorMotionTest {
 
     @Test
     fun mirrorBladesOnAnUnevenRingMeetTogether() {
-        // An asymmetric ring: the short way round is 0.3 of the outline, the long way 0.7 — a real cutout ring need
-        // not split evenly either side of the anchor. Both legs must still reach the meeting point at the same
-        // moment, derived (not hardcoded) from the symmetric case's own meeting fraction.
         val start = 2_200f
         val halfLap = length / 2f
         val meetingFraction = halfLap / (halfLap + tail)
@@ -59,7 +53,6 @@ class MirrorMotionTest {
 
     @Test
     fun mirrorTripsRepeatAtABladesSpeed() {
-        // A trip is half a lap plus a tail, run at a blade's speed.
         val trip = 0.5f + BLADE_TAIL
         assertEquals(0f, mirrorProgress(0f))
         assertEquals(0.5f, mirrorProgress(trip / 2), 1e-5f)

@@ -7,16 +7,11 @@ import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import kotlin.math.ceil
 
-/**
- * A four-pointed glint [radius] px across each way from its centre, as an alpha-only mask blurred once: a soft glow,
- * two crossed rays and a bright [core].
- */
 internal fun sparkleSprite(radius: Float, core: Float): Bitmap {
     val size = ceil(2f * radius).toInt().coerceAtLeast(2)
     val c = size / 2f
     return createBitmap(size, size, Bitmap.Config.ALPHA_8).also {
         val canvas = Canvas(it)
-        // A blur reaches about twice its radius, so each blurred piece stays inside the sprite.
         val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             alpha = 150
             maskFilter = BlurMaskFilter(radius * 0.25f, BlurMaskFilter.Blur.NORMAL)

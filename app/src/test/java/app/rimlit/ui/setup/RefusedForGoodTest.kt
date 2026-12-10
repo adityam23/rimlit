@@ -4,10 +4,6 @@ import org.junit.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/**
- * Whether Android refused to post notifications without showing its dialog, from its rationale before and after the
- * request (Android 13+: none before the first request, one after a first refusal, none again after a second).
- */
 class RefusedForGoodTest {
 
     @Test

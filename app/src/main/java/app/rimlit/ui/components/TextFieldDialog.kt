@@ -13,10 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 
-/**
- * Asks for one line of text, starting from [initial]. The text is trimmed; [errorFor] says what is wrong with it
- * (`null` when nothing is), shown under the field and blocking [onConfirm], labelled [confirmLabel], until fixed.
- */
 @Composable
 fun TextFieldDialog(
     title: String,

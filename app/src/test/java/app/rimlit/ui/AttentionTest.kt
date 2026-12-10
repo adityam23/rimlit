@@ -10,7 +10,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** What needs the user: missing permissions, required first, and the accessibility glow on but not running. */
 class AttentionTest {
 
     @Test

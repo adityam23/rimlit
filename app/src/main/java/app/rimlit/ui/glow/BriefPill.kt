@@ -2,7 +2,6 @@ package app.rimlit.ui.glow
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
-import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
 import android.os.Process
 import android.os.UserHandle
@@ -69,15 +68,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
-/** How far a swipe up or sideways must travel to dismiss the glow. */
 private val SWIPE_DISMISS_DISTANCE = 24.dp
 
-/**
- * The pill of what the machine shows on [surface], placed at [placement] (`null` until the window knows its cutout),
- * fading with the edge glow; nothing while there is no pill. A double tap calls [onOpen] while the machine would open
- * something; a swipe up or sideways calls [onDismiss]. A single tap does nothing: Samsung moved its pill to a double
- * tap because single taps opened apps by accident.
- */
 @Composable
 internal fun BriefPillHost(
     state: StateFlow<GlowState?>,
@@ -87,7 +79,6 @@ internal fun BriefPillHost(
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Where the app's name and icon load: the package manager blocks. */
     loadDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val frame by rememberSurfaceState(state, surface, FRAME)
@@ -95,11 +86,8 @@ internal fun BriefPillHost(
     val shown = frame ?: return
     val app = shown.pill ?: return
     placement ?: return
-    // Nothing shows until the name is in: the pill would otherwise start out as a bare package name, or resize.
-    // The loaded label stays with its app: after a re-target the last app's label never shows for the new one.
     val context = LocalContext.current
     val loaded by produceState<Pair<PillApp, AppLabel>?>(null, app) {
-        // Read on the main thread, used off it, as the listener allows.
         val listener = GlowListenerService.connected
         value = app to withContext(loadDispatcher) {
             val user = (app as? PillApp.Notifying)?.let { listener?.posted(it.key)?.user }
@@ -144,15 +132,10 @@ internal fun BriefPillHost(
 
 private val OPENS = { state: GlowState?, surface: Surface -> state?.opensOnRequest(surface) != null }
 
-/**
- * The pill as [settings] place it, with Rimlit's own icon and name, as previews show it; drawn where the real one
- * would be, so this must fill a window that fills the screen. Takes no touches. Nothing shows until the name is in.
- */
 @Composable
 internal fun PreviewPill(
     settings: GlowSettings,
     modifier: Modifier = Modifier,
-    /** Where Rimlit's name and icon load: the package manager blocks. */
     loadDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val context = LocalContext.current
@@ -169,7 +152,6 @@ internal fun PreviewPill(
             label = shown,
             placement = placement,
             metrics = metrics,
-            // From the physical left, as the window's x is, in either layout direction.
             modifier = Modifier
                 .align(if (placement.centred) Alignment.TopCenter else AbsoluteAlignment.TopLeft)
                 .absoluteOffset { IntOffset(placement.x, placement.y) },
@@ -177,13 +159,8 @@ internal fun PreviewPill(
     }
 }
 
-/**
- * The app's icon and name in a black pill, island style: [PillPlacement.gap] wide between them (over the camera, when
- * it wraps one). Only the app is named, never the notification's title or text.
- */
 @Composable
 private fun BriefPill(label: AppLabel, placement: PillPlacement, metrics: PillMetrics, modifier: Modifier = Modifier) {
-    // Laid out left to right in every locale: the gap must stay over the camera, which is placed from the left.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -209,33 +186,24 @@ private fun BriefPill(label: AppLabel, placement: PillPlacement, metrics: PillMe
     }
 }
 
-/** Runs [action] for an accessibility action, which then reports itself handled. */
 private fun handled(action: () -> Unit): Boolean {
     action()
     return true
 }
 
-/** These window pixels in dp. */
 private val Number.px: Dp
     @Composable @ReadOnlyComposable
     get() = with(LocalDensity.current) { toFloat().toDp() }
 
-/** The package [this] names: Rimlit's own for a preview. */
 private fun PillApp.packageName(context: Context): String = when (this) {
     is PillApp.Notifying -> packageName
     PillApp.Rimlit -> context.packageName
 }
 
-/** An app's name and icon as the pill shows them. */
 private data class AppLabel(val name: String, val icon: ImageBitmap?) {
     companion object {
         private const val TAG = "BriefPill"
 
-        /**
-         * [app]'s label and icon as [user] has it (`null`: Rimlit's own user), the icon [iconPx] square and both
-         * badged for a work profile; its package name and no icon if Rimlit can't see it (an app with no launcher
-         * activity is outside its package visibility). Blocks on the package manager.
-         */
         fun load(context: Context, app: PillApp, user: UserHandle?, iconPx: Int): AppLabel {
             val packageName = app.packageName(context)
             val pm = context.packageManager
@@ -245,10 +213,6 @@ private data class AppLabel(val name: String, val icon: ImageBitmap?) {
             return AppLabel(name, pm.appIcon(info, owner, iconPx)?.asImageBitmap())
         }
 
-        /**
-         * [packageName] as installed for [user]; `null` (logged) if Rimlit can't see it there. Another profile's apps
-         * are only reachable through [LauncherApps]: the package manager answers for Rimlit's own user alone.
-         */
         private fun applicationInfo(context: Context, packageName: String, user: UserHandle): ApplicationInfo? = try {
             if (user == Process.myUserHandle()) {
                 context.packageManager.getApplicationInfo(packageName, 0)

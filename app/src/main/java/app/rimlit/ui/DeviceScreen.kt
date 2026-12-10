@@ -21,7 +21,6 @@ import app.rimlit.ui.components.SubScreenScaffold
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.glow.DisplayShape
 
-/** Behavior's screen fit: [DeviceFit] on a screen of its own. */
 @Composable
 fun DeviceScreen(viewModel: MainViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val saved by viewModel.settings.collectAsStateWithLifecycle()
@@ -32,14 +31,6 @@ fun DeviceScreen(viewModel: MainViewModel, onBack: () -> Unit, modifier: Modifie
     }
 }
 
-/**
- * How the glow fits this device: the screen's corners and the camera cutout, each the display's own until the user
- * draws their own, edited through the caller's [editor]. [screen] lays out the fit's settings, the
- * items it is given; the [FitGuide] runs round the real screen edge above it all, so each change shows where it
- * matters, around the cutout too when there is one. It is a plain outline rather than a look's glow: in setup no look
- * has been picked yet, and a thin line shows the fit more exactly than a glow's halo. Shared by Behavior's screen fit
- * and the guided first launch.
- */
 @Composable
 internal fun DeviceFit(
     editor: SettingsDraft,
@@ -59,7 +50,6 @@ internal fun DeviceFit(
     }
 }
 
-/** Where the corner slider starts when the user stops matching the display: the display's own radius, in dp. */
 @Composable
 private fun rememberDisplayCornerDp(): Float {
     val view = LocalView.current
@@ -69,10 +59,6 @@ private fun rememberDisplayCornerDp(): Float {
     }
 }
 
-/**
- * The screen-edge outline's corners: the display's own until the user unlinks them, then a custom radius
- * starting from the display's own, [displayCornerDp].
- */
 private fun LazyListScope.cornerRadiusItems(draft: GlowSettings, displayCornerDp: Float, editor: SettingsDraft) {
     item {
         SwitchCard(

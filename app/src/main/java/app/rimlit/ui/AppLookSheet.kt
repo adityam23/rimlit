@@ -34,11 +34,6 @@ import app.rimlit.ui.components.NoteText
 import app.rimlit.ui.components.WholeSheet
 import app.rimlit.ui.editor.EditorTarget
 
-/**
- * [app]'s look: every look as a tile, the one it glows with outlined; a tap gives it that look ([onPick]). Then edit
- * that look, or, while another fits, pick a premade for a new one made for the app: either opens the editor
- * ([onOpenEditor]), which closes the sheet first ([onClose]).
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppLookSheet(
@@ -71,7 +66,6 @@ internal fun AppLookSheet(
             onNew = { picking = true },
         )
     }
-    // Above the sheet, which stays open beneath it: cancelling goes back to the sheet.
     if (picking) {
         PremadePickerDialog(
             settings = settings,
@@ -81,10 +75,6 @@ internal fun AppLookSheet(
     }
 }
 
-/**
- * Every look as a tile, the default look first and badged, [current] outlined; a tap picks one ([onPick]). One choice
- * of many, so each tile is a radio button to accessibility services.
- */
 @Composable
 private fun LookTiles(settings: GlowSettings, current: Look, onPick: (Look) -> Unit, modifier: Modifier = Modifier) {
     LookRow(settings = settings, edgePadding = 20.dp, modifier = modifier.selectableGroup()) { look ->
@@ -111,10 +101,6 @@ private fun AppHeader(app: AppInfo, modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Edit [current], saying when [sharedWith] other apps glow with it too (editing it changes them as well); then a new
- * look for [app] while [canAdd], or why not.
- */
 @Composable
 private fun AppLookActions(
     app: AppInfo,

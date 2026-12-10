@@ -39,18 +39,10 @@ import app.rimlit.ui.RenameLookDialog
 import app.rimlit.ui.ScreenGlow
 import app.rimlit.ui.rememberCutoutSeed
 
-/** How much of the screen the sheet takes when pulled up: the glow's top edge and sides stay in sight. */
 private const val SHEET_HEIGHT = 0.85f
 
-/** The dim over the wallpaper while the screen is on, so the glow reads as it does over an app. */
 private const val WALLPAPER_DIM = 0.35f
 
-/**
- * The full-screen look editor: the draft glows round this screen's real edge, over the wallpaper dimmed (screen on)
- * or black (screen off), and is changed in a sheet of tabs below. Nothing is written until Save; leaving with changes
- * asks first. It opens on [target]: a saved look, or a new one (a copy, or from a premade) that exists only once
- * saved. [onClose] leaves.
- */
 @Composable
 fun LookEditorScreen(
     viewModel: MainViewModel,
@@ -60,16 +52,13 @@ fun LookEditorScreen(
 ) {
     val close by rememberUpdatedState(onClose)
     val stored by viewModel.storedSettings.collectAsStateWithLifecycle()
-    // Until the settings are read, its looks are placeholders: black, as the screen-off view, for that instant.
     if (stored == null) return Box(modifier.fillMaxSize().background(Color.Black))
     val editor = rememberLookEditorState(viewModel, target) ?: run {
-        // The look is gone (deleted elsewhere): nothing to edit.
         LaunchedEffect(Unit) { close() }
         return
     }
     val context = LocalContext.current
     val hasCutout = rememberCutoutSeed() != null
-    // What this device will really show: without a cutout, the renderer falls back to the full edge.
     val spec = editor.settings.previewSpec(editor.look)
         .let { if (hasCutout) it else it.copy(region = EdgeRegion.FULL_SCREEN) }
     val addImages = rememberAddParticleImages(editor.look, editor::addImages)
@@ -95,7 +84,6 @@ fun LookEditorScreen(
     EditorDialogs(editor, onSave = save, onLeave = close)
 }
 
-/** The top bar over the glow, and the sheet of tabs pulled up from below. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditorSheet(
@@ -126,7 +114,6 @@ private fun EditorSheet(
     ) {}
 }
 
-/** The tabs, each with a dot while its part of the look differs from the premade. */
 @Composable
 private fun EditorTabRow(editor: LookEditorState) {
     val changed = editor.changedParts
@@ -145,7 +132,6 @@ private fun EditorTabRow(editor: LookEditorState) {
     }
 }
 
-/** The editor's open dialog, if any: leaving with changes, renaming, or switching premade. */
 @Composable
 private fun EditorDialogs(editor: LookEditorState, onSave: () -> Unit, onLeave: () -> Unit) {
     when (val dialog = editor.dialog) {

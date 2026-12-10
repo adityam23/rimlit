@@ -6,7 +6,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** A look is custom exactly where it differs from its premade, and each part resets on its own. */
 class PremadeTest {
 
     private val blade = Premade.BLADE.look(id = "a", name = "A")
@@ -102,21 +101,16 @@ class PremadeTest {
         assertEquals(blade, LookPart.entries.fold(custom) { look, part -> look.reset(part) })
     }
 
-    /** [Look]'s properties, one per constructor parameter, as fields. */
     private val lookFields = Look::class.java.declaredFields
         .filterNot { Modifier.isStatic(it.modifiers) }
         .onEach { it.isAccessible = true }
 
-    /** Every property but the ones that name a look and its premade: the ones its parts hold. */
     private val partFields = lookFields.map { it.name }.toSet() - setOf("id", "name", "basedOn")
 
-    /** The names of the properties that differ between [a] and [b]. */
     private fun differing(a: Look, b: Look) = lookFields.filter { it.get(a) != it.get(b) }.map { it.name }.toSet()
 
     @Test
     fun everyPropertyButTheIdNameAndPremadeIsInExactlyOnePart() {
-        // An edge of another style, not none: resetting the particles of a look with no edge also brings its edge back
-        // (see aLookWithNoEdgeNeverLosesItsParticlesToNothing), which is the look showing something, not a part.
         val everything = everyPartChanged.copy(
             style = GlowStyle.WAVE,
             region = EdgeRegion.CUTOUT,

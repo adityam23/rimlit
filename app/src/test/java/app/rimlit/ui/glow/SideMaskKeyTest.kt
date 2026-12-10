@@ -9,10 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/**
- * The side mask is keyed apart from the layout: lighting a side rebuilds the mask alone, never the halos. It masks only
- * a screen edge with some side unlit, and fades a side over the layout's taper.
- */
 class SideMaskKeyTest {
 
     private val display = DisplayShape(floatArrayOf(100f, 100f, 60f, 60f), cutout = null)
@@ -51,9 +47,7 @@ class SideMaskKeyTest {
 
     @Test
     fun aSideFadesOverItsHalosReachAndNoLessThanEightLines() {
-        // No halo: eight lines of 2 dp at 3 px per dp.
         assertEquals(48f, sideTaper(layout(thicknessDp = 2f, glowWidthDp = 0f)))
-        // A wide halo reaches farther: half its stroke of two 6 px lines plus twice its 120 px blur.
         assertEquals(6f + 240f, sideTaper(layout(thicknessDp = 2f, glowWidthDp = 40f)))
     }
 }

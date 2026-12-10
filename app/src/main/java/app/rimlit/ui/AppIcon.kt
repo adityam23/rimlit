@@ -20,16 +20,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.rimlit.appIcons
-import app.rimlit.data.AppIcons
 import app.rimlit.data.AppInfo
 
-/** The size an app's icon is drawn at, and loaded for at the screen's density. */
 private val IconSize = 40.dp
 
-/**
- * [app]'s own icon, loaded off the main thread by the process's [AppIcons]; nothing while it loads, and a letter in a
- * colour circle when it has none that loads.
- */
 @Composable
 internal fun AppIcon(app: AppInfo, modifier: Modifier = Modifier) {
     val icons = LocalContext.current.appIcons

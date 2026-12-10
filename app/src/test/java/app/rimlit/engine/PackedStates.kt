@@ -7,19 +7,12 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReferenceArray
 
-/**
- * Packs a [GlowState] into a `Long` and back, exactly: each field is interned to an index by equality, so two states
- * share a code if and only if they are equal. A field that outgrows its bits, or a [GlowState] field this codec
- * doesn't encode, fails loudly instead of silently merging distinct states. Thread-safe; a code decodes on any thread
- * that received it through a happens-before edge from the one that encoded it.
- */
 internal class StateCodec {
 
     private val settings = Interner<GlowSettings>(bits = 4)
     private val environments = Interner<Environment>(bits = 5)
     private val keySets = Interner<Set<String>>(bits = 4)
 
-    /** Every armed-timer set by its bit mask, so decoding shares them. */
     private val timerSets = List(1 shl Timer.entries.size) { mask ->
         Timer.entries.filterTo(EnumSet.noneOf(Timer::class.java)) { mask and (1 shl it.ordinal) != 0 }
     }
@@ -78,7 +71,6 @@ internal class StateCodec {
         )
     }
 
-    /** Numbers distinct values from 1 in first-seen order, and back; `null` is 0. */
     private class Interner<T : Any>(val bits: Int) {
         private val ids = ConcurrentHashMap<T, Int>()
         private val values = AtomicReferenceArray<T>(1 shl bits)
@@ -100,25 +92,16 @@ internal class StateCodec {
     }
 
     private companion object {
-        /**
-         * settings, environment, accessibilityOverlay, activeKeys, ringingKeys, pending, glow, armed,
-         * wakeScreenDeniedReported.
-         */
         const val ENCODED_FIELDS = 9
     }
 }
 
-/**
- * A thread-safe set of non-negative longs: [LongSet] shards, each behind its own lock, picked by the key's high hash
- * bits (the shards' own slots use the low ones).
- */
 internal class ConcurrentLongSet(private val shardBits: Int = 8) {
 
     private val shards = Array(1 shl shardBits) { LongSet(initialCapacity = 1 shl 10) }
 
     val size: Int get() = shards.sumOf { synchronized(it) { it.size } }
 
-    /** Adds [key]; `false` if it was already present. */
     fun add(key: Long): Boolean {
         val shard = shards[((key * SHARD_MIX) ushr (Long.SIZE_BITS - shardBits)).toInt()]
         return synchronized(shard) { shard.add(key) }
@@ -129,10 +112,6 @@ internal class ConcurrentLongSet(private val shardBits: Int = 8) {
     }
 }
 
-/**
- * An open-addressing set of non-negative longs, filled up to three quarters: 11–21 bytes per element, where a boxed
- * `HashSet` takes 50+. Linear probing stays short at that load, and most lookups find a state already visited.
- */
 internal class LongSet(initialCapacity: Int) {
 
     init {
@@ -143,7 +122,6 @@ internal class LongSet(initialCapacity: Int) {
     var size = 0
         private set
 
-    /** Adds [key]; `false` if it was already present. */
     fun add(key: Long): Boolean {
         require(key >= 0) { "only non-negative keys: $key" }
         if (size * 4 >= keys.size * 3) grow()
@@ -183,11 +161,6 @@ internal class LongSet(initialCapacity: Int) {
     }
 }
 
-/**
- * A growable list of longs, without boxing. Its first page doubles up to [PAGE] longs; past that it grows a page at a
- * time, never copying, so a list of tens of millions never needs its old and new copies in the heap at once, and
- * wastes at most one page.
- */
 internal class LongList(initialCapacity: Int = 16) {
 
     private val pages = arrayListOf(LongArray(initialCapacity.coerceIn(1, PAGE)))
@@ -211,7 +184,6 @@ internal class LongList(initialCapacity: Int = 16) {
     }
 
     private companion object {
-        /** 512 KB pages: little to waste, and few enough that the page list stays short. */
         const val PAGE_BITS = 16
         const val PAGE = 1 shl PAGE_BITS
     }

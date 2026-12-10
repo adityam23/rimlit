@@ -17,13 +17,8 @@ class FireworksEffectTest {
 
     @Test
     fun burstsReadOnASmallPunchHoleRing() {
-        // A square camera 20 px across, its ring 10 px out all round: 40 px, the ring's shorter side (as in the bug
-        // report that raised the shares below).
         val ring = CutoutRing(floatArrayOf(10f, 10f, 30f, 10f, 30f, 30f, 10f, 30f), radius = 10f)
         assertEquals(40f, min(ring.width, ring.height))
-        // Thickness and glow wide enough that the absolute size (as on the screen edge) would ask for more than the
-        // ring itself; the shares, not the absolute sizes, size the bursts here (the old 0.12 / 0.03 shares are
-        // exactly the bug report's ~5 px reach and ~1 px sparks).
         val reach = burstReach(ring, thicknessPx = 20f, glowPx = 40f)
         val radius = burstRadius(ring, thicknessPx = 20f, glowPx = 40f)
         assertEquals(40f * 0.55f, reach, "reach is about the ring's own size, not the old ~5 px")
@@ -33,9 +28,6 @@ class FireworksEffectTest {
 
     @Test
     fun burstsOnTheScreenEdgeStayAtTheirAbsoluteSize() {
-        // A phone-sized screen edge, and the sliders' highest thickness and glow (Ranges.thicknessDp / glowWidthDp),
-        // at a common density (3x, xxhdpi) — the screen edge this large relative to its glow is the worst case for
-        // the share cap to bite.
         val screen = RoundRect(0f, 0f, 1_080f, 2_400f, FloatArray(4) { 0f })
         val density = 3f
         val thicknessPx = 12f * density
@@ -126,11 +118,9 @@ class FireworksEffectTest {
     @Test
     fun sparksFlyInwardFromTheEdgeAndOutwardFromTheCutout() {
         val screen = RoundRect(0f, 0f, 1080f, 2400f, FloatArray(4) { 120f })
-        // A punch-hole ring: a square camera, its ring 12 px out all round.
         val camera = floatArrayOf(520f, 50f, 560f, 50f, 560f, 90f, 520f, 90f)
         val ring = CutoutRing(camera, radius = 12f)
 
-        // How far ([x], [y]) lies from the camera square.
         fun fromCamera(x: Float, y: Float) = hypot(max(max(520f - x, x - 560f), 0f), max(max(50f - y, y - 90f), 0f))
         val point = FloatArray(4)
         val direction = FloatArray(2)
@@ -141,7 +131,6 @@ class FireworksEffectTest {
                     val angle = -1.3f + 2.6f * step / 20
                     sparkDirection(point[2], point[3], angle, direction)
                     assertEquals(1f, hypot(direction[0], direction[1]), 1e-5f)
-                    // Within the fan about the open side's normal, so no spark skims the outline.
                     val along = direction[0] * point[2] + direction[1] * point[3]
                     assertTrue(along >= cos(1.3f) - 1e-5f, "site $site at $angle")
                     val x = point[0] + 5f * direction[0]

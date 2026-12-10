@@ -9,14 +9,10 @@ import app.rimlit.model.Look
 import app.rimlit.model.Premade
 import app.rimlit.model.isCustom
 
-// How looks, their premades and their edge styles read, wherever they are shown.
-
-/** The premade's name: its edge style's. */
 @Composable
 @ReadOnlyComposable
 internal fun Premade.title(): String = stringResource(style.titleRes)
 
-/** What [look] is: its premade's name while untouched, else "Custom · based on Glow". */
 @Composable
 @ReadOnlyComposable
 internal fun lookKind(look: Look): String = if (look.isCustom) {

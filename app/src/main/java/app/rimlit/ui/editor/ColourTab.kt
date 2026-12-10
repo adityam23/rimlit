@@ -15,10 +15,6 @@ import app.rimlit.ui.components.SettingSlider
 import app.rimlit.ui.components.radioItems
 import kotlin.math.roundToInt
 
-/**
- * How the look is coloured: from the notification, a palette of the user's, or a rainbow. A palette is painted here;
- * tinkering, auto colours also say where they come from and how many to take.
- */
 internal fun LazyListScope.colourTab(editor: LookEditorState) {
     val look = editor.look
     val changed = editor.changed
@@ -56,7 +52,6 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
     }
 }
 
-/** Where auto colours come from, and how many are taken. */
 private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<LookControl>) {
     val look = editor.look
     item(key = "auto_title") {

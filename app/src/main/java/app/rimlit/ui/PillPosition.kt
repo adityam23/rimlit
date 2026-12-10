@@ -17,14 +17,8 @@ import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.glow.PreviewPill
 import kotlin.math.roundToInt
 
-/** The position sliders move in steps of this many dp, one of them 0, the automatic position. */
 private const val PILL_OFFSET_STEP_DP = 4
 
-/**
- * The app pill's settings, as Behavior and setup show them: [screen] lists them where it puts `pillItems`, the
- * pill's switch then, while it is on, its position. While a position slider is dragged the pill shows where it
- * will sit, so this must fill a screen drawn edge to edge. Edits the caller's [editor].
- */
 @Composable
 internal fun PillPosition(
     editor: SettingsDraft,
@@ -37,7 +31,6 @@ internal fun PillPosition(
     }
 }
 
-/** The pill's switch and, while it is on, its two position sliders; [onDragging] says when either is dragged. */
 private fun LazyListScope.pillItems(draft: GlowSettings, editor: SettingsDraft, onDragging: (Boolean) -> Unit) {
     item {
         SwitchCard(

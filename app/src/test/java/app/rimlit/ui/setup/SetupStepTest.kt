@@ -6,7 +6,6 @@ import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** The guided first launch's order, and how each step moves on. */
 class SetupStepTest {
 
     private val none = statusesMissing(*PermissionKind.entries.toTypedArray())

@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import app.rimlit.LookDrafts
 import app.rimlit.R
 import app.rimlit.lookDrafts
 import app.rimlit.model.Look
@@ -48,13 +47,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/**
- * Picks images to add to the edited [look]'s particles, as many as still fit, and has the drafts import them for it
- * (see [LookDrafts]); [onAdd] gets their ids, to draw. A toast says how many couldn't be added.
- */
 @Composable
 internal fun rememberAddParticleImages(look: Look, onAdd: (List<String>) -> Unit): () -> Unit {
-    // The application's, as the toast may come after this screen is gone: the import runs in the process's scope.
     val context = LocalContext.current.applicationContext
     val room = look.particles.imageRoom
     return rememberParticleImagePicker(room) { uris ->
@@ -67,13 +61,8 @@ internal fun rememberAddParticleImages(look: Look, onAdd: (List<String>) -> Unit
     }
 }
 
-/**
- * Opens the system photo picker for up to [remaining] still images (no storage permission: the picker grants only
- * what the user picks), handing them to [onPick]; the picker shows only when at least one more fits.
- */
 @Composable
 private fun rememberParticleImagePicker(remaining: Int, onPick: (List<Uri>) -> Unit): () -> Unit {
-    // Picking several needs room for two; the last free place picks one.
     val several = remember(remaining) { PickMultipleVisualMedia(remaining.coerceAtLeast(2)) }
     val pickSeveral = rememberLauncherForActivityResult(several) { if (it.isNotEmpty()) onPick(it) }
     val pickOne = rememberLauncherForActivityResult(PickVisualMedia()) { it?.let { uri -> onPick(listOf(uri)) } }
@@ -86,10 +75,6 @@ private fun rememberParticleImagePicker(remaining: Int, onPick: (List<Uri>) -> U
     }
 }
 
-/**
- * A look's own particle images, [ids], each removable while another is left ([onRemove]), and a button to add more
- * while they fit ([onAdd], `null` when they don't).
- */
 @Composable
 internal fun ParticleImagesCard(
     ids: List<String>,

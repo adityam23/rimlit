@@ -28,7 +28,6 @@ class RoundRectTest {
     fun aRingInsideTheEdgeShrinksItsSidesAndCornersAlike() {
         assertTrue(SCREEN_EDGE.offset(-80f, bounds, radii))
         assertContentEquals(floatArrayOf(80f, 80f, 1000f, 1840f), bounds)
-        // Corners tighter than the inset turn square, as an exact inset does.
         assertContentEquals(floatArrayOf(20f, 20f, 20f, 20f, 0f, 0f, 0f, 0f), radii)
     }
 
@@ -102,7 +101,6 @@ class RoundRectTest {
         assertPoint(floatArrayOf(180f + diagonal, 20f - diagonal, -0.7071f, 0.7071f), point, "half way round top-right")
         pill.pointAt(160f + quarter + 30f, point)
         assertPoint(floatArrayOf(200f, 50f, -1f, 0f), point, "the right side's middle, facing left")
-        // 10 px back from the start is half a radian back round the top-left corner.
         pill.pointAt(-10f, point)
         val back = floatArrayOf(20f - 20f * sin(0.5f), 20f - 20f * cos(0.5f), sin(0.5f), cos(0.5f))
         assertPoint(back, point, "wraps back into the top-left corner")
@@ -120,5 +118,4 @@ class RoundRectTest {
     }
 }
 
-/** Left, top, right, bottom. */
 private val RoundRect.sides get() = floatArrayOf(left, top, right, bottom)

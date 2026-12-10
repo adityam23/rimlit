@@ -10,10 +10,6 @@ import app.rimlit.ui.components.ResetButton
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.title
 
-/**
- * The open tab's content, then, on a look's tab, its footer. [hasCutout]: the device has a camera cutout to ring;
- * [onAddImages] opens the photo picker for more of the look's own particle images.
- */
 internal fun LazyListScope.tabContent(editor: LookEditorState, hasCutout: Boolean, onAddImages: () -> Unit) {
     when (editor.tab) {
         EditorTab.BASE -> baseTab(editor, hasCutout)
@@ -25,10 +21,6 @@ internal fun LazyListScope.tabContent(editor: LookEditorState, hasCutout: Boolea
     editor.tab.part?.let { partFooter(editor, it) }
 }
 
-/**
- * A look tab's footer: reset the part to the premade while it differs, and the tab's "Tinker" switch, which "Always
- * tinker" hides (every tab tinkers then; each tab's own choice comes back when it is turned off).
- */
 private fun LazyListScope.partFooter(editor: LookEditorState, part: LookPart) {
     item(key = "footer_reset") {
         ResetButton(
@@ -48,5 +40,4 @@ private fun LazyListScope.partFooter(editor: LookEditorState, part: LookPart) {
     }
 }
 
-/** Sets the draft to [change] of it with a slider's value: nothing is written until the look is saved. */
 internal fun LookEditorState.slide(change: Look.(Float) -> Look): (Float) -> Unit = { edit(look.change(it)) }

@@ -7,7 +7,6 @@ import kotlin.test.assertEquals
 
 class CutoutFrameTest {
 
-    /** Lays [cutout] out at 2 px per dp around a camera centred at (100, 30). */
     private fun frame(cutout: CustomCutout) = cutout.frame(centreX = 100f, centreY = 30f, pxPerDp = 2f)
 
     @Test

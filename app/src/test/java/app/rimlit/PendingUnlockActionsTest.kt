@@ -18,7 +18,6 @@ class PendingUnlockActionsTest {
         pending.add("a", { ranA = true })
         pending.add("b", { ranB = true })
 
-        // "b" started first (a quick double tap before "a"'s activity exists): its own id still finds its own action.
         pending.take("b")?.invoke()
         pending.take("a")?.invoke()
 
@@ -40,7 +39,6 @@ class PendingUnlockActionsTest {
         val pending = PendingUnlockActions()
         pending.add("a", {})
 
-        // onDestroy's "drop its own unrun action": taking it without running it still removes it.
         pending.take("a")
         assertNull(pending.take("a"))
     }
@@ -56,7 +54,7 @@ class PendingUnlockActionsTest {
         val pending = PendingUnlockActions(limit = 2)
         pending.add("a", {})
         pending.add("b", {})
-        pending.add("c", {}) // over the limit: "a" (oldest, never taken) is dropped first.
+        pending.add("c", {})
 
         assertNull(pending.take("a"))
         assertRuns(pending, "b", "c")
@@ -66,7 +64,7 @@ class PendingUnlockActionsTest {
     fun takenIdsDoNotCountTowardsTheBound() {
         val pending = PendingUnlockActions(limit = 2)
         pending.add("a", {})
-        pending.take("a") // already consumed, so it shouldn't be the one evicted or needed to make room.
+        pending.take("a")
         pending.add("b", {})
         pending.add("c", {})
 

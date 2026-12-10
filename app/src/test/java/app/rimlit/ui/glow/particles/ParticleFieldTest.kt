@@ -22,7 +22,6 @@ class ParticleFieldTest {
     private val ranges = GlowSettings.Ranges
     private val defaultHold = GlowSettings().durationMs
 
-    /** A phone at the largest particle size, a landscape one, and an in-app preview stand-in. */
     private val areas = listOf(
         ParticleArea(1080f, 2400f, spritePx = 132f),
         ParticleArea(2400f, 1080f, spritePx = 132f),
@@ -33,10 +32,6 @@ class ParticleFieldTest {
 
     private data class Pose(val x: Float, val y: Float, val degrees: Float, val scale: Float, val alpha: Float, val tint: Int)
 
-    /**
-     * Fields are previews unless a test says otherwise: a preview fades itself, so what a test sees is all there is
-     * to see. A surface's host fades it instead.
-     */
     private fun field(
         motion: ParticleMotion,
         holdMs: Long = defaultHold,
@@ -53,7 +48,6 @@ class ParticleFieldTest {
         return ParticleField(spec, count, tints = 3, ParticleTimeline(holdMs, preview), area, seed)
     }
 
-    /** Particle [index] as drawn at [t] seconds since the first frame, its alpha faded as a frame fades it. */
     private fun ParticleField.pose(index: Int, t: Float, particle: Particle = Particle()): Pose? =
         if (at(index, timeline.local(t), particle)) {
             with(particle) { Pose(x, y, degrees, scale, alpha * timeline.opacity(t), tint) }
@@ -61,13 +55,11 @@ class ParticleFieldTest {
             null
         }
 
-    /** The live particles at [t], by index. */
     private fun ParticleField.poses(t: Float): Map<Int, Pose> {
         val particle = Particle()
         return (0 until count).mapNotNull { index -> pose(index, t, particle)?.let { index to it } }.toMap()
     }
 
-    /** Every [step] seconds through one whole glow. */
     private fun ParticleField.times(step: Float = 0.01f) = generateSequence(0f) { it + step }
         .takeWhile { it < timeline.cycle }
 
@@ -75,7 +67,6 @@ class ParticleFieldTest {
         override fun toString() = "$motion over $area, hold $holdMs ms, lifetime ${field.lifetime} s"
     }
 
-    /** Every motion, over every area, for the shortest, default and longest holds, at the slowest to fastest speed. */
     private fun everyField(block: (Case) -> Unit) {
         for (motion in ParticleMotion.entries) for (area in areas) for (hold in holds) for (speed in speeds) {
             block(Case(field(motion, hold, speed, area), motion, area, hold))
@@ -90,7 +81,6 @@ class ParticleFieldTest {
             val reseeded = field(motion, seed = 8)
             val times = one.times(step = 0.05f).toList()
             val forwards = times.map { one.poses(it) }
-            // Out of order and from a different instance: nothing carries over from one frame to the next.
             assertEquals(forwards.reversed(), times.reversed().map { other.poses(it) }, "$motion")
             assertTrue(forwards.any { it.isNotEmpty() }, "$motion draws something")
             assertNotEquals(forwards, times.map { reseeded.poses(it) }, "$motion: another seed, another picture")
@@ -125,7 +115,6 @@ class ParticleFieldTest {
         }
     }
 
-    /** Every slot has a particle out from the first frame to the end of the hold: the amount is what shows. */
     @Test
     fun theFieldHoldsItsAmountThroughTheHold() {
         everyField { case ->
@@ -134,7 +123,6 @@ class ParticleFieldTest {
                 assertEquals(field.count, field.poses(t).size, "$case: particles out at $t s")
             }
         }
-        // And most of them are in sight mid-hold, at the default hold and speed.
         for (motion in ParticleMotion.entries) for (area in areas) {
             val field = field(motion, area = area)
             val midHold = (FADE_IN_MS + defaultHold / 2) / 1000f
@@ -154,8 +142,6 @@ class ParticleFieldTest {
             assertEquals((fades.inMs + case.holdMs) / 1000f, timeline.spawnEnd, 1e-4f, "$case")
             assertEquals((fades.inMs + case.holdMs + fades.outMs) / 1000f, timeline.cycle, 1e-4f, "$case")
 
-            // Once spawning has ended, particles only ever leave: no slot gets a new one, frame by frame. The first
-            // frame past the end may still show one spawned within the frame before it.
             val particle = Particle()
             val after = ceil(timeline.spawnEnd / FRAME_STEP).toInt() + 1
             for (index in 0 until field.count) {
@@ -171,18 +157,15 @@ class ParticleFieldTest {
         }
     }
 
-    /** A hold shorter than the full fades' length scales the particles' timeline with the glow's own fades. */
     @Test
     fun aShortHoldsTimelineFollowsItsScaledFades() {
         val hold = 300L
         val timeline = ParticleTimeline(hold, preview = true)
         assertEquals(0.385f, timeline.spawnEnd, 1e-4f, "85 ms in, then the 300 ms hold")
         assertEquals(0.6f, timeline.cycle, 1e-4f, "then 215 ms out")
-        // Faded in by the end of its own, shorter fade-in, rather than the full one.
         assertEquals(1f, timeline.opacity(fadesFor(hold).inMs / 1000f), 1e-4f)
     }
 
-    /** A preview fades its particles out by itself as each glow's timeline ends. */
     @Test
     fun nothingShowsAsAPreviewsGlowEnds() {
         everyField { case ->
@@ -193,11 +176,6 @@ class ParticleFieldTest {
         }
     }
 
-    /**
-     * A surface's host already fades its whole glow, so its particles add no fade of their own over the glow's
-     * timeline: fading them too would fade them twice. Past it (a glow the machine re-targeted, whose clock runs on)
-     * nothing else fades them where a cycle turns, so they fade themselves there, as a preview does.
-     */
     @Test
     fun aSurfacesParticlesFadeOnlyWithTheirHost() {
         for (hold in holds) {
@@ -216,12 +194,6 @@ class ParticleFieldTest {
         }
     }
 
-    /**
-     * Frame by frame (every millisecond) through one whole glow, each slot's particles come and go only out of sight,
-     * and what is left when the glow ends is out of sight too. A burst pops up in sight: that is its look. A slot's
-     * next particle starts elsewhere, so a jump of more than a sprite between frames is a new particle: none moves
-     * that fast.
-     */
     @Test
     fun particlesAppearAndVanishOnlyOutOfSight() {
         everyField { case ->
@@ -281,17 +253,12 @@ class ParticleFieldTest {
         }
     }
 
-    /**
-     * The frame budget at the cap: the simulation's share of a frame, and proof that a frame allocates nothing. The
-     * sprites' drawing is measured on a device (`dumpsys gfxinfo`).
-     */
     @Test
     fun aFrameAtTheCapIsCheapAndAllocatesNothing() {
         for (motion in ParticleMotion.entries) {
             val field = field(motion, holdMs = ranges.durationMs.last)
             val particle = Particle()
             var sink = 0f
-            // As `ParticlePainter.draw` does it: the frame's time and fade once, then every particle.
             fun frame(t: Float) {
                 val local = field.timeline.local(t)
                 sink += field.timeline.opacity(t)
@@ -299,7 +266,7 @@ class ParticleFieldTest {
             }
             val frames = 20_000
             val step = field.timeline.cycle / frames
-            repeat(frames) { frame(it * step) } // Warm-up, so the JIT has compiled the frame.
+            repeat(frames) { frame(it * step) }
 
             val allocatedBefore = allocatedBytes()
             val start = System.nanoTime()
@@ -309,37 +276,25 @@ class ParticleFieldTest {
 
             println("$motion: ${field.count} particles, %.2f µs per frame, $allocated bytes allocated".format(microsPerFrame))
             assertTrue(microsPerFrame < 500f, "$motion takes $microsPerFrame µs per frame")
-            // The measurement's own reflection allocates about a kilobyte; one object per frame would be 16 bytes or more.
             assertTrue(allocated < frames, "$motion allocated $allocated bytes over $frames frames")
             assertTrue(sink.isFinite())
         }
     }
 
     private companion object {
-        /** A frame every millisecond: a particle moves at most a few pixels from one to the next. */
         const val FRAME_STEP = 0.001f
 
-        /** The least share of the particles in sight mid-hold: the rest are entering or leaving past an edge. */
         const val IN_SIGHT_SHARE = 0.7f
     }
 
-    /**
-     * This frame's pose is a slot's next particle, not [previous] (the frame before) moved on: a new particle starts
-     * elsewhere, and none moves a sprite's width within a frame.
-     */
     private fun Pose.isNewAfter(previous: Pose, area: ParticleArea) = hypot(x - previous.x, y - previous.y) > area.spritePx
 
-    /** Wholly outside the canvas (whatever its rotation), or all but transparent. */
     private fun Pose.hidden(area: ParticleArea): Boolean {
         val radius = area.spritePx * scale * sqrt(2f) / 2f
         val outside = x + radius <= 0f || x - radius >= area.width || y + radius <= 0f || y - radius >= area.height
         return outside || alpha < 0.02f
     }
 
-    /**
-     * Bytes this thread has allocated so far. Reached by reflection because unit tests compile against the Android
-     * SDK, which lacks `java.lang.management`; the tests themselves run on a desktop JVM, which has it.
-     */
     private fun allocatedBytes(): Long {
         val bean = Class.forName("java.lang.management.ManagementFactory").getMethod("getThreadMXBean").invoke(null)
         return Class.forName("com.sun.management.ThreadMXBean").getMethod("getCurrentThreadAllocatedBytes")

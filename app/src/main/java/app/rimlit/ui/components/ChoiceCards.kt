@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 
-/** A [SettingCard] that is one switch: tapping anywhere on it toggles [checked], and it reads as one switch. */
 @Composable
 fun SwitchCard(
     title: String,
@@ -35,7 +34,6 @@ fun SwitchCard(
     )
 }
 
-/** A [SettingCard] that is one radio option: tapping anywhere on it selects it, and it reads as one radio button. */
 @Composable
 fun RadioCard(
     title: String,
@@ -57,12 +55,10 @@ fun RadioCard(
         subtitle = subtitle,
         enabled = enabled,
         leading = leading,
-        // Display only, as in SwitchCard: the card handles the selection.
         trailing = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
     )
 }
 
-/** A [SettingCard] that is one checkbox: tapping anywhere on it toggles [checked], and it reads as one checkbox. */
 @Composable
 fun CheckboxCard(
     title: String,

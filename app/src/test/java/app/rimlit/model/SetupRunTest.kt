@@ -7,7 +7,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The guided first launch run for the first time, or again: a rerun leaves what was set up as it is. */
 class SetupRunTest {
 
     private val added = "added"
@@ -50,7 +49,6 @@ class SetupRunTest {
     @Test
     fun pickingAgainInARerunReplacesTheLookItAdded() {
         val first = assertNotNull(SetupRun.RERUN.picking(settings, Premade.WAVE, "Wave", added))
-        // Back to the first look, the added look now the default, and another premade picked.
         val again = assertNotNull(SetupRun.RERUN.picking(first, Premade.BLADE, "Blade", added))
         assertEquals(settings.looks.size + 1, again.looks.size, "one look added, the first pick not lingering")
         assertEquals(Premade.BLADE.look(added, "Blade"), again.defaultLook)

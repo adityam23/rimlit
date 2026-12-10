@@ -17,13 +17,11 @@ class AbandoningLaneTest {
     @After
     fun releaseStuckLoads() = release.countDown()
 
-    /** Blocks until released, ignoring interrupts: a read stuck in another app's provider. */
     private fun stuck(): String {
         while (release.count > 0) {
             try {
                 release.await()
             } catch (_: InterruptedException) {
-                // Ignored, as a binder or pipe read would.
             }
         }
         return "late"

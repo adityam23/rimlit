@@ -30,7 +30,6 @@ class BoomerangMotionTest {
 
     @Test
     fun itNeverJumpsNeitherAtTheTurnsNorWhereTheLapWraps() {
-        // The head slows to rest at each turn, so a step of the clock moves it no further than mid-sweep does.
         for ((laps, move) in moves(6_000, ::boomerangLap)) {
             assertTrue(move <= fastest + 1e-5f, "jumped $move at $laps laps")
         }
@@ -59,12 +58,10 @@ class BoomerangMotionTest {
 
     @Test
     fun itsTailNeverJumpsNotEvenAtTheTurns() {
-        // The tail's end, as a fraction of the lap past the anchor: behind the head, whichever way it travels.
         fun tailEnd(laps: Float) =
             boomerangLap(laps) + boomerangTail(laps) * if (boomerangClockwise(laps)) -1f else 1f
 
         for ((laps, move) in moves(6_000, ::tailEnd)) {
-            // The tail's end moves with the head while the tail shrinks or grows: never twice as fast as the head.
             assertTrue(move <= 2 * fastest, "the tail jumped $move at $laps laps")
         }
     }
@@ -78,7 +75,6 @@ class BoomerangMotionTest {
         assertTrue(boomerangClockwise(2f))
         for (i in 1 until 400) {
             val laps = i / 100f
-            // Right at a turn the head is at rest, too slow to tell which way it goes.
             if (abs(laps - laps.roundToInt()) < 0.02f) continue
             val moving = boomerangLap(laps + 1e-3f) - boomerangLap(laps)
             assertEquals(moving > 0f, boomerangClockwise(laps), "direction at $laps laps")

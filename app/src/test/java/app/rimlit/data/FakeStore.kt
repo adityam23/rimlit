@@ -9,10 +9,6 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import java.io.IOException
 
-/**
- * A settings store holding its preferences in memory, emitting each change as DataStore does (a write that changes
- * nothing emits nothing), whose reads and writes fail while [failing], as a disk error would make them.
- */
 internal class FakeStore(stored: Preferences = emptyPreferences()) : DataStore<Preferences> {
     var failing = false
 

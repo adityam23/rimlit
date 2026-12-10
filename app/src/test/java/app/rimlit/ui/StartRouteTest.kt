@@ -5,7 +5,6 @@ import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Where the app opens: nothing until the preferences are read, then setup until it is finished, then Home. */
 class StartRouteTest {
 
     @Test

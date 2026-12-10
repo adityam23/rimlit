@@ -9,7 +9,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** [freshShareFile]: every share clears what an earlier one left, and never reuses its name. */
 class LookFilesTest {
 
     @get:Rule

@@ -35,11 +35,6 @@ import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.editor.EditorTarget
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * Home: the master switch, anything that needs the user, the user's looks (open one to edit it, long press for more,
- * "+ New" to start one from a premade), the default look's previews and a test notification, then the app and
- * behaviour settings.
- */
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
@@ -51,12 +46,10 @@ fun MainScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val fallback by viewModel.glowFallback.collectAsStateWithLifecycle()
-    // Previews show whether glowing is on or not, so their note follows the overlay alone.
     val previewFallback by viewModel.overlayFallback.collectAsStateWithLifecycle()
     val uiPrefs by viewModel.uiPrefs.collectAsStateWithLifecycle()
     val sharing = rememberLookSharing(viewModel)
     var opened by rememberSaveable(stateSaver = Attention.Saver) { mutableStateOf<Attention?>(null) }
-    // A recommended permission put off shows in Behavior instead.
     val attentions = attentions(permissions, fallback)
         .filterNot { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
 
@@ -105,11 +98,6 @@ fun MainScreen(
     )
 }
 
-/**
- * The look gallery and what its tiles ask: the editor on a look, on a copy of one, or on a new one from the premade
- * picked ([onOpenEditor]); a look's rename or delete ([onEdit] makes the settings edit each asks for); sharing it;
- * the apps using it, named from [apps].
- */
 @Composable
 private fun HomeLooks(
     settings: GlowSettings,
@@ -121,7 +109,6 @@ private fun HomeLooks(
     var lookAction by rememberSaveable(stateSaver = LookAction.Saver) { mutableStateOf<LookAction?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
     var showingAppsOf by rememberSaveable { mutableStateOf<String?>(null) }
-    // Closed when the look is deleted meanwhile.
     showingAppsOf?.let(settings::look)?.let { look ->
         LookAppsSheet(settings, look, apps, onClose = { showingAppsOf = null })
     }
@@ -149,7 +136,6 @@ private fun HomeLooks(
             onDismiss = { picking = false },
         )
     }
-    // Restored for a look that no longer exists, the dialog waits unseen; the next action replaces it.
     val action = lookAction ?: return
     val look = settings.look(action.lookId) ?: return
     LookActionDialog(
@@ -164,10 +150,6 @@ private fun HomeLooks(
     )
 }
 
-/**
- * The default look's previews, on screen and on the lock screen ([onPreview]; [fallback] says why the on-screen one
- * doesn't get the accessibility overlay), and a real test notification ([onSendTest]).
- */
 private fun LazyListScope.previewItems(
     fallback: OverlayFallback?,
     onPreview: (PreviewTarget) -> Unit,
@@ -184,7 +166,6 @@ private fun LazyListScope.previewItems(
     }
 }
 
-/** The settings beyond the looks: which apps glow, and how glows behave; then what Rimlit does. */
 private fun LazyListScope.settingsItems(onOpenApps: () -> Unit, onOpenBehavior: () -> Unit) {
     item { SectionTitle(stringResource(R.string.section_settings)) }
     item {
@@ -214,10 +195,8 @@ private fun LazyListScope.settingsItems(onOpenApps: () -> Unit, onOpenBehavior: 
     }
 }
 
-/** These preferences with the recommended permission [name] put off: it shows in Behavior instead of on Home. */
 private fun UiPrefs.putOff(name: String) = copy(dismissedPermissions = dismissedPermissions + name)
 
-/** The gallery's menu: import a look file (while another look fits), and export or share several looks. */
 @Composable
 private fun GalleryMenu(sharing: LookSharing, canImport: Boolean) {
     OverflowMenu(

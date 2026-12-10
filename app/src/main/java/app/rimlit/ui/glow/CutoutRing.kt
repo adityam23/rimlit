@@ -7,30 +7,18 @@ import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Degrees in a full turn. */
 private const val FULL_TURN = 360f
 
-/**
- * The ring around a camera cutout as effects see it: the convex hull of the cutout's outline [polygon] (x, y pairs),
- * grown by [radius], i.e. every point within [radius] of the hull. It opens outward, and moves outward exactly: grown
- * further, it is the same hull grown by more, so it never crosses itself. For a convex cutout (a punch-hole, a pill,
- * every hand-drawn shape) it is the drawn ring itself; a concave one, such as a notch with flared shoulders, is
- * bridged across its hollows.
- */
 internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape {
-    /** Hull corners, x, y pairs clockwise on screen. */
     private val hull = convexHull(polygon)
     private val corners = hull.size / 2
 
-    /** Unit normal of each hull side (from corner i to the next), pointing out. */
     private val normalX = FloatArray(corners)
     private val normalY = FloatArray(corners)
 
-    /** Direction of each side's normal, and the turn round the corner after it, in degrees clockwise on screen. */
     private val normalDegrees = FloatArray(corners)
     private val turnDegrees = FloatArray(corners)
 
-    /** Length of each hull side. */
     private val sideLengths = FloatArray(corners)
 
     private val hullLeft = hull.filterIndexed { i, _ -> i % 2 == 0 }.min()
@@ -45,7 +33,6 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
             val dy = hull[2 * next + 1] - hull[2 * i + 1]
             val length = hypot(dx, dy)
             sideLengths[i] = length
-            // Clockwise on screen, the outside is to the left of travel: (dy, -dx). A lone point faces up.
             normalX[i] = if (length > 0f) dy / length else 0f
             normalY[i] = if (length > 0f) -dx / length else -1f
             normalDegrees[i] = Math.toDegrees(atan2(normalY[i], normalX[i]).toDouble()).toFloat()
@@ -79,14 +66,11 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
         return true
     }
 
-    /** The hull's sides and a whole turn of [radius]. */
     override val perimeter: Float = sideLengths.sum() + TAU * radius
 
-    /** Starts at the start of the first hull side; the normal points out. */
     override fun pointAt(distance: Float, point: FloatArray) {
         var rest = distance.mod(perimeter)
         for (i in 0 until corners) {
-            // Along the side, then round the corner after it.
             val next = (i + 1) % corners
             if (rest <= sideLengths[i]) {
                 val along = if (sideLengths[i] > 0f) rest / sideLengths[i] else 0f
@@ -108,28 +92,20 @@ internal class CutoutRing(polygon: FloatArray, val radius: Float) : OutlineShape
             }
             rest -= arc
         }
-        // Rounding ran past the end: that is the start.
         pointAt(0f, point)
     }
 
-    /** Moved out, a convex ring only grows rounder: it never crosses itself. */
     override fun smoothedFor(reach: Float): CutoutRing = this
 }
 
-/**
- * The convex hull of [polygon] (x, y pairs): its corners, x, y pairs clockwise on screen, without repeats or points
- * on a side. Monotone chain: the lower and upper chains of the points sorted by x, then y.
- */
 internal fun convexHull(polygon: FloatArray): FloatArray {
     val sorted = (0 until polygon.size / 2).sortedWith(compareBy({ polygon[2 * it] }, { polygon[2 * it + 1] }))
-    // Repeats dropped: coincident points would otherwise leave a lone point as two equal corners, a ring of no length.
     val order = sorted.filterIndexed { i, p ->
         i == 0 || polygon[2 * p] != polygon[2 * sorted[i - 1]] || polygon[2 * p + 1] != polygon[2 * sorted[i - 1] + 1]
     }
     val chain = IntArray(2 * order.size + 1)
     var size = 0
 
-    // y grows downward, so a positive cross product is a clockwise turn on screen; keep only those.
     fun turnsClockwise(a: Int, b: Int, c: Int): Boolean {
         val abx = polygon[2 * b] - polygon[2 * a]
         val aby = polygon[2 * b + 1] - polygon[2 * a + 1]
@@ -144,7 +120,6 @@ internal fun convexHull(polygon: FloatArray): FloatArray {
             while (size >= start + 2 && !turnsClockwise(chain[size - 2], chain[size - 1], p)) size--
             chain[size++] = p
         }
-        // The chain's last point starts the next one.
         size--
     }
     val corners = size.coerceAtLeast(1)

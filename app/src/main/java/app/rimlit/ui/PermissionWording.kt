@@ -14,8 +14,6 @@ import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.permissions.PermissionKind
 
-// How a grant is shown, wherever it is asked for (Home's attention rows, setup's grant steps): its icon and words.
-
 internal val PermissionKind.icon: ImageVector
     get() = when (this) {
         PermissionKind.NOTIFICATION_ACCESS -> Icons.Filled.Notifications
@@ -39,7 +37,6 @@ internal fun PermissionKind.title(): String = stringResource(
     },
 )
 
-/** Why it matters, in a line. */
 @Composable
 @ReadOnlyComposable
 internal fun PermissionKind.reason(): String = stringResource(
@@ -53,7 +50,6 @@ internal fun PermissionKind.reason(): String = stringResource(
     },
 )
 
-/** The whole explanation. */
 @Composable
 @ReadOnlyComposable
 internal fun PermissionKind.explanation(): String {

@@ -35,13 +35,11 @@ import java.io.IOException
 
 private const val TAG = "SettingsRepository"
 
-/** The first retry after a failed read; each later one waits twice as long, up to [MAX_RETRY_DOUBLINGS] times. */
 private const val READ_RETRY_MS = 1_000L
 private const val MAX_RETRY_DOUBLINGS = 6L
 
 private val Context.dataStore by preferencesDataStore(
     name = "settings",
-    // A corrupt file would otherwise fail every read, crashing each start: losing the settings once is better.
     corruptionHandler = ReplaceFileCorruptionHandler { e ->
         Log.w(TAG, "Settings file corrupt; reset to defaults", e)
         emptyPreferences()
@@ -52,11 +50,9 @@ private val Context.dataStore by preferencesDataStore(
 private object Keys {
     val ENABLED = booleanPreferencesKey("enabled")
 
-    /** The looks as one JSON array (see `SettingsJson.kt`). */
     val LOOKS = stringPreferencesKey("looks")
     val DEFAULT_LOOK = stringPreferencesKey("default_look")
 
-    /** The per-app rules as one JSON object, by package name. */
     val APP_RULES = stringPreferencesKey("app_rules")
     val SCREEN_OFF_BRIGHTNESS = floatPreferencesKey("screen_off_brightness")
     val DURATION_MS = longPreferencesKey("duration_ms")
@@ -75,7 +71,6 @@ private object Keys {
     val QUIET_SCOPE = stringPreferencesKey("quiet_scope")
     val CORNER_RADIUS_DP = floatPreferencesKey("corner_radius_dp")
 
-    /** Present only while the cutout is drawn by hand; the other cutout keys are read only then. */
     val CUTOUT_SHAPE = stringPreferencesKey("cutout_shape")
     val CUTOUT_WIDTH_DP = floatPreferencesKey("cutout_width_dp")
     val CUTOUT_HEIGHT_DP = floatPreferencesKey("cutout_height_dp")
@@ -86,10 +81,8 @@ private object Keys {
     val ONLY_CHOSEN_APPS = booleanPreferencesKey("only_chosen_apps")
     val ALLOWED_PACKAGES = stringSetPreferencesKey("allowed_packages")
 
-    /** One toggle for both locked places; read only to migrate into [SHOW_WHEN_SCREEN_OFF], [SHOW_ON_LOCK_SCREEN]. */
     val LEGACY_SHOW_WHEN_LOCKED = booleanPreferencesKey("show_when_locked")
 
-    /** The one global look and the per-app palettes before looks; read only to migrate into [LOOKS], [APP_RULES]. */
     object PreLooks {
         val GLOW_STYLE = stringPreferencesKey("glow_style")
         val COLOR_MODE = stringPreferencesKey("color_mode")
@@ -97,7 +90,6 @@ private object Keys {
         val AUTO_COLOR_COUNT = intPreferencesKey("auto_color_count")
         val CUSTOM_COLORS = stringPreferencesKey("custom_colors")
 
-        /** Pre-palette single custom color; read only to migrate into [CUSTOM_COLORS]'s place. */
         val CUSTOM_COLOR = longPreferencesKey("custom_color_argb")
         val REGION = stringPreferencesKey("region")
         val THICKNESS_DP = floatPreferencesKey("thickness_dp")
@@ -113,20 +105,10 @@ private object Keys {
     }
 }
 
-/**
- * Single source of truth for user settings, backed by Preferences DataStore: the [GlowSettings] and, apart from them
- * in the same store, the [UiPrefs]. Each has its own flow and its own atomic update, so writing one never wakes the
- * other's readers.
- */
 class SettingsRepository internal constructor(private val store: DataStore<Preferences>) {
 
     constructor(context: Context) : this(context.dataStore)
 
-    /**
-     * The stored preferences. On the first I/O error it emits empty ones (the defaults), then keeps retrying with
-     * backoff, so what is stored comes back once a read succeeds instead of the defaults lasting until the process
-     * restarts.
-     */
     private val data: Flow<Preferences> = store.data.retryWhen { e, attempt ->
         if (e !is IOException) return@retryWhen false
         Log.w(TAG, "Couldn't read settings; retrying", e)
@@ -135,30 +117,18 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
         true
     }
 
-    /**
-     * The stored settings, to show and to glow by, each change once. Defaults after a failed read (see [data]) are
-     * not what is stored: anything destructive reads [stored] instead.
-     */
     val settings: Flow<GlowSettings> = data.map { it.toSettings() }.distinctUntilChanged()
 
-    /** The stored UI preferences, each change once; defaults after a failed read (see [data]). */
     val uiPrefs: Flow<UiPrefs> = data.map { it.toUiPrefs() }.distinctUntilChanged()
 
-    /**
-     * The settings as they are stored now, never a fallback: what to delete by.
-     *
-     * @throws IOException when they can't be read.
-     */
     suspend fun stored(): GlowSettings = store.data.first().toSettings()
 
-    /** Atomically read-modify-writes the settings; the settings written. */
     suspend fun update(transform: (GlowSettings) -> GlowSettings): GlowSettings {
         lateinit var written: GlowSettings
         store.edit { prefs -> written = transform(prefs.toSettings()).also(prefs::write) }
         return written
     }
 
-    /** Atomically read-modify-writes the UI preferences; the preferences written. */
     suspend fun updateUi(transform: (UiPrefs) -> UiPrefs): UiPrefs {
         lateinit var written: UiPrefs
         store.edit { prefs -> written = transform(prefs.toUiPrefs()).also { prefs.write(it) } }
@@ -169,31 +139,19 @@ class SettingsRepository internal constructor(private val store: DataStore<Prefe
 private val defaults = GlowSettings()
 private val cutoutDefaults = CustomCutout()
 
-/**
- * Migrates the per-app palettes older versions stored (see [storedPalettes]) into looks of their own (see
- * `PaletteLooks.kt`), once: its result is written, so the looks' ids and names never change between reads. DataStore
- * runs it before the first read, off the main thread, where [names] looks the apps' labels up.
- */
 internal class PaletteLooksMigration(private val names: PaletteLookNames) : DataMigration<Preferences> {
     override suspend fun shouldMigrate(currentData: Preferences): Boolean = currentData.storedPalettes().isNotEmpty()
 
-    /** Writing the settings drops the palettes: rules are written as look rules only, and the old keys removed. */
     override suspend fun migrate(currentData: Preferences): Preferences = currentData.toMutablePreferences().apply {
         write(currentData.toSettings().withPaletteLooks(currentData.storedPalettes(), names))
     }
 
     override suspend fun cleanUp() = Unit
 
-    /** The per-app palettes older versions stored: as palette rules, or before rules, as their own key. */
     private fun Preferences.storedPalettes(): Map<String, GlowPalette.Colors> =
         decoded(Keys.APP_RULES, ::decodeRules)?.palettes ?: preLooksPalettes()
 }
 
-/**
- * Tolerant decode: unknown or out-of-range stored values fall back to defaults or are clamped. Settings from before
- * looks migrate: the global look becomes the default look. Per-app palettes are left to [PaletteLooksMigration],
- * which has always run by the time the settings are read.
- */
 internal fun Preferences.toSettings(): GlowSettings {
     val looks = decoded(Keys.LOOKS, ::decodeLooks) ?: listOf(preLooksLook())
     return GlowSettings(
@@ -230,7 +188,6 @@ internal fun Preferences.toSettings(): GlowSettings {
     )
 }
 
-/** The cutout drawn by hand, only while its shape is stored; a missing field starts as in a new [CustomCutout]. */
 private fun Preferences.customCutout(): CustomCutout? = this[Keys.CUTOUT_SHAPE]?.let { shape ->
     CustomCutout(
         shape = shape.toEnumOr(cutoutDefaults.shape),
@@ -242,7 +199,6 @@ private fun Preferences.customCutout(): CustomCutout? = this[Keys.CUTOUT_SHAPE]?
     )
 } ?: defaults.customCutout
 
-/** [key]'s JSON decoded by [decode]; `null` when it was never written, or (logged) when it doesn't decode. */
 private fun <T : Any> Preferences.decoded(key: Preferences.Key<String>, decode: (String) -> T?): T? {
     val json = this[key] ?: return null
     val value = decode(json)
@@ -250,7 +206,6 @@ private fun <T : Any> Preferences.decoded(key: Preferences.Key<String>, decode: 
     return value
 }
 
-/** The default look as the global look settings before looks stored it. */
 private fun Preferences.preLooksLook(): Look {
     val look = defaults.defaultLook
     val style = this[Keys.PreLooks.GLOW_STYLE].toEnumOr(look.style)
@@ -273,37 +228,27 @@ private fun Preferences.preLooksLook(): Look {
     )
 }
 
-/** The per-app palettes stored before looks, as `package=ff00bcd4,ffe040fb` entries, by package name. */
 private fun Preferences.preLooksPalettes(): Map<String, GlowPalette.Colors> =
     valueOr(Keys.PreLooks.APP_PALETTES, emptySet()).mapNotNull { entry ->
-        // Package names never contain `=`.
         val pkg = entry.substringBefore('=', missingDelimiterValue = "")
         val palette = decodePalette(entry.substringAfter('=').splitToSequence(','))
         if (pkg.isEmpty() || palette == null) null else pkg to palette
     }.toMap()
 
-/** The stored value of [key], or [default] when it was never written. */
 private fun <T> Preferences.valueOr(key: Preferences.Key<T>, default: T): T = this[key] ?: default
 
-/** A toggle split from the legacy show-when-locked one: never written yet, it starts at that toggle's value. */
 private fun Preferences.lockedToggle(key: Preferences.Key<Boolean>, default: Boolean): Boolean =
     valueOr(key, valueOr(Keys.LEGACY_SHOW_WHEN_LOCKED, default))
 
-/** The stored value of [key] clamped to [range], or [default] when it was never written. */
 private fun <T : Comparable<T>> Preferences.clamped(key: Preferences.Key<T>, default: T, range: ClosedRange<T>): T =
     valueOr(key, default).coerceIn(range)
 
-/**
- * An optional setting: the stored value of [key] clamped to [range], or [default] when it was never written. Its
- * `null` is stored as an absent key (see [setOrRemove]).
- */
 private fun <T : Comparable<T>> Preferences.clampedOrNull(
     key: Preferences.Key<T>,
     default: T?,
     range: ClosedRange<T>,
 ): T? = (this[key] ?: default)?.coerceIn(range)
 
-/** Writes an optional setting: [value], or removes [key] for `null`. */
 private fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {
     if (value != null) this[key] = value else remove(key)
 }
