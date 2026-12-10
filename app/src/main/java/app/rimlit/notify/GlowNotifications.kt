@@ -11,9 +11,7 @@ import androidx.annotation.StringRes
 import app.rimlit.R
 import app.rimlit.engine.FADE_IN_MS
 import app.rimlit.engine.OPEN_TIMEOUT_MS
-
-val Context.notificationManager: NotificationManager
-    get() = getSystemService(NotificationManager::class.java)
+import app.rimlit.notificationManager
 
 /** Rimlit's own notifications: the full-screen-intent trampoline that wakes the screen, and the test notification. */
 object GlowNotifications {

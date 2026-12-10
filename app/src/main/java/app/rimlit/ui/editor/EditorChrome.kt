@@ -89,13 +89,12 @@ internal fun EditorTopBar(editor: LookEditorState, onBack: () -> Unit, onSave: (
 /** The editor's menu: play the draft for real ("Send test"), or carry on from a copy of it while another look fits. */
 @Composable
 private fun EditorMenu(editor: LookEditorState, onSendTest: () -> Unit) {
-    val copyName = stringResource(R.string.look_copy_name, editor.look.name)
     OverflowMenu(
         contentDescription = stringResource(R.string.editor_menu),
         actions = listOf(
             MenuAction(stringResource(R.string.editor_send_test), onClick = onSendTest),
             MenuAction(stringResource(R.string.look_duplicate), enabled = editor.settings.canAddLook) {
-                editor.duplicate(copyName)
+                editor.duplicate()
             },
         ),
     )

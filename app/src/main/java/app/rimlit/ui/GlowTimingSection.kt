@@ -1,7 +1,6 @@
 package app.rimlit.ui
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
@@ -10,10 +9,10 @@ import app.rimlit.R
 import app.rimlit.model.BatterySaver
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
+import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.glow.BATTERY_SAVER_FPS
 
 private const val DURATION_FINE_STEP_MS = 100L
@@ -82,14 +81,13 @@ private fun LazyListScope.screenOffBrightnessItems(
 
 private fun LazyListScope.batterySaverSection(draft: GlowSettings, editor: SettingsDraft) {
     item { SectionTitle(stringResource(R.string.battery_saver_section)) }
-    items(BatterySaver.entries, key = { it.name }) { saver ->
-        RadioCard(
-            title = stringResource(saver.titleRes),
-            selected = draft.batterySaver == saver,
-            onSelect = { editor.commit { it.copy(batterySaver = saver) } },
-            subtitle = saver.description(),
-        )
-    }
+    radioItems(
+        options = BatterySaver.entries,
+        selected = draft.batterySaver,
+        onSelect = { saver -> editor.commit { it.copy(batterySaver = saver) } },
+        title = { stringResource(it.titleRes) },
+        subtitle = { it.description() },
+    )
 }
 
 private val BatterySaver.titleRes

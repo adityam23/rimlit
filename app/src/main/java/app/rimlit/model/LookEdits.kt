@@ -12,7 +12,7 @@ val GlowSettings.canAddLook: Boolean get() = lookRoom > 0
  * These settings with copies of [imported] added after their own looks, each under a new id from [newId], as many as
  * fit. A name already taken gets a number, "Work (2)". Rules and the default look are unchanged.
  */
-fun GlowSettings.addImportedLooks(imported: List<Look>, newId: () -> String = ::newLookId): GlowSettings =
+fun GlowSettings.addImportedLooks(imported: List<Look>, newId: () -> String = ::newId): GlowSettings =
     imported.fold(this) { settings, look ->
         settings.addLookNumbered(look, look.name, newId()) ?: settings
     }

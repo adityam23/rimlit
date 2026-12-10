@@ -1,6 +1,6 @@
 package app.rimlit.data
 
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -51,8 +51,8 @@ class ParticleImageStoreTest {
 
     @Test
     fun onlyReferencedImagesAreKept() {
-        val kept = newParticleImageId()
-        val dropped = newParticleImageId()
+        val kept = newId()
+        val dropped = newId()
         val names = listOf("$kept.png", "$dropped.png", "$kept.tmp", "$kept", "notes.txt", ".png")
         val old = names.associateWith { 0L }
         val now = UNUSED_IMAGE_GRACE_MS
@@ -63,7 +63,7 @@ class ParticleImageStoreTest {
 
     @Test
     fun anUnusedImageIsKeptThroughItsGrace() {
-        val picked = newParticleImageId()
+        val picked = newId()
         val files = mapOf("$picked.png" to 1_000L)
         assertEquals(emptyList(), unreferencedFiles(files, emptySet(), now = 1_000L), "just picked, for a draft")
         val justBefore = 1_000L + UNUSED_IMAGE_GRACE_MS - 1

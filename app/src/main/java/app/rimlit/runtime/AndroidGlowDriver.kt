@@ -1,7 +1,6 @@
 package app.rimlit.runtime
 
 import android.content.Context
-import android.os.PowerManager
 import android.util.Log
 import app.rimlit.GlowListenerService
 import app.rimlit.LockScreenGlowActivity
@@ -22,6 +21,7 @@ import app.rimlit.overlay.EdgeOverlayController
 import app.rimlit.overlay.GlowAccessibilityService
 import app.rimlit.permissions.PermissionKind
 import app.rimlit.permissions.isGranted
+import app.rimlit.powerManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +49,7 @@ class AndroidGlowDriver(
     private val appOverlay by lazy { EdgeOverlayController(context, Surface.APP_OVERLAY) }
 
     override fun environment() = Environment(
-        screenOn = context.getSystemService(PowerManager::class.java)?.isInteractive == true,
+        screenOn = context.powerManager?.isInteractive == true,
         locked = context.isKeyguardLocked,
         canWakeScreen = WAKE_ACCESS.all { it.isGranted(context) },
         minuteOfDay = LocalTime.now().get(ChronoField.MINUTE_OF_DAY),

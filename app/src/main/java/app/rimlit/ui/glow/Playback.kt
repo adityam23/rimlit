@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import app.rimlit.model.BatterySaver
 import app.rimlit.model.GlowSpec
+import app.rimlit.powerManager
 
 /** Frame rate cap while battery saver applies: the glow keeps its look, at fewer frames. */
 const val BATTERY_SAVER_FPS = 30
@@ -40,7 +41,7 @@ data class DeviceConditions(
         // process's own copy of the scale may not have caught up yet.
         fun of(context: Context) = DeviceConditions(
             animationsOff = Settings.Global.getFloat(context.contentResolver, ANIMATOR_SCALE, 1f) == 0f,
-            powerSave = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true,
+            powerSave = context.powerManager?.isPowerSaveMode == true,
         )
     }
 }

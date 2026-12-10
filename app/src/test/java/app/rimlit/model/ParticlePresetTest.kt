@@ -32,7 +32,7 @@ class ParticlePresetTest {
 
     @Test
     fun yourImagesAndTheAppIconAreNoPreset() {
-        for (picture in listOf(ParticlePicture.AppIcon, ParticlePicture.Custom(listOf(newParticleImageId())))) {
+        for (picture in listOf(ParticlePicture.AppIcon, ParticlePicture.Custom(listOf(newId())))) {
             assertNull(ParticlePreset.of(ParticleSpec(picture, ParticleMotion.FALL)), "$picture")
         }
     }

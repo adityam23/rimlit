@@ -8,10 +8,10 @@ import android.util.Log
 private const val TAG = "Keyguard"
 
 val Context.isKeyguardLocked: Boolean
-    get() = getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+    get() = keyguardManager?.isKeyguardLocked == true
 
 fun Activity.dismissKeyguard(done: (unlocked: Boolean) -> Unit) {
-    val keyguard = getSystemService(KeyguardManager::class.java)
+    val keyguard = keyguardManager
     if (keyguard?.isKeyguardLocked != true) {
         done(true)
         return

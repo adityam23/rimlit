@@ -15,7 +15,7 @@ import app.rimlit.model.ParticleSpec
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.addImportedLooks
 import app.rimlit.model.customParticles
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import app.rimlit.model.particleImageIds
 import app.rimlit.model.withImageIds
 import org.json.JSONArray
@@ -125,7 +125,7 @@ class LookArchiveTest {
     fun importedLooksDrawTheirReimportedImagesUnderNewIdsAndNames() {
         val read = read(written(archive))
         // As the view model imports them: each image under a new id from the image pipeline.
-        val newIds = read.images.keys.associateWith { newParticleImageId() }
+        val newIds = read.images.keys.associateWith { newId() }
         val settings = GlowSettings(looks = listOf(Look(), Look(id = "mine", name = "Photos")))
         val imported = settings.addImportedLooks(read.looks.map { it.withImageIds(newIds) })
         assertEquals(listOf("Default", "Photos", "Snow", "Photos (2)", "Also"), imported.looks.map { it.name })
@@ -244,7 +244,7 @@ class LookArchiveTest {
     @Test
     fun theMostLooksWithTheMostImagesEachReadBack() {
         val looks = List(MAX_LOOKS) { look ->
-            val picture = ParticlePicture.Custom(List(MAX_PARTICLE_IMAGES) { newParticleImageId() })
+            val picture = ParticlePicture.Custom(List(MAX_PARTICLE_IMAGES) { newId() })
             photos.copy(id = "look$look", name = "Look $look", particles = photos.particles?.copy(picture = picture))
         }
         val images = looks.particleImageIds.withIndex().associate { (n, id) -> id to byteArrayOf(n.toByte()) }

@@ -35,7 +35,7 @@ import app.rimlit.R
 import app.rimlit.data.toEnumOrNull
 import app.rimlit.model.Premade
 import app.rimlit.model.SetupRun
-import app.rimlit.model.newLookId
+import app.rimlit.model.newId
 import app.rimlit.permissions.Permissions
 import app.rimlit.ui.DeviceFit
 import app.rimlit.ui.PillPosition
@@ -59,7 +59,7 @@ fun SetupScreen(viewModel: MainViewModel, onFinish: (customiseLookId: String?) -
     // finishing the first run doesn't make it a rerun.
     val run = rememberSaveable(saver = enumSaver<SetupRun>()) { SetupRun.of(viewModel.storedUiPrefs.value) }
     // The id a rerun adds its look under, so picking again replaces that look rather than adding another.
-    val addedId = rememberSaveable { newLookId() }
+    val addedId = rememberSaveable { newId() }
     var step by rememberSaveable(stateSaver = enumSaver<SetupStep>()) { mutableStateOf(SetupStep.WELCOME) }
     // The premade picked for the first look, applied on moving on; null keeps the default look as it is.
     var pickedName by rememberSaveable { mutableStateOf<String?>(null) }

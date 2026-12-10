@@ -6,7 +6,7 @@ import app.rimlit.model.LookSave
 import app.rimlit.model.MAX_LOOKS
 import app.rimlit.model.ParticleSpec
 import app.rimlit.model.UseFor
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import app.rimlit.model.particleImageIds
 import app.rimlit.model.lookDrawing
 import app.rimlit.model.settingsWithLooks
@@ -29,10 +29,10 @@ class LookLibraryTest {
     private val library = LookLibrary(repository, images)
 
     /** An image another look draws, or a draft's still in its grace: never this import's to delete. */
-    private val earlier = newParticleImageId().also { images.stored += it }
+    private val earlier = newId().also { images.stored += it }
 
-    private val imageA = newParticleImageId()
-    private val imageB = newParticleImageId()
+    private val imageA = newId()
+    private val imageB = newId()
 
     private val looks = listOf(lookDrawing("a", "A", listOf(imageA)), lookDrawing("b", "B", listOf(imageA, imageB)))
 
@@ -82,8 +82,8 @@ class LookLibraryTest {
         assertEquals(LookSave.Refused.NAME_TAKEN, library.saveLook(Look(id = "y", name = "x"), UseFor(false, emptySet()), true))
     }
 
-    private val used = List(2) { newParticleImageId() }
-    private val unused = newParticleImageId()
+    private val used = List(2) { newId() }
+    private val unused = newId()
 
     private fun drawingUsed() = runBlocking {
         repository.update { it.copy(looks = it.looks + lookDrawing("used", "Used", used)) }

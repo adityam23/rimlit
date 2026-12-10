@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.ClearAll
@@ -44,13 +43,13 @@ import app.rimlit.model.QuietScope
 import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.DragPreviewScreen
 import app.rimlit.ui.components.NavCard
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingCard
 import app.rimlit.ui.components.SettingIcon
 import app.rimlit.ui.components.SettingsList
 import app.rimlit.ui.components.SubScreenScaffold
 import app.rimlit.ui.components.SwitchCard
+import app.rimlit.ui.components.radioItems
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -204,14 +203,13 @@ private fun LazyListScope.quietHoursSection(quiet: QuietHours, update: ((QuietHo
     item {
         TimeCard(stringResource(R.string.quiet_end), quiet.endMinute) { m -> update { it.copy(endMinute = m) } }
     }
-    items(QuietScope.entries, key = { it.name }) { scope ->
-        RadioCard(
-            title = stringResource(scope.titleRes),
-            selected = quiet.scope == scope,
-            onSelect = { update { it.copy(scope = scope) } },
-            subtitle = stringResource(scope.descRes),
-        )
-    }
+    radioItems(
+        options = QuietScope.entries,
+        selected = quiet.scope,
+        onSelect = { scope -> update { it.copy(scope = scope) } },
+        title = { stringResource(it.titleRes) },
+        subtitle = { stringResource(it.descRes) },
+    )
 }
 
 /** The app pill ([pillItems]), and what touching the screen-off glow or the pill does. */

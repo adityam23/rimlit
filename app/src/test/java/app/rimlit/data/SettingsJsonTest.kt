@@ -22,7 +22,7 @@ import app.rimlit.model.customParticles
 import app.rimlit.model.Premade
 import app.rimlit.model.Rule
 import app.rimlit.model.ScreenSide
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -189,7 +189,7 @@ class SettingsJsonTest {
         fun images(ids: String) = decodeOne(""","particles":{"images":$ids,"motion":"FALL"}""").particles?.picture
         val mixed = images("""["$imageA",7,"../x","$imageA","$imageB"]""")
         assertEquals(ParticlePicture.Custom(listOf(imageA, imageB)), mixed, "invalid and repeated ids dropped")
-        val many = List(MAX_PARTICLE_IMAGES + 2) { newParticleImageId() }
+        val many = List(MAX_PARTICLE_IMAGES + 2) { newId() }
         val capped = images(many.joinToString(",", "[", "]") { "\"$it\"" })
         assertEquals(ParticlePicture.Custom(many.take(MAX_PARTICLE_IMAGES)), capped, "the first $MAX_PARTICLE_IMAGES")
         for (ids in listOf("[]", "[\"\"]", "[\"${imageA.uppercase()}\"]", "[\"$imageA/..\"]", "\"$imageA\"", "null")) {

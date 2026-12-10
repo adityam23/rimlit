@@ -8,6 +8,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
+import app.rimlit.data.toEnumOr
+import app.rimlit.data.toEnumOrNull
 import app.rimlit.permissions.Need
 import app.rimlit.permissions.OverlayFallback
 import app.rimlit.permissions.PermissionKind
@@ -56,9 +58,8 @@ internal sealed interface Attention {
                 if (saved == NOT_RUNNING) {
                     ServiceNotRunning
                 } else {
-                    val kind = PermissionKind.entries.firstOrNull { it.name == saved.substringBefore(':') }
-                    val need = Need.entries.firstOrNull { it.name == saved.substringAfter(':', "") }
-                    kind?.let { Missing(it, need ?: it.need) }
+                    val kind = saved.substringBefore(':').toEnumOrNull<PermissionKind>()
+                    kind?.let { Missing(it, saved.substringAfter(':', "").toEnumOr(it.need)) }
                 }
             },
         )

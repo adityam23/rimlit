@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 class ParticlePictureTest {
 
-    private val ids = List(MAX_PARTICLE_IMAGES + 2) { newParticleImageId() }
+    private val ids = List(MAX_PARTICLE_IMAGES + 2) { newId() }
 
     @Test
     fun onlyNewIdsAreImageIds() {

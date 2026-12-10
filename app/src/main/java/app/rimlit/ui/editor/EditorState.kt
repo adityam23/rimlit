@@ -37,7 +37,7 @@ import app.rimlit.model.changedControls
 import app.rimlit.model.changedParts
 import app.rimlit.model.freshName
 import app.rimlit.model.freshNameOrNull
-import app.rimlit.model.newLookId
+import app.rimlit.model.newId
 import app.rimlit.model.showingSomething
 import app.rimlit.model.switchedTo
 import app.rimlit.model.useFor
@@ -77,6 +77,9 @@ internal class EditorSources(
     val apps: State<List<AppInfo>>,
 )
 
+private fun GlowSettings.copyOf(look: Look, names: EditorNames): Look =
+    look.copy(id = newId(), name = freshName(names.copy(look.name)))
+
 /**
  * The look editor's state, and what it does: the draft [look], where it applies ([applies]), the open tab and dialog.
  * Nothing is written until [save]. Images imported for the draft need no holding on to: the clean-up keeps them
@@ -85,6 +88,7 @@ internal class EditorSources(
 @Stable
 internal class LookEditorState(
     private val sources: EditorSources,
+    private val names: EditorNames,
     look: Look,
     isNew: Boolean,
     useFor: UseFor? = null,
@@ -172,9 +176,8 @@ internal class LookEditorState(
         dialog = null
     }
 
-    /** Carries on editing a copy of the draft, named [copyName] (numbered when taken), as a new look used nowhere. */
-    fun duplicate(copyName: String) {
-        look = look.copy(id = newLookId(), name = settings.freshName(copyName))
+    fun duplicate() {
+        look = settings.copyOf(look, names)
         isNew = true
         useFor = null
         tickedHere = emptySet()
@@ -220,7 +223,7 @@ internal class LookEditorState(
 
     companion object {
         /** Keeps the draft as the settings store a look, decoded as tolerantly, so a restored draft is always valid. */
-        fun saver(sources: EditorSources): Saver<Held, Any> = Saver(
+        fun saver(sources: EditorSources, names: EditorNames): Saver<Held, Any> = Saver(
             save = { held ->
                 held.editor?.run {
                     arrayListOf(
@@ -237,7 +240,7 @@ internal class LookEditorState(
             restore = { saved ->
                 val fields = saved as List<*>
                 val look = decodeLooks(fields[0] as String)?.singleOrNull() ?: return@Saver null
-                val editor = LookEditorState(sources, look, isNew = fields[1] as Boolean).apply {
+                val editor = LookEditorState(sources, names, look, isNew = fields[1] as Boolean).apply {
                     (fields[2] as List<*>?)?.let { applied ->
                         applies = UseFor(applied.first() as Boolean, applied.drop(1).map(Any?::toString).toSet())
                     }
@@ -255,26 +258,26 @@ internal class LookEditorState(
          * premade, each new one named as [names] say (or after the app it is made for, and used for that app) and
          * numbered when taken. Holding `null` when that look is gone.
          */
-        fun held(sources: EditorSources, target: EditorTarget, names: EditorNames): Held {
+        fun held(sources: EditorSources, names: EditorNames, target: EditorTarget): Held {
             val saved = sources.settings.value
             val look = when (target) {
                 is EditorTarget.Edit -> saved.look(target.lookId)
 
-                is EditorTarget.Copy -> saved.look(target.lookId)?.let { original ->
-                    original.copy(id = newLookId(), name = saved.freshName(names.copy(original.name)))
-                }
+                is EditorTarget.Copy -> saved.look(target.lookId)?.let { saved.copyOf(it, names) }
 
                 is EditorTarget.New -> target.premade.let { premade ->
                     // An app's label is untrusted: one that makes no look name ("   ") gives way to the premade's.
-                    val name = target.app?.label?.let(saved::freshNameOrNull) ?: saved.freshName(names.premade(premade))
-                    premade.look(id = newLookId(), name = name)
+                    val name = target.app?.label?.let(
+                        saved::freshNameOrNull,
+                    ) ?: saved.freshName(names.premade(premade))
+                    premade.look(id = newId(), name = name)
                 }
             }
             val useFor = (target as? EditorTarget.New)?.app?.let {
                 UseFor(isDefault = false, apps = setOf(it.packageName))
             }
             val isNew = target !is EditorTarget.Edit
-            return Held(look?.let { LookEditorState(sources, it, isNew, useFor) })
+            return Held(look?.let { LookEditorState(sources, names, it, isNew, useFor) })
         }
 
         private const val LEAVE = "leave"
@@ -313,14 +316,14 @@ internal fun rememberLookEditorState(viewModel: MainViewModel, target: EditorTar
     val sources = remember(viewModel) {
         EditorSources(viewModel::preview, { viewModel.updateUi(it) }, drafts, settings, uiPrefs, apps)
     }
-    val saver = remember(sources) { LookEditorState.saver(sources) }
-    return rememberSaveable(saver = saver) {
-        val names = EditorNames(
+    val names = remember(resources) {
+        EditorNames(
             premade = { resources.getString(it.style.titleRes) },
             copy = { resources.getString(R.string.look_copy_name, it) },
         )
-        LookEditorState.held(sources, target, names)
-    }.editor
+    }
+    val saver = remember(sources, names) { LookEditorState.saver(sources, names) }
+    return rememberSaveable(saver = saver) { LookEditorState.held(sources, names, target) }.editor
 }
 
 /** The editor's state, or `null` for none, as saveable state holds it (never `null` itself). */

@@ -7,15 +7,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import app.rimlit.engine.Surface
+import app.rimlit.notificationManager
 import app.rimlit.notify.GlowNotifications
-import app.rimlit.notify.notificationManager
 import app.rimlit.overlay.GlowAccessibilityService
+import app.rimlit.powerManager
 
 /** How much the glow depends on a grant. */
 enum class Need {
@@ -112,7 +112,7 @@ fun PermissionKind.isGranted(context: Context): Boolean = when (this) {
     }
 
     PermissionKind.BATTERY_OPTIMIZATION ->
-        context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) == true
+        context.powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
 }
 
 /** The exact system settings page where the user grants this. */

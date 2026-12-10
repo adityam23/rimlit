@@ -1,7 +1,6 @@
 package app.rimlit.ui.editor
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.model.AutoColorSource
@@ -11,9 +10,9 @@ import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.LookControl
 import app.rimlit.ui.components.ContentCard
 import app.rimlit.ui.components.PaletteEditor
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.radioItems
 import kotlin.math.roundToInt
 
 /**
@@ -26,14 +25,13 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
     item(key = "modes") {
         SectionTitle(stringResource(R.string.color_section), changed = LookControl.COLOR_MODE in changed)
     }
-    items(ColorMode.entries, key = { "mode_${it.name}" }) { mode ->
-        RadioCard(
-            title = stringResource(mode.titleRes),
-            selected = look.colorMode == mode,
-            onSelect = { editor.edit(look.copy(colorMode = mode)) },
-            subtitle = stringResource(mode.descRes),
-        )
-    }
+    radioItems(
+        options = ColorMode.entries,
+        selected = look.colorMode,
+        onSelect = { mode -> editor.edit(look.copy(colorMode = mode)) },
+        title = { stringResource(it.titleRes) },
+        subtitle = { stringResource(it.descRes) },
+    )
     when (look.colorMode) {
         ColorMode.CUSTOM -> {
             item(key = "palette_title") {
@@ -64,14 +62,13 @@ private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<
     item(key = "auto_title") {
         SectionTitle(stringResource(R.string.auto_colors_section), changed = LookControl.AUTO_SOURCE in changed)
     }
-    items(AutoColorSource.entries, key = { "source_${it.name}" }) { source ->
-        RadioCard(
-            title = stringResource(source.titleRes),
-            selected = look.autoColors.source == source,
-            onSelect = { editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
-            subtitle = stringResource(source.descRes),
-        )
-    }
+    radioItems(
+        options = AutoColorSource.entries,
+        selected = look.autoColors.source,
+        onSelect = { source -> editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
+        title = { stringResource(it.titleRes) },
+        subtitle = { stringResource(it.descRes) },
+    )
     item(key = "auto_count") {
         val range = Ranges.autoColorCount
         SettingSlider(

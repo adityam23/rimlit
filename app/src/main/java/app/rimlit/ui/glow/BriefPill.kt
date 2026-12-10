@@ -61,6 +61,7 @@ import app.rimlit.engine.GlowState
 import app.rimlit.engine.PillApp
 import app.rimlit.engine.Surface
 import app.rimlit.engine.opensOnRequest
+import app.rimlit.launcherApps
 import app.rimlit.model.GlowSettings
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -252,7 +253,7 @@ private data class AppLabel(val name: String, val icon: ImageBitmap?) {
             if (user == Process.myUserHandle()) {
                 context.packageManager.getApplicationInfo(packageName, 0)
             } else {
-                context.getSystemService(LauncherApps::class.java)?.getApplicationInfo(packageName, 0, user)
+                context.launcherApps?.getApplicationInfo(packageName, 0, user)
             }
         } catch (e: PackageManager.NameNotFoundException) {
             Log.i(TAG, "Can't see $packageName in $user; the pill names its package", e)

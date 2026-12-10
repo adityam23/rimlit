@@ -6,13 +6,13 @@ import android.app.PendingIntent
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
-import android.content.pm.LauncherApps
 import android.os.Build
 import android.os.Bundle
 import android.os.UserHandle
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import androidx.annotation.RequiresApi
+import app.rimlit.launcherApps
 
 /**
  * Opens what a notification leads to, as tapping it in the shade would: its content intent, or its app when it has
@@ -55,7 +55,7 @@ internal object NotificationOpener {
 
     /** [packageName]'s launcher activity in [user]; `null` if it has none, or [user] isn't a profile Rimlit sees. */
     private fun launcherActivity(context: Context, packageName: String, user: UserHandle): ComponentName? = try {
-        context.getSystemService(LauncherApps::class.java)
+        context.launcherApps
             ?.getActivityList(packageName, user)
             ?.firstOrNull()
             ?.componentName
@@ -66,7 +66,7 @@ internal object NotificationOpener {
 
     private fun start(context: Context, component: ComponentName, user: UserHandle) {
         try {
-            context.getSystemService(LauncherApps::class.java)?.startMainActivity(component, user, null, null)
+            context.launcherApps?.startMainActivity(component, user, null, null)
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "The app's launcher activity is gone; nothing opened", e)
         } catch (e: SecurityException) {

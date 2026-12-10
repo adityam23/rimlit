@@ -25,6 +25,7 @@ import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingSlider
 import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
+import app.rimlit.ui.components.radioItems
 import kotlin.math.roundToInt
 
 /**
@@ -136,14 +137,13 @@ private fun LazyListScope.ownPictureItems(editor: LookEditorState, onAddImages: 
 /** How the particles move: a preset sets its own, the user's images and the app icon pick one here. */
 private fun LazyListScope.particleMotionItems(editor: LookEditorState, particles: ParticleSpec) {
     item(key = "motion_title") { SectionTitle(stringResource(R.string.particle_motion_section)) }
-    items(ParticleMotion.entries, key = { "motion_${it.name}" }) { motion ->
-        RadioCard(
-            title = stringResource(motion.titleRes),
-            selected = particles.motion == motion,
-            onSelect = { editor.edit(editor.look.copy(particles = particles.copy(motion = motion))) },
-            subtitle = stringResource(motion.descRes),
-        )
-    }
+    radioItems(
+        options = ParticleMotion.entries,
+        selected = particles.motion,
+        onSelect = { motion -> editor.edit(editor.look.copy(particles = particles.copy(motion = motion))) },
+        title = { stringResource(it.titleRes) },
+        subtitle = { stringResource(it.descRes) },
+    )
 }
 
 /** The particles' tuning, each marked once it differs from their preset's. */
@@ -195,14 +195,13 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
     item(key = "tint_title") {
         SectionTitle(stringResource(R.string.particle_tint_section), changed = ParticleControl.TINT in tweaked)
     }
-    items(ParticleTint.entries, key = { "tint_${it.name}" }) { tint ->
-        RadioCard(
-            title = stringResource(tint.titleRes),
-            selected = particles.tint == tint,
-            onSelect = { editor.edit(editor.look.copy(particles = particles.copy(tint = tint))) },
-            subtitle = stringResource(tint.descRes),
-        )
-    }
+    radioItems(
+        options = ParticleTint.entries,
+        selected = particles.tint,
+        onSelect = { tint -> editor.edit(editor.look.copy(particles = particles.copy(tint = tint))) },
+        title = { stringResource(it.titleRes) },
+        subtitle = { stringResource(it.descRes) },
+    )
 }
 
 private val ParticlePreset.titleRes

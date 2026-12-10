@@ -1,7 +1,7 @@
 package app.rimlit.data
 
 import android.net.Uri
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 
 internal class FakeImageFiles(vararg ids: String) : ParticleImageFiles {
     val stored = ids.toMutableSet()
@@ -9,7 +9,7 @@ internal class FakeImageFiles(vararg ids: String) : ParticleImageFiles {
     override suspend fun import(uri: Uri): String? = error("Not used")
 
     override suspend fun import(bytes: ByteArray): String? =
-        if (bytes.contentEquals(UNDECODABLE)) null else newParticleImageId().also { stored += it }
+        if (bytes.contentEquals(UNDECODABLE)) null else newId().also { stored += it }
 
     override suspend fun has(id: String) = id in stored
 

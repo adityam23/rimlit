@@ -11,7 +11,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.graphics.createBitmap
 import app.rimlit.model.isValidParticleImageId
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,7 +120,7 @@ class ParticleImageStore(context: Context, private val io: CoroutineDispatcher =
     /** [bitmap] written under a new id, through a temporary file so a partial write never reads as an image. */
     private fun save(bitmap: Bitmap): String {
         dir.mkdirs()
-        val id = newParticleImageId()
+        val id = newId()
         val temporary = File(dir, "$id.tmp")
         try {
             val written = temporary.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }

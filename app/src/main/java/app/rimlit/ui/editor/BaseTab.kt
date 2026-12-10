@@ -3,7 +3,6 @@ package app.rimlit.ui.editor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
@@ -13,8 +12,8 @@ import app.rimlit.model.EdgeRegion
 import app.rimlit.model.LookControl
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.withSide
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
+import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.premadeItems
 
 /**
@@ -41,14 +40,13 @@ internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) 
         item(key = "region") {
             SectionTitle(stringResource(R.string.region_section), changed = LookControl.REGION in changed)
         }
-        items(EdgeRegion.entries, key = { "region_${it.name}" }) { region ->
-            RadioCard(
-                title = stringResource(region.titleRes),
-                selected = look.region == region,
-                onSelect = { editor.edit(look.copy(region = region)) },
-                subtitle = stringResource(region.descRes),
-            )
-        }
+        radioItems(
+            options = EdgeRegion.entries,
+            selected = look.region,
+            onSelect = { region -> editor.edit(look.copy(region = region)) },
+            title = { stringResource(it.titleRes) },
+            subtitle = { stringResource(it.descRes) },
+        )
     }
     if (look.region.tracesEdge) sideChips(editor)
 }

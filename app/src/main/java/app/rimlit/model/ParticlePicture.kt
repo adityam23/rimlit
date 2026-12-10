@@ -1,7 +1,5 @@
 package app.rimlit.model
 
-import java.util.UUID
-
 /** A look's particles draw at most this many of the user's own images. */
 const val MAX_PARTICLE_IMAGES = 5
 
@@ -27,11 +25,8 @@ sealed interface ParticlePicture {
     data object AppIcon : ParticlePicture
 }
 
-/** A new id for an imported particle image. */
-fun newParticleImageId(): String = UUID.randomUUID().toString()
-
 /**
- * Whether [id] is a particle image id: a lowercase UUID, as [newParticleImageId] makes. An id names a file, so
+ * Whether [id] is a particle image id: a lowercase UUID, as [newId] makes. An id names a file, so
  * anything else (a path, a separator, `..`) is never one.
  */
 fun isValidParticleImageId(id: String): Boolean = ID_PATTERN.matches(id)
