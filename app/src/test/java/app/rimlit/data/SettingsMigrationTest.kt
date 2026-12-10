@@ -94,6 +94,9 @@ class SettingsMigrationTest {
     /** The settings a read of these stored preferences gives. */
     private fun Preferences.read() = migrated().toSettings()
 
+    private fun assertReadsBackTheSame(settings: GlowSettings) =
+        assertEquals(settings, mutablePreferencesOf().apply { write(settings) }.read())
+
     /** Runs [block] on a real settings store in [file], with [migrations], closing it after. */
     private fun <T> withStore(
         file: File,
@@ -251,21 +254,19 @@ class SettingsMigrationTest {
             defaultLookId = "work",
             appRules = mapOf("com.a" to Rule("work"), "com.b" to Rule(DEFAULT_LOOK_ID)),
         )
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test
     fun thePillTogglesReadBackTheSame() {
         val settings = GlowSettings().let { it.copy(showPill = !it.showPill, swipeClears = !it.swipeClears) }
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test
     fun thePillsOffsetsReadBackTheSameAndClamped() {
         val moved = GlowSettings(pillOffsetXDp = -24f, pillOffsetYDp = 40f)
-        assertEquals(moved, mutablePreferencesOf().apply { write(moved) }.read())
+        assertReadsBackTheSame(moved)
 
         val absurd = mutablePreferencesOf().apply {
             write(GlowSettings())
@@ -283,8 +284,7 @@ class SettingsMigrationTest {
             allowedPackages = setOf("com.example.chat"),
             blockedPackages = setOf("com.example.game"),
         )
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test

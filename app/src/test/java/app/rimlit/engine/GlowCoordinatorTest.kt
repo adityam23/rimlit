@@ -118,6 +118,19 @@ class GlowCoordinatorTest {
 
     private val glow get() = coordinator.state.value?.glow
 
+    private val overlayVisible get() = coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible
+
+    private fun postedWithTheScreenOff() {
+        coordinator.settingsChanged(CUSTOM)
+        driver.environment = SCREEN_OFF
+        posted("a")
+    }
+
+    private fun lockScreenGlow(): Instance {
+        postedWithTheScreenOff()
+        return Instance().also { coordinator.surfaceOpened(Surface.LOCK_SCREEN, it) }
+    }
+
     @Test
     fun inputsWaitForSettingsInOrder() {
         posted("a")
@@ -138,11 +151,11 @@ class GlowCoordinatorTest {
         posted("a")
         val window = Instance()
         coordinator.surfaceOpened(Surface.APP_OVERLAY, window)
-        assertEquals(true, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible)
+        assertEquals(true, overlayVisible)
 
         val fades = fadesFor(CUSTOM.durationMs)
         driver.advance(fades.inMs + CUSTOM.durationMs)
-        assertEquals(false, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible, "fading out")
+        assertEquals(false, overlayVisible, "fading out")
         driver.advance(fades.outMs)
         assertNull(glow)
         assertTrue(window.closed)
@@ -158,9 +171,9 @@ class GlowCoordinatorTest {
         coordinator.surfaceOpened(Surface.APP_OVERLAY, window)
 
         driver.advance(fades.inMs + NORMAL.durationMs - 1)
-        assertEquals(true, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible, "still holding")
+        assertEquals(true, overlayVisible, "still holding")
         driver.advance(1)
-        assertEquals(false, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible, "fading out")
+        assertEquals(false, overlayVisible, "fading out")
         driver.advance(fades.outMs - 1)
         assertNotNull(glow, "still fading out")
         driver.advance(1)
@@ -252,9 +265,7 @@ class GlowCoordinatorTest {
 
     @Test
     fun theLatestStartedLockScreenInstanceIsBound() {
-        coordinator.settingsChanged(CUSTOM)
-        driver.environment = SCREEN_OFF
-        posted("a")
+        postedWithTheScreenOff()
         assertEquals(listOf(Surface.LOCK_SCREEN), driver.opens)
         driver.environment = LOCK_SCREEN // woken by the trampoline
         val first = Instance()
@@ -271,9 +282,7 @@ class GlowCoordinatorTest {
 
     @Test
     fun onlyTheShownInstanceOpensAndItOpensThroughItself() {
-        coordinator.settingsChanged(CUSTOM)
-        driver.environment = SCREEN_OFF
-        posted("a")
+        postedWithTheScreenOff()
         driver.environment = LOCK_SCREEN
         val replaced = Instance()
         val shown = Instance()
@@ -297,11 +306,7 @@ class GlowCoordinatorTest {
 
     @Test
     fun aStaleInstancesDoubleTapEndsItButNotTheGlow() {
-        coordinator.settingsChanged(CUSTOM)
-        driver.environment = SCREEN_OFF
-        posted("a")
-        val shown = Instance()
-        coordinator.surfaceOpened(Surface.LOCK_SCREEN, shown)
+        val shown = lockScreenGlow()
         val stale = Instance() // e.g. an earlier glow's activity whose finish hasn't landed yet
 
         coordinator.openRequested(Surface.LOCK_SCREEN, stale)
@@ -313,11 +318,7 @@ class GlowCoordinatorTest {
 
     @Test
     fun aHandedOverInstanceNoLongerReportsForTheSurface() {
-        coordinator.settingsChanged(CUSTOM)
-        driver.environment = SCREEN_OFF
-        posted("a")
-        val shown = Instance()
-        coordinator.surfaceOpened(Surface.LOCK_SCREEN, shown)
+        val shown = lockScreenGlow()
         coordinator.openRequested(Surface.LOCK_SCREEN, shown)
 
         posted("b")
@@ -331,9 +332,7 @@ class GlowCoordinatorTest {
 
     @Test
     fun anInstanceNobodyAskedForIsClosed() {
-        coordinator.settingsChanged(CUSTOM)
-        driver.environment = SCREEN_OFF
-        posted("a")
+        postedWithTheScreenOff()
         driver.advance(OPEN_TIMEOUT_MS) // the full-screen intent was never delivered
         assertNull(glow)
         assertEquals(listOf(Surface.LOCK_SCREEN), driver.withdrawn, "closing withdraws the request (the trampoline)")
@@ -359,7 +358,7 @@ class GlowCoordinatorTest {
 
         coordinator.dismissRequested(Surface.APP_OVERLAY, window)
         assertEquals(listOf("a"), driver.cleared, "cleared with the toggle on")
-        assertEquals(false, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible, "fading out")
+        assertEquals(false, overlayVisible, "fading out")
         assertFalse(window.closed, "the pill fades with the edge")
 
         val fadeOut = fadesFor(CUSTOM.durationMs).outMs
@@ -380,7 +379,7 @@ class GlowCoordinatorTest {
         coordinator.dismissRequested(Surface.APP_OVERLAY, stale)
         assertTrue(stale.closed)
         assertTrue(driver.cleared.isEmpty())
-        assertEquals(true, coordinator.state.value?.frameFor(Surface.APP_OVERLAY)?.visible)
+        assertEquals(true, overlayVisible)
         assertFalse(shown.closed)
     }
 

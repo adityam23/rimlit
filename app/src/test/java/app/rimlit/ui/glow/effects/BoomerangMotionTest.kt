@@ -9,6 +9,14 @@ import kotlin.test.assertTrue
 
 class BoomerangMotionTest {
 
+    private val step = 1e-3f
+    private val fastest = abs(boomerangLap(0.5f + step) - boomerangLap(0.5f))
+
+    private fun moves(steps: Int, position: (Float) -> Float) = (0 until steps).map { i ->
+        val laps = i * step
+        laps to abs(position(laps + step) - position(laps))
+    }
+
     @Test
     fun itSweepsOneWholeLapOutThenBack() {
         assertEquals(0f, boomerangLap(0f), 1e-6f)
@@ -23,37 +31,28 @@ class BoomerangMotionTest {
     @Test
     fun itNeverJumpsNeitherAtTheTurnsNorWhereTheLapWraps() {
         // The head slows to rest at each turn, so a step of the clock moves it no further than mid-sweep does.
-        val step = 1e-3f
-        val fastest = abs(boomerangLap(0.5f + step) - boomerangLap(0.5f))
-        for (i in 0 until 6_000) {
-            val laps = i * step
-            val move = abs(boomerangLap(laps + step) - boomerangLap(laps))
+        for ((laps, move) in moves(6_000, ::boomerangLap)) {
             assertTrue(move <= fastest + 1e-5f, "jumped $move at $laps laps")
         }
     }
 
     @Test
     fun itEasesIntoEachTurnAndOutOfIt() {
-        val step = 1e-3f
-        val midSweep = abs(boomerangLap(0.5f + step) - boomerangLap(0.5f))
         for (turn in listOf(1f, 2f, 3f)) {
             val into = abs(boomerangLap(turn) - boomerangLap(turn - step))
             val outOf = abs(boomerangLap(turn + step) - boomerangLap(turn))
-            assertTrue(into < midSweep / 100, "slows into the turn at $turn laps")
-            assertTrue(outOf < midSweep / 100, "speeds out of the turn at $turn laps")
+            assertTrue(into < fastest / 100, "slows into the turn at $turn laps")
+            assertTrue(outOf < fastest / 100, "speeds out of the turn at $turn laps")
         }
     }
 
     @Test
     fun itsTailIsAsLongAsItsHeadIsFast() {
-        val step = 1e-3f
-        val fastest = abs(boomerangLap(0.5f + step) - boomerangLap(0.5f))
         assertEquals(BLADE_TAIL, boomerangTail(0.5f), 1e-6f, "a whole tail mid-sweep, on the way out")
         assertEquals(BLADE_TAIL, boomerangTail(1.5f), 1e-6f, "and on the way back")
         for (turn in listOf(0f, 1f, 2f, 3f)) assertEquals(0f, boomerangTail(turn), 1e-6f, "no tail at $turn laps")
-        for (i in 0 until 4_000) {
-            val laps = i * step
-            val speed = abs(boomerangLap(laps + step) - boomerangLap(laps)) / fastest
+        for ((laps, move) in moves(4_000, ::boomerangLap)) {
+            val speed = move / fastest
             assertEquals(speed, boomerangTail(laps + step / 2) / BLADE_TAIL, 1e-2f, "tail at $laps laps")
         }
     }
@@ -64,11 +63,7 @@ class BoomerangMotionTest {
         fun tailEnd(laps: Float) =
             boomerangLap(laps) + boomerangTail(laps) * if (boomerangClockwise(laps)) -1f else 1f
 
-        val step = 1e-3f
-        val fastest = abs(boomerangLap(0.5f + step) - boomerangLap(0.5f))
-        for (i in 0 until 6_000) {
-            val laps = i * step
-            val move = abs(tailEnd(laps + step) - tailEnd(laps))
+        for ((laps, move) in moves(6_000, ::tailEnd)) {
             // The tail's end moves with the head while the tail shrinks or grows: never twice as fast as the head.
             assertTrue(move <= 2 * fastest, "the tail jumped $move at $laps laps")
         }

@@ -8,13 +8,10 @@ import kotlin.test.assertNull
 class GlowSettingsTest {
 
     private val app = "com.example.chat"
-    private val red = GlowPalette.Colors(listOf(0xFFFF0000.toInt()))
-    private val blue = GlowPalette.Colors(listOf(0xFF0000FF.toInt()))
     private val extracted = listOf(0xFF336699.toInt())
 
-    private val work = Look(id = "work", name = "Work", style = GlowStyle.BLADE, colorMode = ColorMode.RAINBOW)
     private val settings = GlowSettings(
-        looks = listOf(Look(colorMode = ColorMode.CUSTOM, customColors = blue), work),
+        looks = listOf(Look(colorMode = ColorMode.CUSTOM, customColors = bluePalette), workLook),
     )
 
     private fun GlowSettings.ready(packageName: String = app) =
@@ -24,7 +21,7 @@ class GlowSettingsTest {
     fun withoutARuleTheDefaultLookApplies() {
         val spec = settings.ready()
         assertEquals(GlowStyle.GLOW, spec.style)
-        assertEquals(blue, spec.palette)
+        assertEquals(bluePalette, spec.palette)
     }
 
     @Test
@@ -43,9 +40,9 @@ class GlowSettingsTest {
 
     @Test
     fun aRuledLooksOwnColoursApplyOverTheDefaultLooks() {
-        val painted = Look(id = "red", name = "Red", colorMode = ColorMode.CUSTOM, customColors = red)
+        val painted = Look(id = "red", name = "Red", colorMode = ColorMode.CUSTOM, customColors = redPalette)
         val auto = GlowSettings(looks = listOf(Look(), painted), appRules = mapOf(app to Rule("red")))
-        assertEquals(red, (auto.resolve(app) as Resolution.Ready).spec.palette, "no extraction needed")
+        assertEquals(redPalette, (auto.resolve(app) as Resolution.Ready).spec.palette, "no extraction needed")
     }
 
     @Test
@@ -110,16 +107,16 @@ class GlowSettingsTest {
     @Test
     fun previewsShowTheLookBeingEdited() {
         assertEquals(GlowStyle.GLOW, settings.previewSpec().style)
-        assertEquals(GlowStyle.BLADE, settings.previewSpec(work).style)
+        assertEquals(GlowStyle.BLADE, settings.previewSpec(workLook).style)
     }
 
     @Test
     fun theSpecLightsTheLooksSidesOnlyWhereItTracesTheEdge() {
         val top = setOf(ScreenSide.TOP)
         assertEquals(ALL_SIDES, settings.ready().sides)
-        assertEquals(top, settings.previewSpec(work.copy(sides = top)).sides)
-        assertEquals(top, settings.previewSpec(work.copy(sides = top, region = EdgeRegion.CUTOUT_AND_EDGE)).sides)
-        assertEquals(ALL_SIDES, settings.previewSpec(work.copy(sides = top, region = EdgeRegion.CUTOUT)).sides)
+        assertEquals(top, settings.previewSpec(workLook.copy(sides = top)).sides)
+        assertEquals(top, settings.previewSpec(workLook.copy(sides = top, region = EdgeRegion.CUTOUT_AND_EDGE)).sides)
+        assertEquals(ALL_SIDES, settings.previewSpec(workLook.copy(sides = top, region = EdgeRegion.CUTOUT)).sides)
     }
 
     @Test
@@ -138,8 +135,8 @@ class GlowSettingsTest {
     @Test
     fun theLooksAreValid() {
         assertFailsWith<IllegalArgumentException>("no looks") { GlowSettings(looks = emptyList()) }
-        assertFailsWith<IllegalArgumentException>("no default") { GlowSettings(looks = listOf(work)) }
-        assertFailsWith<IllegalArgumentException>("same id") { settings.copy(looks = settings.looks + work) }
+        assertFailsWith<IllegalArgumentException>("no default") { GlowSettings(looks = listOf(workLook)) }
+        assertFailsWith<IllegalArgumentException>("same id") { settings.copy(looks = settings.looks + workLook) }
         assertFailsWith<IllegalArgumentException>("same name, other case") {
             settings.copy(looks = settings.looks + Look(id = "x", name = "WORK"))
         }

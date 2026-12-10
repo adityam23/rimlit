@@ -6,8 +6,11 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowStyle
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
-import app.rimlit.model.settingsWithLooks
 import app.rimlit.model.ParticlePreset
+import app.rimlit.model.bluePalette
+import app.rimlit.model.greenPalette
+import app.rimlit.model.redPalette
+import app.rimlit.model.settingsWithLooks
 import org.junit.Test
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.assertEquals
@@ -18,9 +21,6 @@ import kotlin.test.assertSame
 /** Older per-app palettes become looks: one per app while they fit, then shared by palette, then the default. */
 class PaletteLooksTest {
 
-    private val red = GlowPalette.Colors(listOf(0xFFFF0000.toInt()))
-    private val blue = GlowPalette.Colors(listOf(0xFF0000FF.toInt()))
-    private val green = GlowPalette.Colors(listOf(0xFF00FF00.toInt()))
 
     /** Settings holding the default look and enough others to leave [room] free. */
     private fun withRoom(room: Int) = settingsWithLooks(MAX_LOOKS - room)
@@ -28,34 +28,50 @@ class PaletteLooksTest {
     /** Packages `p0`, `p1`… labelled `App 00`, `App 01`… so they sort by number. */
     private val names = FakePaletteLookNames((0..30).associate { "p$it" to "App %02d".format(it) })
 
+    private fun migrated(room: Int, palettes: Map<String, GlowPalette.Colors>, names: PaletteLookNames) =
+        withRoom(room).withPaletteLooks(palettes, names)
+
     private fun GlowSettings.lookNameOf(packageName: String) = appLook(packageName)?.name
+
+    private fun GlowSettings.lookNamesOf(vararg packageNames: String) = packageNames.associateWith { lookNameOf(it) }
 
     @Test
     fun eachAppGetsALookWhenTheyFit() {
-        val migrated = withRoom(2).withPaletteLooks(mapOf("p0" to red, "p1" to red), names)
-        assertEquals("App 00 colors", migrated.lookNameOf("p0"))
-        assertEquals("App 01 colors", migrated.lookNameOf("p1"), "same colours, still its own look")
+        val migrated = migrated(2, mapOf("p0" to redPalette, "p1" to redPalette), names)
+        assertEquals(
+            mapOf("p0" to "App 00 colors", "p1" to "App 01 colors"),
+            migrated.lookNamesOf("p0", "p1"),
+            "same colours, still its own look",
+        )
         val look = migrated.look("colours:p0")!!
         assertEquals(ColorMode.CUSTOM, look.colorMode)
-        assertEquals(red, look.customColors)
+        assertEquals(redPalette, look.customColors)
     }
 
     @Test
     fun pastTheLimitTheAppsLastByNameShareOneLookPerPalette() {
         // Five apps, three free looks: the first two get their own, and the rest share one per palette they need.
-        val palettes = mapOf("p0" to red, "p1" to blue, "p2" to blue, "p3" to green, "p4" to green)
-        val migrated = withRoom(3).withPaletteLooks(palettes, names)
+        val palettes =
+            mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette, "p3" to greenPalette, "p4" to greenPalette)
+        val migrated = migrated(3, palettes, names)
         assertEquals(MAX_LOOKS, migrated.looks.size)
-        assertEquals("App 00 colors", migrated.lookNameOf("p0"))
-        assertEquals("App 01 colors", migrated.lookNameOf("p1"))
-        assertEquals("App 01 colors", migrated.lookNameOf("p2"), "joins the own look already in its colours")
-        assertEquals("App 03 + 1 colors", migrated.lookNameOf("p3"))
-        assertEquals("App 03 + 1 colors", migrated.lookNameOf("p4"))
+        val shared = mapOf(
+            "p0" to "App 00 colors",
+            "p1" to "App 01 colors",
+            "p2" to "App 01 colors",
+            "p3" to "App 03 + 1 colors",
+            "p4" to "App 03 + 1 colors",
+        )
+        assertEquals(
+            shared,
+            migrated.lookNamesOf("p0", "p1", "p2", "p3", "p4"),
+            "p2 joins the own look already in its colours",
+        )
     }
 
     @Test
     fun appsThatCantEvenShareKeepTheDefaultLook() {
-        val migrated = withRoom(1).withPaletteLooks(mapOf("p0" to red, "p1" to blue, "p2" to blue), names)
+        val migrated = migrated(1, mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette), names)
         assertEquals("App 00 colors", migrated.lookNameOf("p0"))
         assertNull(migrated.appRules["p1"])
         assertNull(migrated.appRules["p2"])
@@ -65,13 +81,13 @@ class PaletteLooksTest {
     @Test
     fun aTakenNameIsNumbered() {
         val settings = GlowSettings(looks = listOf(Look(), Look(id = "x", name = "App 00 colors")))
-        assertEquals("App 00 colors (2)", settings.withPaletteLooks(mapOf("p0" to red), names).lookNameOf("p0"))
+        assertEquals("App 00 colors (2)", settings.withPaletteLooks(mapOf("p0" to redPalette), names).lookNameOf("p0"))
     }
 
     @Test
     fun appsSortByNameRegardlessOfCaseThenByPackage() {
         val names = FakePaletteLookNames(mapOf("b" to "zed", "a" to "Zed", "c" to "apple"))
-        val migrated = withRoom(3).withPaletteLooks(mapOf("a" to red, "b" to blue, "c" to green), names)
+        val migrated = migrated(3, mapOf("a" to redPalette, "b" to bluePalette, "c" to greenPalette), names)
         // Added in that order, so the second "zed" (names clash regardless of case) is the one numbered.
         assertEquals(listOf("apple colors", "Zed colors", "zed colors (2)"), migrated.looks.drop(MAX_LOOKS - 3).map { it.name })
         assertEquals("zed colors (2)", migrated.lookNameOf("b"))
@@ -80,7 +96,7 @@ class PaletteLooksTest {
     @Test
     fun anAppWhoseLookIdIsTakenKeepsTheDefaultLook() {
         val settings = GlowSettings(looks = listOf(Look(), Look(id = "colours:p0", name = "Mine")))
-        val migrated = settings.withPaletteLooks(mapOf("p0" to red), names)
+        val migrated = settings.withPaletteLooks(mapOf("p0" to redPalette), names)
         assertNull(migrated.appRules["p0"])
         assertEquals("Mine", migrated.look("colours:p0")?.name, "the user's look is untouched")
     }
@@ -88,9 +104,9 @@ class PaletteLooksTest {
     @Test
     fun aLookCopiesTheDefaultLookParticlesAndAll() {
         val hearts = Look(style = GlowStyle.BLADE, particles = ParticlePreset.HEARTS.spec)
-        val migrated = GlowSettings(looks = listOf(hearts)).withPaletteLooks(mapOf("p0" to red), names)
+        val migrated = GlowSettings(looks = listOf(hearts)).withPaletteLooks(mapOf("p0" to redPalette), names)
         assertEquals(
-            hearts.copy(id = "colours:p0", name = "App 00 colors", colorMode = ColorMode.CUSTOM, customColors = red),
+            hearts.copy(id = "colours:p0", name = "App 00 colors", colorMode = ColorMode.CUSTOM, customColors = redPalette),
             migrated.appLook("p0"),
         )
     }
@@ -98,7 +114,7 @@ class PaletteLooksTest {
     @Test
     fun aLabelThatCantNameALookNamesItByThePackageName() {
         val names = FakePaletteLookNames(mapOf("p0" to "X\uD800", "p1" to "Fine", "p2" to "\uDC00Y"))
-        val migrated = withRoom(2).withPaletteLooks(mapOf("p0" to red, "p1" to blue, "p2" to blue), names)
+        val migrated = migrated(2, mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette), names)
         assertEquals("p0 colors", migrated.lookNameOf("p0"), "an unpaired surrogate: its colours kept all the same")
         assertEquals("Fine colors", migrated.lookNameOf("p1"))
         assertEquals("Fine colors", migrated.lookNameOf("p2"))
@@ -108,8 +124,9 @@ class PaletteLooksTest {
     fun aSharedLookWhoseFirstLabelCantNameItIsNamedByItsPackageName() {
         // As in the test past the limit: the two green apps last by name share a look.
         val names = FakePaletteLookNames(names.labels + mapOf("q" to "X\uD800", "r" to "\uDC00Y"))
-        val palettes = mapOf("p0" to red, "p1" to blue, "p2" to blue, "q" to green, "r" to green)
-        val migrated = withRoom(3).withPaletteLooks(palettes, names)
+        val palettes =
+            mapOf("p0" to redPalette, "p1" to bluePalette, "p2" to bluePalette, "q" to greenPalette, "r" to greenPalette)
+        val migrated = migrated(3, palettes, names)
         assertEquals("q + 1 colors", migrated.lookNameOf("q"))
         assertEquals("q + 1 colors", migrated.lookNameOf("r"))
     }
@@ -118,7 +135,7 @@ class PaletteLooksTest {
     fun aLabelThatCantBeLookedUpNamesItByThePackageNameReported() {
         val dying = RuntimeException("DeadSystemException")
         val names = FakePaletteLookNames(mapOf("p1" to "Fine"), throwing = mapOf("p0" to dying))
-        val migrated = withRoom(2).withPaletteLooks(mapOf("p0" to red, "p1" to blue), names)
+        val migrated = migrated(2, mapOf("p0" to redPalette, "p1" to bluePalette), names)
         assertEquals("p0 colors", migrated.lookNameOf("p0"))
         assertEquals("Fine colors", migrated.lookNameOf("p1"))
         assertEquals(listOf<Pair<String, Exception>>("p0" to dying), names.failures)
@@ -128,7 +145,7 @@ class PaletteLooksTest {
     fun cancellationAndErrorsStillPropagateFromALabelLookup() {
         for (failure in listOf(CancellationException("cancelled"), OutOfMemoryError())) {
             val names = FakePaletteLookNames(throwing = mapOf("p0" to failure))
-            val thrown = assertFails { withRoom(1).withPaletteLooks(mapOf("p0" to red), names) }
+            val thrown = assertFails { migrated(1, mapOf("p0" to redPalette), names) }
             assertSame(failure, thrown)
             assertEquals(emptyList(), names.failures)
         }

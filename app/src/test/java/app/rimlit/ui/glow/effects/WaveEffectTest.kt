@@ -72,17 +72,18 @@ class WaveEffectTest {
         // Both hang from the top edge, square there, rounded at their end (as drawn by hand).
         val teardrop = RoundRect(90f, 0f, 110f, 40f, floatArrayOf(0f, 0f, 10f, 10f))
         val notch = RoundRect(60f, 0f, 140f, 20f, floatArrayOf(0f, 0f, 8f, 8f))
-        for (cutout in listOf(teardrop, notch)) {
-            val track = WaveTrack(CutoutRing(cutoutPolygon(cutout), radius = 6f), amplitude = 8f)
-            for (phase in listOf(0f, 0.2f, 0.45f, 0.7f)) assertSimple(bentPoints(track, phase), "phase $phase")
-        }
+        for (cutout in listOf(teardrop, notch)) assertTheWaveNeverLoopsRound(cutoutPolygon(cutout))
     }
 
     @Test
     fun theWaveNeverLoopsRoundANotchWithFlaredShoulders() {
         // A real notch's outline: shoulders flaring out along the edge, curving in to a narrower notch.
         val flared = floatArrayOf(0f, 0f, 100f, 0f, 90f, 2f, 82f, 8f, 78f, 30f, 22f, 30f, 18f, 8f, 10f, 2f)
-        val track = WaveTrack(CutoutRing(flared, radius = 6f), amplitude = 8f)
+        assertTheWaveNeverLoopsRound(flared)
+    }
+
+    private fun assertTheWaveNeverLoopsRound(polygon: FloatArray) {
+        val track = WaveTrack(CutoutRing(polygon, radius = 6f), amplitude = 8f)
         for (phase in listOf(0f, 0.2f, 0.45f, 0.7f)) assertSimple(bentPoints(track, phase), "phase $phase")
     }
 

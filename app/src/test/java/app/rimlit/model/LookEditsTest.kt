@@ -13,8 +13,10 @@ class LookEditsTest {
     private val app = "com.example.chat"
     private val red = 0xFFFF0000.toInt()
 
-    private val work = Look(id = "work", name = "Work", style = GlowStyle.BLADE, colorMode = ColorMode.RAINBOW)
-    private val settings = GlowSettings(looks = listOf(Look(), work))
+    private val settings = GlowSettings(looks = listOf(Look(), workLook))
+    private val ruledForWorkAndDefault = settings
+        .withAppRule(app, Rule("work"))
+        .withAppRule("com.example.mail", Rule(DEFAULT_LOOK_ID))
 
     private fun full() = settingsWithLooks(MAX_LOOKS)
 
@@ -56,8 +58,8 @@ class LookEditsTest {
 
     @Test
     fun aNewLookCopiesTheLookItStartsFrom() {
-        val added = assertNotNull(settings.addLookNumbered(work, "Night", "night"))
-        assertEquals(work.copy(id = "night", name = "Night"), added.look("night"))
+        val added = assertNotNull(settings.addLookNumbered(workLook, "Night", "night"))
+        assertEquals(workLook.copy(id = "night", name = "Night"), added.look("night"))
         assertEquals(settings.looks, added.looks.dropLast(1), "the others are unchanged")
         assertEquals(settings.defaultLookId, added.defaultLookId)
     }
@@ -72,10 +74,7 @@ class LookEditsTest {
 
     @Test
     fun deletingALookPrunesTheRulesThatUseItOnly() {
-        val ruled = settings
-            .withAppRule(app, Rule("work"))
-            .withAppRule("com.example.mail", Rule(DEFAULT_LOOK_ID))
-        val deleted = ruled.deleteLook("work")
+        val deleted = ruledForWorkAndDefault.deleteLook("work")
         assertNull(deleted.look("work"))
         assertEquals(mapOf("com.example.mail" to Rule(DEFAULT_LOOK_ID)), deleted.appRules)
         assertEquals(GlowStyle.GLOW, (deleted.resolve(app, listOf(red)) as Resolution.Ready).spec.style)
@@ -109,11 +108,8 @@ class LookEditsTest {
 
     @Test
     fun aRuleNamingAMissingLookAppliesAsTheDefaultLook() {
-        val ruled = settings
-            .withAppRule(app, Rule("work"))
-            .withAppRule("com.example.mail", Rule(DEFAULT_LOOK_ID))
-            .withAppRule("com.example.old", Rule("gone"))
-        assertEquals(work, ruled.appLook(app))
+        val ruled = ruledForWorkAndDefault.withAppRule("com.example.old", Rule("gone"))
+        assertEquals(workLook, ruled.appLook(app))
         assertEquals(Look(), ruled.appLook("com.example.mail"))
         assertNull(ruled.appLook("com.example.old"), "names a missing look")
         assertNull(ruled.appLook("com.example.none"), "no rule")
@@ -149,17 +145,17 @@ class LookEditsTest {
         val ruled = settings.withAppRule(app, Rule("work"))
         val night = Look(id = "work", name = "Night", style = GlowStyle.BASIC)
         val ids = generateSequence(1) { it + 1 }.map { "new$it" }.iterator()
-        val imported = ruled.addImportedLooks(listOf(work, Look(), night)) { ids.next() }
+        val imported = ruled.addImportedLooks(listOf(workLook, Look(), night)) { ids.next() }
         assertEquals(
             listOf("Default", "Work", "Work (2)", "Default (2)", "Night"),
             imported.looks.map { it.name },
         )
         assertEquals(listOf("default", "work", "new1", "new2", "new3"), imported.looks.map { it.id })
-        assertEquals(work.copy(id = "new1", name = "Work (2)"), imported.look("new1"))
+        assertEquals(workLook.copy(id = "new1", name = "Work (2)"), imported.look("new1"))
         assertEquals(ruled.appRules, imported.appRules, "rules untouched")
         assertEquals(ruled.defaultLookId, imported.defaultLookId, "default look untouched")
         // Numbered again past a taken number, and the number always fits a long name.
-        assertEquals("Work (3)", imported.addImportedLooks(listOf(work)).looks.last().name)
+        assertEquals("Work (3)", imported.addImportedLooks(listOf(workLook)).looks.last().name)
         val long = Look(id = "long", name = "x".repeat(30))
         val twice = settings.addImportedLooks(listOf(long, long))
         assertEquals(listOf("x".repeat(30), "x".repeat(26) + " (2)"), twice.looks.drop(2).map { it.name })
@@ -167,11 +163,11 @@ class LookEditsTest {
 
     @Test
     fun aNumberedLookIsAddedElseNothingIs() {
-        assertEquals(work.copy(id = "new", name = "Work (2)"), settings.addLookNumbered(work, "Work", "new")?.look("new"))
+        assertEquals(workLook.copy(id = "new", name = "Work (2)"), settings.addLookNumbered(workLook, "Work", "new")?.look("new"))
         assertFalse(full().canAddLook)
-        assertNull(full().addLookNumbered(work, "Night", "new"), "full")
-        assertNull(settings.addLookNumbered(work, "Night", "work"), "id taken")
-        assertNull(settings.addLookNumbered(work, "", "new"), "no look name")
+        assertNull(full().addLookNumbered(workLook, "Night", "new"), "full")
+        assertNull(settings.addLookNumbered(workLook, "Night", "work"), "id taken")
+        assertNull(settings.addLookNumbered(workLook, "", "new"), "no look name")
     }
 
     @Test
@@ -189,7 +185,7 @@ class LookEditsTest {
         val picked = custom.defaultLookSwitchedTo(Premade.WAVE, "Wave")
         assertEquals(Premade.WAVE.look(DEFAULT_LOOK_ID, "Wave"), picked.defaultLook, "every change lost, same id")
         assertEquals(settings.looks.map { it.id }, picked.looks.map { it.id }, "one look replaced, none added")
-        assertEquals(work, picked.look("work"))
+        assertEquals(workLook, picked.look("work"))
         assertEquals("Work (2)", settings.defaultLookSwitchedTo(Premade.BLADE, "Work").defaultLook.name)
         val named = settings.renameLook(DEFAULT_LOOK_ID, "Blade")
         assertEquals("Blade", named.defaultLookSwitchedTo(Premade.BLADE, "Blade").defaultLook.name, "its own name")

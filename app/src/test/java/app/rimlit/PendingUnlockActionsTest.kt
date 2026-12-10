@@ -6,6 +6,10 @@ import kotlin.test.assertNull
 
 class PendingUnlockActionsTest {
 
+    private fun assertRuns(pending: PendingUnlockActions, vararg ids: String) {
+        for (id in ids) assertEquals(Unit, pending.take(id)?.invoke(), id)
+    }
+
     @Test
     fun twoLaunchesEachRunOnlyTheirOwnAction() {
         val pending = PendingUnlockActions()
@@ -27,7 +31,7 @@ class PendingUnlockActionsTest {
         val pending = PendingUnlockActions()
         pending.add("a", {})
 
-        assertEquals(Unit, pending.take("a")?.invoke())
+        assertRuns(pending, "a")
         assertNull(pending.take("a"))
     }
 
@@ -55,8 +59,7 @@ class PendingUnlockActionsTest {
         pending.add("c", {}) // over the limit: "a" (oldest, never taken) is dropped first.
 
         assertNull(pending.take("a"))
-        assertEquals(Unit, pending.take("b")?.invoke())
-        assertEquals(Unit, pending.take("c")?.invoke())
+        assertRuns(pending, "b", "c")
     }
 
     @Test
@@ -67,7 +70,6 @@ class PendingUnlockActionsTest {
         pending.add("b", {})
         pending.add("c", {})
 
-        assertEquals(Unit, pending.take("b")?.invoke())
-        assertEquals(Unit, pending.take("c")?.invoke())
+        assertRuns(pending, "b", "c")
     }
 }

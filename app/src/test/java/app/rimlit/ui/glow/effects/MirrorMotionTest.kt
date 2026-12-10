@@ -11,6 +11,11 @@ class MirrorMotionTest {
     /** [distance] wrapped onto the outline, in [0, length). */
     private fun wrap(distance: Float) = clockwiseArc(0f, distance, length)
 
+    private fun assertBothHeadsReach(meet: Float, progress: Float, start: Float, run: Float) {
+        assertEquals(meet, wrap(mirrorHead(progress, start, run, tail)), 0.5f)
+        assertEquals(meet, wrap(mirrorHead(progress, start, run - length, tail)), 0.5f)
+    }
+
     @Test
     fun mirrorBladesRunSymmetricallyAboutTheStart() {
         // The bottom centre of an outline traced from its left edge, and the top centre half a lap on.
@@ -32,10 +37,7 @@ class MirrorMotionTest {
         val meet = wrap(start + length / 2)
         val run = clockwiseArc(start, meet, length)
         val meeting = run / (run + tail)
-        val clockwise = mirrorHead(meeting, start, run, tail)
-        val counterclockwise = mirrorHead(meeting, start, run - length, tail)
-        assertEquals(meet, wrap(clockwise), 0.5f)
-        assertEquals(meet, wrap(counterclockwise), 0.5f)
+        assertBothHeadsReach(meet, meeting, start, run)
         // At the end of the trip each head is a whole tail past the meeting point, so nothing is left showing.
         assertEquals(start + run + tail, mirrorHead(1f, start, run, tail), 0.5f)
         assertEquals(start + run - length - tail, mirrorHead(1f, start, run - length, tail), 0.5f)
@@ -52,10 +54,7 @@ class MirrorMotionTest {
         val meetingFraction = halfLap / (halfLap + tail)
         val run = 0.3f * length
         val meet = wrap(start + run)
-        val clockwise = mirrorHead(meetingFraction, start, run, tail)
-        val counterclockwise = mirrorHead(meetingFraction, start, run - length, tail)
-        assertEquals(meet, wrap(clockwise), 0.5f)
-        assertEquals(meet, wrap(counterclockwise), 0.5f)
+        assertBothHeadsReach(meet, meetingFraction, start, run)
     }
 
     @Test

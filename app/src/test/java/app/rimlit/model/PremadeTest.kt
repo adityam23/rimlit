@@ -9,8 +9,19 @@ import kotlin.test.assertTrue
 /** A look is custom exactly where it differs from its premade, and each part resets on its own. */
 class PremadeTest {
 
-    private val red = GlowPalette.Colors(listOf(0xFFFF0000.toInt()))
     private val blade = Premade.BLADE.look(id = "a", name = "A")
+    private val everyPartChanged = blade.copy(
+        style = GlowStyle.NONE,
+        region = EdgeRegion.CUTOUT_AND_EDGE,
+        sides = setOf(ScreenSide.LEFT, ScreenSide.RIGHT),
+        colorMode = ColorMode.CUSTOM,
+        customColors = redPalette,
+        particles = ParticlePreset.HEARTS.spec,
+        thicknessDp = 8f,
+        glowWidthDp = 10f,
+        speed = 2f,
+        brightness = 0.4f,
+    )
 
     @Test
     fun aPremadeUntouchedIsNotCustom() {
@@ -73,7 +84,7 @@ class PremadeTest {
 
     @Test
     fun onlyColoursThatShowMakeALookCustom() {
-        val keptPalette = blade.copy(customColors = red)
+        val keptPalette = blade.copy(customColors = redPalette)
         assertFalse(keptPalette.isCustom, "a palette kept while on auto colours")
         assertEquals(setOf(LookPart.COLOUR), keptPalette.copy(colorMode = ColorMode.CUSTOM).changedParts())
         val rainbow = blade.copy(colorMode = ColorMode.RAINBOW)
@@ -83,18 +94,7 @@ class PremadeTest {
 
     @Test
     fun aPartResetsToItsPremadeAlone() {
-        val custom = blade.copy(
-            style = GlowStyle.NONE,
-            region = EdgeRegion.CUTOUT_AND_EDGE,
-            sides = setOf(ScreenSide.LEFT, ScreenSide.RIGHT),
-            colorMode = ColorMode.CUSTOM,
-            customColors = red,
-            particles = ParticlePreset.HEARTS.spec,
-            thicknessDp = 8f,
-            glowWidthDp = 10f,
-            speed = 2f,
-            brightness = 0.4f,
-        )
+        val custom = everyPartChanged
         assertEquals(LookPart.entries.toSet(), custom.changedParts())
         for (part in LookPart.entries) {
             assertEquals(LookPart.entries.toSet() - part, custom.reset(part).changedParts(), "$part")
@@ -117,18 +117,11 @@ class PremadeTest {
     fun everyPropertyButTheIdNameAndPremadeIsInExactlyOnePart() {
         // An edge of another style, not none: resetting the particles of a look with no edge also brings its edge back
         // (see aLookWithNoEdgeNeverLosesItsParticlesToNothing), which is the look showing something, not a part.
-        val everything = blade.copy(
+        val everything = everyPartChanged.copy(
             style = GlowStyle.WAVE,
             region = EdgeRegion.CUTOUT,
             sides = setOf(ScreenSide.BOTTOM),
-            colorMode = ColorMode.CUSTOM,
             autoColors = AutoColors(AutoColorSource.NOTIFICATION_IMAGE, count = 3),
-            customColors = red,
-            particles = ParticlePreset.HEARTS.spec,
-            thicknessDp = 8f,
-            glowWidthDp = 10f,
-            speed = 2f,
-            brightness = 0.4f,
         )
         assertEquals(partFields, differing(everything, blade), "every property changed")
         for (field in partFields) {
@@ -164,14 +157,14 @@ class PremadeTest {
 
     @Test
     fun eachChangedControlIsMarkedInItsPart() {
-        val custom = blade.copy(thicknessDp = 6f, colorMode = ColorMode.CUSTOM, customColors = red)
+        val custom = blade.copy(thicknessDp = 6f, colorMode = ColorMode.CUSTOM, customColors = redPalette)
         assertEquals(
             setOf(LookControl.THICKNESS, LookControl.COLOR_MODE, LookControl.CUSTOM_COLORS),
             custom.changedControls(),
         )
         assertEquals(setOf(LookPart.TUNING, LookPart.COLOUR), custom.changedParts())
         assertEquals(setOf(LookControl.AUTO_COUNT), blade.copy(autoColors = AutoColors(count = 2)).changedControls())
-        assertEquals(emptySet(), blade.copy(customColors = red).changedControls(), "a palette auto colours don't use")
+        assertEquals(emptySet(), blade.copy(customColors = redPalette).changedControls(), "a palette auto colours don't use")
     }
 
     @Test
