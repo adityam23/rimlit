@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.GlowSettings
@@ -67,21 +69,37 @@ internal fun LookGallery(
     onShowApps: (Look) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    LookRow(
+        settings = settings,
+        edgePadding = 4.dp,
+        modifier = modifier,
+        after = { if (settings.canAddLook) item(key = "new") { NewLookTile(onNew) } },
+    ) { look ->
+        LookTile(
+            settings = settings,
+            look = look,
+            onOpen = { onOpen(look) },
+            onAction = { onAction(look, it) },
+            onShowApps = { onShowApps(look) },
+        )
+    }
+}
+
+@Composable
+internal fun LookRow(
+    settings: GlowSettings,
+    edgePadding: Dp,
+    modifier: Modifier = Modifier,
+    after: LazyListScope.() -> Unit = {},
+    tile: @Composable (Look) -> Unit,
+) {
     LazyRow(
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 4.dp),
+        contentPadding = PaddingValues(horizontal = edgePadding),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(settings.looksDefaultFirst, key = { it.id }) { look ->
-            LookTile(
-                settings = settings,
-                look = look,
-                onOpen = { onOpen(look) },
-                onAction = { onAction(look, it) },
-                onShowApps = { onShowApps(look) },
-            )
-        }
-        if (settings.canAddLook) item(key = "new") { NewLookTile(onNew) }
+        items(settings.looksDefaultFirst, key = { it.id }) { tile(it) }
+        after()
     }
 }
 

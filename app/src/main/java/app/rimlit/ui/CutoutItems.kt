@@ -53,7 +53,7 @@ internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, 
         options = CutoutShape.entries,
         selected = cutout.shape,
         onSelect = { shape -> editor.commit { it.editCutout { c -> c.copy(shape = shape) } } },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
     val shape = cutout.shape

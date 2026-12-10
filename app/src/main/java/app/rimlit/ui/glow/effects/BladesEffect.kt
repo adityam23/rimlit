@@ -1,6 +1,7 @@
 package app.rimlit.ui.glow.effects
 
 import android.graphics.Canvas
+import android.graphics.Shader
 import app.rimlit.ui.glow.GlowOutline
 
 internal const val BLADE_TAIL = 0.25f
@@ -42,13 +43,12 @@ internal class BladePlace {
     }
 }
 
-internal class BladesEffect(private val brush: OutlineBrush, private val motion: BladeMotion) : GlowEffectPainter {
+internal class BladesEffect(brush: OutlineBrush, private val motion: BladeMotion) :
+    OverOutlineEffect(brush, TRACK_ALPHA) {
     private val comets = Array(motion.blades) { BladeComet(brush) }
     private val place = BladePlace()
 
-    override fun draw(canvas: Canvas, t: Float) {
-        val palette = brush.palette(t)
-        brush.drawOutline(canvas, palette, TRACK_ALPHA)
+    override fun drawOver(canvas: Canvas, t: Float, palette: Shader?) {
         val laps = brush.cycles(t, BLADE_LAPS_PER_SECOND)
         for (blade in comets.indices) {
             motion.place(blade, laps, place)

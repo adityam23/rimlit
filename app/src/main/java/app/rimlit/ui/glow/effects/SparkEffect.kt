@@ -12,17 +12,9 @@ private const val OUTLINE_ALPHA = 0.15f
 
 private const val INVISIBLE = 0.02f
 
-internal abstract class SparkEffect(protected val brush: OutlineBrush) : GlowEffectPainter {
+internal abstract class SparkEffect(brush: OutlineBrush) : OverOutlineEffect(brush, OUTLINE_ALPHA) {
     protected abstract val sites: SparkSites
     private val destination = RectF()
-
-    final override fun draw(canvas: Canvas, t: Float) {
-        val palette = brush.palette(t)
-        brush.drawOutline(canvas, palette, OUTLINE_ALPHA)
-        drawSparks(canvas, t, palette)
-    }
-
-    protected abstract fun drawSparks(canvas: Canvas, t: Float, palette: Shader?)
 
     protected fun drawSpark(canvas: Canvas, x: Float, y: Float, half: Float, palette: Shader?, alpha: Float) {
         if (alpha < INVISIBLE) return

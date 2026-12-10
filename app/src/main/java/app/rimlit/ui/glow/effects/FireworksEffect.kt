@@ -72,7 +72,7 @@ internal class FireworksEffect(brush: OutlineBrush) : SparkEffect(brush) {
     private val field = brush.outline.part(Bursts)
     override val sites = field.sites
 
-    override fun drawSparks(canvas: Canvas, t: Float, palette: Shader?) {
+    override fun drawOver(canvas: Canvas, t: Float, palette: Shader?) {
         val cycle = brush.cycles(t, BURSTS_PER_SECOND)
         for (b in 0 until sites.count) {
             val progress = if (brush.still) WIDEST_PROGRESS else burstProgress(cycle + field.seeds.phases[b])

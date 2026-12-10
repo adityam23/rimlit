@@ -44,7 +44,7 @@ internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) 
             options = EdgeRegion.entries,
             selected = look.region,
             onSelect = { region -> editor.edit(look.copy(region = region)) },
-            title = { stringResource(it.titleRes) },
+            titleRes = { it.titleRes },
             subtitle = { stringResource(it.descRes) },
         )
     }

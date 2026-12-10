@@ -29,7 +29,7 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
         options = ColorMode.entries,
         selected = look.colorMode,
         onSelect = { mode -> editor.edit(look.copy(colorMode = mode)) },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
     when (look.colorMode) {
@@ -66,7 +66,7 @@ private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<
         options = AutoColorSource.entries,
         selected = look.autoColors.source,
         onSelect = { source -> editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
     item(key = "auto_count") {

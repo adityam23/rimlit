@@ -207,7 +207,7 @@ private fun LazyListScope.quietHoursSection(quiet: QuietHours, update: ((QuietHo
         options = QuietScope.entries,
         selected = quiet.scope,
         onSelect = { scope -> update { it.copy(scope = scope) } },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
 }

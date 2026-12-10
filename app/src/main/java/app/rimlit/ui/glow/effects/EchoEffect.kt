@@ -30,14 +30,12 @@ private const val STILL_PROGRESS = 0.4f
  * same distance all round, so a ring round a wide notch keeps its gap along the sides and the end alike. Set into one
  * reused path. Still, one ring stands part-way out.
  */
-internal class EchoEffect(private val brush: OutlineBrush) : GlowEffectPainter {
+internal class EchoEffect(brush: OutlineBrush) : OverOutlineEffect(brush, 1f) {
     private val shape = brush.geometry.shape
     private val reach = brush.outline.fit(REACH_THICKNESSES, REACH_GLOWS, MAX_REACH_SHARE)
     private val ring = Path()
 
-    override fun draw(canvas: Canvas, t: Float) {
-        val palette = brush.palette(t)
-        brush.drawOutline(canvas, palette, 1f)
+    override fun drawOver(canvas: Canvas, t: Float, palette: Shader?) {
         if (brush.still) {
             drawRing(canvas, STILL_PROGRESS, palette)
         } else {

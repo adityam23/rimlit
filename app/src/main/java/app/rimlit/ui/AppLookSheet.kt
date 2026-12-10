@@ -2,12 +2,9 @@ package app.rimlit.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
@@ -31,7 +28,6 @@ import app.rimlit.data.AppInfo
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.canAddLook
-import app.rimlit.model.looksDefaultFirst
 import app.rimlit.model.otherAppsSharingLook
 import app.rimlit.ui.components.LookLimitNote
 import app.rimlit.ui.components.NoteText
@@ -91,21 +87,15 @@ internal fun AppLookSheet(
  */
 @Composable
 private fun LookTiles(settings: GlowSettings, current: Look, onPick: (Look) -> Unit, modifier: Modifier = Modifier) {
-    LazyRow(
-        modifier = modifier.selectableGroup(),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(settings.looksDefaultFirst, key = { it.id }) { look ->
-            val selected = look.id == current.id
-            LookCard(
-                settings = settings,
-                look = look,
-                modifier = Modifier.selectable(selected = selected, role = Role.RadioButton) { onPick(look) },
-                selected = selected,
-            ) {
-                if (look.id == settings.defaultLookId) DefaultBadge()
-            }
+    LookRow(settings = settings, edgePadding = 20.dp, modifier = modifier.selectableGroup()) { look ->
+        val selected = look.id == current.id
+        LookCard(
+            settings = settings,
+            look = look,
+            modifier = Modifier.selectable(selected = selected, role = Role.RadioButton) { onPick(look) },
+            selected = selected,
+        ) {
+            if (look.id == settings.defaultLookId) DefaultBadge()
         }
     }
 }

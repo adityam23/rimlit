@@ -85,7 +85,7 @@ private fun LazyListScope.batterySaverSection(draft: GlowSettings, editor: Setti
         options = BatterySaver.entries,
         selected = draft.batterySaver,
         onSelect = { saver -> editor.commit { it.copy(batterySaver = saver) } },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { it.description() },
     )
 }

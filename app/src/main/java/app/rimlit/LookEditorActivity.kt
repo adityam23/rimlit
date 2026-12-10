@@ -6,13 +6,9 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import app.rimlit.ui.editor.EditorTarget
 import app.rimlit.ui.editor.LookEditorScreen
-import app.rimlit.ui.glow.ProvideDeviceConditions
-import app.rimlit.ui.theme.AppTheme
 
 /**
  * The look editor, in a window of its own: its theme shows the wallpaper behind it (with no permission; since Android
@@ -22,7 +18,7 @@ import app.rimlit.ui.theme.AppTheme
  */
 class LookEditorActivity : ComponentActivity() {
 
-    private val viewModel: MainViewModel by viewModels { MainViewModel.Factory }
+    private val viewModel by mainViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,13 +26,7 @@ class LookEditorActivity : ComponentActivity() {
         val dark = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = dark, navigationBarStyle = dark)
         val target = EditorTarget.from(intent) ?: return finish()
-        setContent {
-            AppTheme {
-                ProvideDeviceConditions {
-                    LookEditorScreen(viewModel = viewModel, target = target, onClose = ::finish)
-                }
-            }
-        }
+        setAppContent { LookEditorScreen(viewModel = viewModel, target = target, onClose = ::finish) }
     }
 
     companion object {

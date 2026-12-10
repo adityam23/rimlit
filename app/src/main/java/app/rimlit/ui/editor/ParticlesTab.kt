@@ -141,7 +141,7 @@ private fun LazyListScope.particleMotionItems(editor: LookEditorState, particles
         options = ParticleMotion.entries,
         selected = particles.motion,
         onSelect = { motion -> editor.edit(editor.look.copy(particles = particles.copy(motion = motion))) },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
 }
@@ -199,7 +199,7 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
         options = ParticleTint.entries,
         selected = particles.tint,
         onSelect = { tint -> editor.edit(editor.look.copy(particles = particles.copy(tint = tint))) },
-        title = { stringResource(it.titleRes) },
+        titleRes = { it.titleRes },
         subtitle = { stringResource(it.descRes) },
     )
 }

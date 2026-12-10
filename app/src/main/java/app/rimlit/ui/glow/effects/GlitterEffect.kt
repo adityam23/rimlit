@@ -29,7 +29,7 @@ internal class GlitterEffect(brush: OutlineBrush) : SparkEffect(brush) {
     private val seeds = field.seeds
     override val sites = field.sites
 
-    override fun drawSparks(canvas: Canvas, t: Float, palette: Shader?) {
+    override fun drawOver(canvas: Canvas, t: Float, palette: Shader?) {
         val time = brush.cycles(t, TWINKLES_PER_SECOND)
         for (i in 0 until sites.count) {
             val level = if (brush.still) {
