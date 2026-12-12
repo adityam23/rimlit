@@ -33,6 +33,10 @@ internal val GlowStyle.titleRes
         GlowStyle.MIRROR -> R.string.style_mirror_title
         GlowStyle.BOOMERANG -> R.string.style_boomerang_title
         GlowStyle.FIREWORKS -> R.string.style_fireworks_title
+        GlowStyle.MORSE -> R.string.style_morse_title
+        GlowStyle.MARQUEE -> R.string.style_marquee_title
+        GlowStyle.FILL -> R.string.style_fill_title
+        GlowStyle.HEARTBEAT -> R.string.style_heartbeat_title
         GlowStyle.NONE -> R.string.style_none_title
     }
 
@@ -48,5 +52,9 @@ internal val GlowStyle.descRes
         GlowStyle.MIRROR -> R.string.style_mirror_desc
         GlowStyle.BOOMERANG -> R.string.style_boomerang_desc
         GlowStyle.FIREWORKS -> R.string.style_fireworks_desc
+        GlowStyle.MORSE -> R.string.style_morse_desc
+        GlowStyle.MARQUEE -> R.string.style_marquee_desc
+        GlowStyle.FILL -> R.string.style_fill_desc
+        GlowStyle.HEARTBEAT -> R.string.style_heartbeat_desc
         GlowStyle.NONE -> R.string.style_none_desc
     }

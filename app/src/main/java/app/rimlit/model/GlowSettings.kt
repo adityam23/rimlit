@@ -1,6 +1,22 @@
 package app.rimlit.model
 
-enum class GlowStyle { BASIC, GLOW, BLADE, WAVE, GLITTER, ECHO, LOOP, MIRROR, BOOMERANG, FIREWORKS, NONE }
+enum class GlowStyle {
+    BASIC,
+    GLOW,
+    BLADE,
+    WAVE,
+    GLITTER,
+    ECHO,
+    LOOP,
+    MIRROR,
+    BOOMERANG,
+    FIREWORKS,
+    MORSE,
+    MARQUEE,
+    FILL,
+    HEARTBEAT,
+    NONE,
+}
 
 enum class EdgeRegion(val ringsCutout: Boolean, val tracesEdge: Boolean) {
     FULL_SCREEN(ringsCutout = false, tracesEdge = true),

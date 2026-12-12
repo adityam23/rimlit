@@ -11,6 +11,10 @@ enum class Premade(val style: GlowStyle) {
     MIRROR(GlowStyle.MIRROR),
     BOOMERANG(GlowStyle.BOOMERANG),
     FIREWORKS(GlowStyle.FIREWORKS),
+    MORSE(GlowStyle.MORSE),
+    MARQUEE(GlowStyle.MARQUEE),
+    FILL(GlowStyle.FILL),
+    HEARTBEAT(GlowStyle.HEARTBEAT),
     ;
 
     fun look(id: String, name: String): Look = Look(

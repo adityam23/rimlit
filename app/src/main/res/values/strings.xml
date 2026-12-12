@@ -134,6 +134,14 @@
     <string name="style_mirror_desc">Two lights meeting at the top</string>
     <string name="style_boomerang_title">Boomerang</string>
     <string name="style_boomerang_desc">A blade sweeping round the edge and back</string>
+    <string name="style_morse_title">Morse</string>
+    <string name="style_morse_desc">A dashed light racing around the edge</string>
+    <string name="style_marquee_title">Marquee</string>
+    <string name="style_marquee_desc">Dashes marching round the edge, lit by a passing light</string>
+    <string name="style_fill_title">Fill</string>
+    <string name="style_fill_desc">Light filling the edge up from the bottom, then draining away</string>
+    <string name="style_heartbeat_title">Heartbeat</string>
+    <string name="style_heartbeat_desc">A soft edge beating twice, then resting</string>
     <string name="style_none_title">None</string>
     <string name="style_none_desc">No edge, only the particles</string>
     <string name="particles_section">Particles</string>
