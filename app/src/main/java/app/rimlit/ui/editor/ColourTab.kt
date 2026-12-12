@@ -1,43 +1,33 @@
 package app.rimlit.ui.editor
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.ColorMode
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.LookControl
+import app.rimlit.ui.components.ContentCard
 import app.rimlit.ui.components.PaletteEditor
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.radioItems
 import kotlin.math.roundToInt
 
-/**
- * How the look is coloured: from the notification, a palette of the user's, or a rainbow. A palette is painted here;
- * tinkering, auto colours also say where they come from and how many to take.
- */
 internal fun LazyListScope.colourTab(editor: LookEditorState) {
     val look = editor.look
     val changed = editor.changed
     item(key = "modes") {
         SectionTitle(stringResource(R.string.color_section), changed = LookControl.COLOR_MODE in changed)
     }
-    items(ColorMode.entries, key = { "mode_${it.name}" }) { mode ->
-        RadioCard(
-            title = stringResource(mode.titleRes),
-            selected = look.colorMode == mode,
-            onSelect = { editor.edit(look.copy(colorMode = mode)) },
-            subtitle = stringResource(mode.descRes),
-        )
-    }
+    radioItems(
+        options = ColorMode.entries,
+        selected = look.colorMode,
+        onSelect = { mode -> editor.edit(look.copy(colorMode = mode)) },
+        titleRes = { it.titleRes },
+        subtitle = { stringResource(it.descRes) },
+    )
     when (look.colorMode) {
         ColorMode.CUSTOM -> {
             item(key = "palette_title") {
@@ -47,11 +37,10 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
                 )
             }
             item(key = "palette") {
-                ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                ContentCard {
                     PaletteEditor(
                         colors = look.customColors.argb,
-                        onPreview = { colors -> editor.edit(look.copy(customColors = GlowPalette.Colors(colors))) },
-                        modifier = Modifier.padding(16.dp),
+                        onChange = { colors -> editor.edit(look.copy(customColors = GlowPalette.Colors(colors))) },
                     )
                 }
             }
@@ -63,20 +52,18 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
     }
 }
 
-/** Where auto colours come from, and how many are taken. */
 private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<LookControl>) {
     val look = editor.look
     item(key = "auto_title") {
         SectionTitle(stringResource(R.string.auto_colors_section), changed = LookControl.AUTO_SOURCE in changed)
     }
-    items(AutoColorSource.entries, key = { "source_${it.name}" }) { source ->
-        RadioCard(
-            title = stringResource(source.titleRes),
-            selected = look.autoColors.source == source,
-            onSelect = { editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
-            subtitle = stringResource(source.descRes),
-        )
-    }
+    radioItems(
+        options = AutoColorSource.entries,
+        selected = look.autoColors.source,
+        onSelect = { source -> editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
+        titleRes = { it.titleRes },
+        subtitle = { stringResource(it.descRes) },
+    )
     item(key = "auto_count") {
         val range = Ranges.autoColorCount
         SettingSlider(

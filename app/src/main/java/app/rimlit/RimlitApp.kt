@@ -18,11 +18,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
-/**
- * Owns, for the life of the process, the glow machine and what every screen shares: the settings, the particle image
- * files, the look library (its lock and its clean-up), the look editor's drafts and the app icons. `onCreate` runs
- * before any component, so they exist before the first notification, preview, surface report or screen.
- */
 class RimlitApp(private val io: CoroutineDispatcher = Dispatchers.IO) : Application() {
 
     lateinit var coordinator: GlowCoordinator
@@ -40,7 +35,6 @@ class RimlitApp(private val io: CoroutineDispatcher = Dispatchers.IO) : Applicat
     lateinit var appIcons: AppIcons
         private set
 
-    /** Lives as long as the process: settings collection, glow timers, extraction deliveries and the look library. */
     private val scope = MainScope()
 
     override fun onCreate() {
@@ -55,30 +49,22 @@ class RimlitApp(private val io: CoroutineDispatcher = Dispatchers.IO) : Applicat
         ScreenStateReceiver(coordinator).register(this)
         settings.settings.onEach(coordinator::settingsChanged).launchIn(scope)
         scope.launch { library.deleteUnusedImagesOnChange() }
-        // Stale shares from a run that was killed mid-share, or before this fix: nothing reads them back.
         scope.launch(io) { clearSharedLookFiles(this@RimlitApp) }
     }
 }
 
 private val Context.app get() = applicationContext as RimlitApp
 
-/** The process's glow coordinator. Main thread only. */
 val Context.glowCoordinator: GlowCoordinator get() = app.coordinator
 
-/** The process's settings repository. */
 val Context.settingsRepository: SettingsRepository get() = app.settings
 
-/** The process's particle image files. */
 val Context.particleImages: ParticleImageStore get() = app.particleImages
 
-/** The process's look files. */
 val Context.lookFiles: LookFiles get() = app.lookFiles
 
-/** The process's look library. */
 val Context.lookLibrary: LookLibrary get() = app.library
 
-/** The process's look editor drafts. */
 val Context.lookDrafts: LookDrafts get() = app.drafts
 
-/** The process's app icons for lists, one cache for Home's windows and the editor's. */
 val Context.appIcons: AppIcons get() = app.appIcons

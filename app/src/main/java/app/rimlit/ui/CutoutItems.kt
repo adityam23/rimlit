@@ -2,7 +2,6 @@ package app.rimlit.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalDensity
@@ -13,17 +12,12 @@ import app.rimlit.model.CustomCutout
 import app.rimlit.model.CutoutShape
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
-import app.rimlit.ui.components.RadioCard
-import app.rimlit.ui.components.SettingSlider
+import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
+import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.glow.displayCutout
 import kotlin.math.min
-import kotlin.math.roundToInt
 
-/**
- * Where the cutout sliders start when the user stops matching the camera: a circle the size of the cutout this
- * window detects, or `null` when the display has none.
- */
 @Composable
 internal fun rememberCutoutSeed(): CustomCutout? {
     val view = LocalView.current
@@ -37,10 +31,6 @@ internal fun rememberCutoutSeed(): CustomCutout? {
     }
 }
 
-/**
- * The camera cutout the ring hugs: the detected one until the user unlinks it, then a shape they draw, starting
- * from [seed]. Only the sliders the chosen shape reads are shown.
- */
 internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, editor: SettingsDraft) {
     item {
         SwitchCard(
@@ -51,14 +41,13 @@ internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, 
         )
     }
     val cutout = draft.customCutout ?: return
-    items(CutoutShape.entries, key = { "cutout_${it.name}" }) { shape ->
-        RadioCard(
-            title = stringResource(shape.titleRes),
-            selected = cutout.shape == shape,
-            onSelect = { editor.commit { it.editCutout { c -> c.copy(shape = shape) } } },
-            subtitle = stringResource(shape.descRes),
-        )
-    }
+    radioItems(
+        options = CutoutShape.entries,
+        selected = cutout.shape,
+        onSelect = { shape -> editor.commit { it.editCutout { c -> c.copy(shape = shape) } } },
+        titleRes = { it.titleRes },
+        subtitle = { stringResource(it.descRes) },
+    )
     val shape = cutout.shape
     val widthLabel = if (shape.usesHeight) R.string.cutout_width_label else R.string.cutout_size_label
     cutoutSlider(widthLabel, cutout.widthDp, Ranges.cutoutSizeDp, editor) { c, v -> c.copy(widthDp = v) }
@@ -82,7 +71,6 @@ internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, 
     }
 }
 
-/** One dp slider of the hand-drawn cutout, setting its value with [set]. */
 private fun LazyListScope.cutoutSlider(
     @StringRes label: Int,
     value: Float,
@@ -90,20 +78,18 @@ private fun LazyListScope.cutoutSlider(
     editor: SettingsDraft,
     set: (CustomCutout, Float) -> CustomCutout,
 ) {
-    // Keyed, so a slider's drag state never moves to another one when a shape change shows or hides sliders.
     item(key = "cutout_slider_$label") {
-        SettingSlider(
+        DraftSlider(
             label = stringResource(label),
             value = value,
             range = range,
-            valueText = { stringResource(R.string.value_dp, it.roundToInt()) },
-            onPreview = { v -> editor.preview { it.editCutout { c -> set(c, v) } } },
-            onCommit = { v -> editor.persist { it.editCutout { c -> set(c, v) } } },
+            valueText = SliderText.dp,
+            editor = editor,
+            set = { v -> editCutout { c -> set(c, v) } },
         )
     }
 }
 
-/** These settings with their hand-drawn cutout changed by [edit]; unchanged while the cutout is matched. */
 private fun GlowSettings.editCutout(edit: (CustomCutout) -> CustomCutout) = copy(customCutout = customCutout?.let(edit))
 
 private val CutoutShape.titleRes

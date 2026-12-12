@@ -21,14 +21,8 @@ import app.rimlit.ui.glow.EdgeGlow
 import app.rimlit.ui.glow.LocalDeviceConditions
 import app.rimlit.ui.glow.playback
 
-/** A phone's height for its width, near enough to every screen for a small preview. */
 private const val PHONE_ASPECT = 2f
 
-/**
- * A small phone-shaped screen playing [spec] on its full edge, as a device without a cutout would show it: [moving]
- * (always, so each style shows what it is, as a still Blade would look like Glow) or still. Particles only show for a
- * look with no edge, which would otherwise show nothing: a field in every small tile costs much and shows little.
- */
 @Composable
 internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp = 64.dp, moving: Boolean = true) {
     val shown = remember(spec) {
@@ -36,8 +30,8 @@ internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp 
     }
     Box(
         modifier = modifier
-            .size(width = width, height = width * PHONE_ASPECT)
-            .clip(RoundedCornerShape(width / 8))
+            .phoneSize(width)
+            .clip(RoundedCornerShape(phoneCorner(width)))
             .background(Color.Black),
     ) {
         EdgeGlow(
@@ -49,7 +43,10 @@ internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp 
     }
 }
 
-/** [premade] untouched, in a [PhoneGlow], as these [settings] would play it. */
+internal fun Modifier.phoneSize(width: Dp): Modifier = size(width = width, height = width * PHONE_ASPECT)
+
+internal fun phoneCorner(width: Dp): Dp = width / 8
+
 @Composable
 internal fun PremadeGlow(
     premade: Premade,

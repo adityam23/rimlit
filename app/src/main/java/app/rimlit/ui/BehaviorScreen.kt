@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.ClearAll
@@ -41,14 +40,16 @@ import app.rimlit.R
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.QuietHours
 import app.rimlit.model.QuietScope
+import app.rimlit.ui.components.CancelButton
+import app.rimlit.ui.components.DragPreviewScreen
 import app.rimlit.ui.components.NavCard
-import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingCard
 import app.rimlit.ui.components.SettingIcon
 import app.rimlit.ui.components.SettingsList
 import app.rimlit.ui.components.SubScreenScaffold
 import app.rimlit.ui.components.SwitchCard
+import app.rimlit.ui.components.radioItems
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -62,24 +63,26 @@ fun BehaviorScreen(
 ) {
     val saved by viewModel.settings.collectAsStateWithLifecycle()
     val fallback by viewModel.overlayFallback.collectAsStateWithLifecycle()
-    // Sliders render from the draft while dragged; each finished edit is written once.
     val editor = rememberSettingsDraft(saved, viewModel::update)
     val settings = editor.value
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val uiPrefs by viewModel.uiPrefs.collectAsStateWithLifecycle()
     var opened by rememberSaveable(stateSaver = Attention.Saver) { mutableStateOf<Attention?>(null) }
-    // The recommended permissions put off on Home, while still missing.
     val putOff = attentions(permissions, fallback = null)
         .filter { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
-    // While the screen-off brightness slider is dragged, the default look glows on black, as the lock screen shows it.
-    var draggingScreenOff by remember { mutableStateOf(false) }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        PillPosition(saved, viewModel::update) { pillItems ->
+    DragPreviewScreen(
+        preview = {
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                ScreenGlow(settings.previewSpec(), lockScreen = true)
+            }
+        },
+        modifier = modifier,
+    ) { onDraggingScreenOff ->
+        PillPosition(editor) { pillItems ->
             SubScreenScaffold(title = stringResource(R.string.nav_behavior_title), onBack = onBack) { innerPadding ->
                 SettingsList(innerPadding) {
                     whereSection(settings, lockScreenNeedsService = fallback != null, editor::commit)
-                    glowTimingSection(settings, editor) { draggingScreenOff = it }
+                    glowTimingSection(settings, editor, onDraggingScreenOff)
                     quietHoursSection(settings.quietHours) { edit ->
                         editor.commit { it.copy(quietHours = edit(it.quietHours)) }
                     }
@@ -91,19 +94,10 @@ fun BehaviorScreen(
                 }
             }
         }
-        if (draggingScreenOff) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) {
-                ScreenGlow(settings.previewSpec(), lockScreen = true)
-            }
-        }
     }
     AttentionSheet(attention = opened, onOpenSettings = viewModel::openPermission, onNotNow = null) { opened = null }
 }
 
-/**
- * The device: how the glow fits the screen ([onOpenDevice]) and the guided first launch again ([onOpenSetup]); then
- * the look editor's "Always tinker".
- */
 private fun LazyListScope.deviceAndEditorSections(
     alwaysTinker: Boolean,
     onOpenDevice: () -> Unit,
@@ -139,10 +133,6 @@ private fun LazyListScope.deviceAndEditorSections(
     }
 }
 
-/**
- * The three places a glow can show, each with its own toggle. [lockScreenNeedsService]: the accessibility overlay
- * isn't up, so the lock-screen toggle can't take effect yet, and says so.
- */
 private fun LazyListScope.whereSection(
     settings: GlowSettings,
     lockScreenNeedsService: Boolean,
@@ -203,17 +193,15 @@ private fun LazyListScope.quietHoursSection(quiet: QuietHours, update: ((QuietHo
     item {
         TimeCard(stringResource(R.string.quiet_end), quiet.endMinute) { m -> update { it.copy(endMinute = m) } }
     }
-    items(QuietScope.entries, key = { it.name }) { scope ->
-        RadioCard(
-            title = stringResource(scope.titleRes),
-            selected = quiet.scope == scope,
-            onSelect = { update { it.copy(scope = scope) } },
-            subtitle = stringResource(scope.descRes),
-        )
-    }
+    radioItems(
+        options = QuietScope.entries,
+        selected = quiet.scope,
+        onSelect = { scope -> update { it.copy(scope = scope) } },
+        titleRes = { it.titleRes },
+        subtitle = { stringResource(it.descRes) },
+    )
 }
 
-/** The app pill ([pillItems]), and what touching the screen-off glow or the pill does. */
 private fun LazyListScope.gesturesSection(
     settings: GlowSettings,
     pillItems: LazyListScope.() -> Unit,
@@ -241,7 +229,6 @@ private fun LazyListScope.gesturesSection(
     }
 }
 
-/** A time of day, as a card that opens a time picker. */
 @Composable
 private fun TimeCard(title: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
     var picking by remember { mutableStateOf(false) }
@@ -264,7 +251,6 @@ private fun TimeCard(title: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
     }
 }
 
-/** Material's time picker dialog for [minuteOfDay], in the system's 12- or 24-hour format. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -281,16 +267,12 @@ private fun TimeDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit
             }
         },
         title = { Text(title) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { CancelButton(onClick = onDismiss) },
     ) {
         TimePicker(state = state)
     }
 }
 
-/**
- * [minuteOfDay] in the user's time format (12- or 24-hour, as the system is set). A wall-clock time, not today's
- * instant: a time the clocks skip on the day they change still reads as itself.
- */
 @Composable
 @ReadOnlyComposable
 private fun timeText(minuteOfDay: Int): String {

@@ -39,14 +39,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Settings stored before looks migrate, once, to the same glows; and what is written reads back the same. */
 class SettingsMigrationTest {
 
     private val red = 0xFFFF0000.toInt()
     private val blue = 0xFF0000FF.toInt()
     private val green = 0xFF00FF00.toInt()
 
-    /** The global look and per-app palettes as the settings stored them before looks. */
     private fun preLooks() = mutablePreferencesOf(
         stringPreferencesKey("glow_style") to "BLADE",
         stringPreferencesKey("color_mode") to "CUSTOM",
@@ -64,7 +62,6 @@ class SettingsMigrationTest {
         stringSetPreferencesKey("app_palettes") to setOf("com.a=ff00ff00", "com.b=ff00ff00,ff0000ff", "=ff00ff00"),
     )
 
-    /** The spec the settings before looks built for a glow painted with [palette]. */
     private fun preLooksSpec(palette: GlowPalette) = GlowSpec(
         style = GlowStyle.BLADE,
         palette = palette,
@@ -86,15 +83,15 @@ class SettingsMigrationTest {
     private val names = FakePaletteLookNames(mapOf("com.a" to "Alpha", "com.b" to "Beta"))
     private val migration = PaletteLooksMigration(names)
 
-    /** These preferences as DataStore hands them to the first read: migrated, when they need to be. */
     private fun Preferences.migrated(): Preferences = runBlocking {
         if (migration.shouldMigrate(this@migrated)) migration.migrate(this@migrated) else this@migrated
     }
 
-    /** The settings a read of these stored preferences gives. */
     private fun Preferences.read() = migrated().toSettings()
 
-    /** Runs [block] on a real settings store in [file], with [migrations], closing it after. */
+    private fun assertReadsBackTheSame(settings: GlowSettings) =
+        assertEquals(settings, mutablePreferencesOf().apply { write(settings) }.read())
+
     private fun <T> withStore(
         file: File,
         migrations: List<DataMigration<Preferences>>,
@@ -137,7 +134,6 @@ class SettingsMigrationTest {
             mapOf("com.a" to Rule("colours:com.a"), "com.b" to Rule("colours:com.b")),
             settings.appRules,
         )
-        // Each glows as before: the default look in the app's colours.
         assertEquals(preLooksSpec(GlowPalette.Colors(listOf(green))), settings.spec("com.a"))
         assertEquals(preLooksSpec(GlowPalette.Colors(listOf(green, blue))), settings.spec("com.b"))
     }
@@ -251,21 +247,19 @@ class SettingsMigrationTest {
             defaultLookId = "work",
             appRules = mapOf("com.a" to Rule("work"), "com.b" to Rule(DEFAULT_LOOK_ID)),
         )
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test
     fun thePillTogglesReadBackTheSame() {
         val settings = GlowSettings().let { it.copy(showPill = !it.showPill, swipeClears = !it.swipeClears) }
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test
     fun thePillsOffsetsReadBackTheSameAndClamped() {
         val moved = GlowSettings(pillOffsetXDp = -24f, pillOffsetYDp = 40f)
-        assertEquals(moved, mutablePreferencesOf().apply { write(moved) }.read())
+        assertReadsBackTheSame(moved)
 
         val absurd = mutablePreferencesOf().apply {
             write(GlowSettings())
@@ -283,8 +277,7 @@ class SettingsMigrationTest {
             allowedPackages = setOf("com.example.chat"),
             blockedPackages = setOf("com.example.game"),
         )
-        val prefs = mutablePreferencesOf().apply { write(settings) }
-        assertEquals(settings, prefs.read())
+        assertReadsBackTheSame(settings)
     }
 
     @Test

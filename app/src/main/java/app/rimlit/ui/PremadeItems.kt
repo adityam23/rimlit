@@ -8,11 +8,6 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.Premade
 import app.rimlit.ui.components.RadioCard
 
-/**
- * One radio row per premade, each with its description and its edge as these [settings] play it, [selected] checked;
- * [onSelect] gets the one tapped. The edges are still but the selected one's, which moves when [animatesSelected]: one
- * moving glow at a time.
- */
 internal fun LazyListScope.premadeItems(
     settings: GlowSettings,
     selected: Premade?,

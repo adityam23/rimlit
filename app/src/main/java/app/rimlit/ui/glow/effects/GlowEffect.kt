@@ -2,7 +2,6 @@ package app.rimlit.ui.glow.effects
 
 import android.graphics.Canvas
 
-/** A soft halo with a bright core, breathing together. */
 internal class GlowEffect(private val brush: OutlineBrush) : GlowEffectPainter {
     override fun draw(canvas: Canvas, t: Float) {
         val palette = brush.palette(t)

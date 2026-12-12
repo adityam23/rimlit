@@ -2,22 +2,16 @@ package app.rimlit.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,16 +28,12 @@ import app.rimlit.data.AppInfo
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.canAddLook
-import app.rimlit.model.looksDefaultFirst
 import app.rimlit.model.otherAppsSharingLook
 import app.rimlit.ui.components.LookLimitNote
+import app.rimlit.ui.components.NoteText
+import app.rimlit.ui.components.WholeSheet
 import app.rimlit.ui.editor.EditorTarget
 
-/**
- * [app]'s look: every look as a tile, the one it glows with outlined; a tap gives it that look ([onPick]). Then edit
- * that look, or, while another fits, pick a premade for a new one made for the app: either opens the editor
- * ([onOpenEditor]), which closes the sheet first ([onClose]).
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppLookSheet(
@@ -59,35 +49,23 @@ internal fun AppLookSheet(
         onOpenEditor(target)
     }
     val current = settings.lookFor(app.packageName)
-    // Short enough to show whole: half open, its buttons would be out of sight.
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(bottom = 24.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            AppHeader(app, Modifier.padding(horizontal = 24.dp))
-            Text(
-                stringResource(R.string.app_look_glows_with),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
-            LookTiles(settings, current, onPick)
-            AppLookActions(
-                app = app,
-                current = current,
-                sharedWith = settings.otherAppsSharingLook(app.packageName),
-                canAdd = settings.canAddLook,
-                onEdit = { open(EditorTarget.Edit(it.id)) },
-                onNew = { picking = true },
-            )
-        }
+    WholeSheet(onDismiss = onClose) {
+        AppHeader(app, Modifier.padding(horizontal = 24.dp))
+        Text(
+            stringResource(R.string.app_look_glows_with),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+        LookTiles(settings, current, onPick)
+        AppLookActions(
+            app = app,
+            current = current,
+            sharedWith = settings.otherAppsSharingLook(app.packageName),
+            canAdd = settings.canAddLook,
+            onEdit = { open(EditorTarget.Edit(it.id)) },
+            onNew = { picking = true },
+        )
     }
-    // Above the sheet, which stays open beneath it: cancelling goes back to the sheet.
     if (picking) {
         PremadePickerDialog(
             settings = settings,
@@ -97,27 +75,17 @@ internal fun AppLookSheet(
     }
 }
 
-/**
- * Every look as a tile, the default look first and badged, [current] outlined; a tap picks one ([onPick]). One choice
- * of many, so each tile is a radio button to accessibility services.
- */
 @Composable
 private fun LookTiles(settings: GlowSettings, current: Look, onPick: (Look) -> Unit, modifier: Modifier = Modifier) {
-    LazyRow(
-        modifier = modifier.selectableGroup(),
-        contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(settings.looksDefaultFirst, key = { it.id }) { look ->
-            val selected = look.id == current.id
-            LookCard(
-                settings = settings,
-                look = look,
-                modifier = Modifier.selectable(selected = selected, role = Role.RadioButton) { onPick(look) },
-                selected = selected,
-            ) {
-                if (look.id == settings.defaultLookId) DefaultBadge()
-            }
+    LookRow(settings = settings, edgePadding = 20.dp, modifier = modifier.selectableGroup()) { look ->
+        val selected = look.id == current.id
+        LookCard(
+            settings = settings,
+            look = look,
+            modifier = Modifier.selectable(selected = selected, role = Role.RadioButton) { onPick(look) },
+            selected = selected,
+        ) {
+            if (look.id == settings.defaultLookId) DefaultBadge()
         }
     }
 }
@@ -128,19 +96,11 @@ private fun AppHeader(app: AppInfo, modifier: Modifier = Modifier) {
         AppIcon(app)
         Column(modifier = Modifier.padding(start = 16.dp)) {
             Text(app.label, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                app.packageName,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteText(app.packageName)
         }
     }
 }
 
-/**
- * Edit [current], saying when [sharedWith] other apps glow with it too (editing it changes them as well); then a new
- * look for [app] while [canAdd], or why not.
- */
 @Composable
 private fun AppLookActions(
     app: AppInfo,
@@ -158,11 +118,7 @@ private fun AppLookActions(
             Text(stringResource(R.string.app_look_edit, current.name))
         }
         if (sharedWith > 0) {
-            Text(
-                text = pluralStringResource(R.plurals.app_look_shared, sharedWith, sharedWith),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteText(pluralStringResource(R.plurals.app_look_shared, sharedWith, sharedWith))
         }
         Button(onClick = onNew, enabled = canAdd, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.app_look_new, app.label))

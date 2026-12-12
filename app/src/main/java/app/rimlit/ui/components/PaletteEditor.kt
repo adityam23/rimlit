@@ -50,29 +50,12 @@ private val PresetColors = listOf(
     0xFFFFD600, 0xFF00C853, 0xFF1DE9B6, 0xFF2979FF, 0xFFFFFFFF, 0xFFB0BEC5,
 ).map { it.toInt() }
 
-/**
- * Edits a 1–[MAX_PALETTE_COLORS] color palette: one color = solid, more = gradient.
- * Tap a slot to select it, then pick a preset or drag the hue slider to recolor it.
- *
- * [onPreview] fires for every change (in-memory, instant); [onCommit] once per finished edit — taps
- * commit immediately, the hue slider commits on release. [onCommit] defaults to [onPreview], for a draft.
- */
 @Composable
-fun PaletteEditor(
-    colors: List<Int>,
-    onPreview: (List<Int>) -> Unit,
-    modifier: Modifier = Modifier,
-    onCommit: (List<Int>) -> Unit = onPreview,
-) {
+fun PaletteEditor(colors: List<Int>, onChange: (List<Int>) -> Unit, modifier: Modifier = Modifier) {
     var selected by remember { mutableIntStateOf(0) }
     val slot = selected.coerceIn(colors.indices)
 
     fun edited(argb: Int) = colors.toMutableList().also { it[slot] = argb }
-
-    fun commit(newColors: List<Int>) {
-        onPreview(newColors)
-        onCommit(newColors)
-    }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         GradientBar(colors)
@@ -82,7 +65,7 @@ fun PaletteEditor(
             }
             if (colors.size < MAX_PALETTE_COLORS) {
                 IconButton(onClick = {
-                    commit(colors + shiftHue(colors.last(), 40f))
+                    onChange(colors + shiftHue(colors.last(), 40f))
                     selected = colors.size
                 }) {
                     Icon(Icons.Filled.Add, stringResource(R.string.palette_add))
@@ -91,7 +74,7 @@ fun PaletteEditor(
             Spacer(modifier = Modifier.weight(1f))
             if (colors.size > 1) {
                 IconButton(onClick = {
-                    commit(colors.filterIndexed { index, _ -> index != slot })
+                    onChange(colors.filterIndexed { index, _ -> index != slot })
                     selected = (slot - 1).coerceAtLeast(0)
                 }) {
                     Icon(Icons.Filled.Delete, stringResource(R.string.palette_remove))
@@ -100,7 +83,7 @@ fun PaletteEditor(
         }
         PresetColors.chunked(6).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                row.forEach { argb -> Swatch(argb, selected = false, onClick = { commit(edited(argb)) }) }
+                row.forEach { argb -> Swatch(argb, selected = false, onClick = { onChange(edited(argb)) }) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -110,23 +93,22 @@ fun PaletteEditor(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.weight(1f))
-            ColorCode(colors[slot], onChange = { commit(edited(it)) })
+            ColorCode(colors[slot], onChange = { onChange(edited(it)) })
         }
+        val recolor: (Float) -> Unit = { onChange(edited(vividColor(it))) }
         CommitSlider(
             value = hueOf(colors[slot]),
             valueRange = 0f..359f,
-            onPreview = { onPreview(edited(vividColor(it))) },
-            onCommit = { onCommit(edited(vividColor(it))) },
+            onPreview = recolor,
+            onCommit = recolor,
         )
     }
 }
 
-/** [argb]'s `#RRGGBB` code as a button; tapping it opens a dialog to type another, which [onChange] receives. */
 @Composable
 private fun ColorCode(argb: Int, onChange: (Int) -> Unit) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val editCode = stringResource(R.string.palette_hex_edit)
-    // The label names the action, not the node, so a screen reader reads the visible code first, then the action.
     TextButton(
         onClick = { editing = true },
         modifier = Modifier.semantics { onClick(label = editCode, action = null) },
@@ -150,7 +132,6 @@ private fun ColorCode(argb: Int, onChange: (Int) -> Unit) {
     }
 }
 
-/** Compact read-only rendering of a palette (solid fill or gradient). */
 @Composable
 private fun GradientBar(colors: List<Int>, modifier: Modifier = Modifier) {
     Box(
@@ -178,7 +159,6 @@ private fun Swatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** [colors] as a brush: a left-to-right gradient, and a single color a solid fill. */
 fun paletteBrush(colors: List<Int>): Brush {
     val stops = colors.map(::Color)
     return if (stops.size == 1) SolidColor(stops[0]) else Brush.horizontalGradient(stops)
@@ -186,7 +166,6 @@ fun paletteBrush(colors: List<Int>): Brush {
 
 private fun shiftHue(argb: Int, degrees: Float): Int {
     val hsl = FloatArray(3).also { ColorUtils.colorToHSL(argb, it) }
-    // Greys have no hue to shift; give them a vivid one so the new slot is visibly distinct.
     if (hsl[1] < 0.2f) return vividColor(hsl[0] + degrees)
     hsl[0] = (hsl[0] + degrees) % 360f
     return ColorUtils.HSLToColor(hsl)

@@ -17,83 +17,50 @@ import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-// A look file (`.rimlit`) is a zip of `looks.json` and `images/<n>.png`. `looks.json` is an object: `version`, `looks`
-// (the looks as the settings store them, see `SettingsJson.kt`) and `images` (the image ids the looks use, the n-th
-// stored as `images/<n>.png`). Fields a reader doesn't know are ignored, so a newer writer may add some without
-// changing the version; a change older readers would misread raises it.
-
-/**
- * The version of the look files this app writes, and the newest it reads; it reads every older one too. Version 2
- * raised the limits to [MAX_LOOKS] looks and [MAX_IMAGES] images (version 1 held at most 10 and 50), so every file is
- * written as version 2: an app that only reads version 1 says it was made by a newer version, rather than failing on
- * a file past its limits.
- */
 internal const val LOOK_ARCHIVE_VERSION = 2
 
-/**
- * The most bytes read from a look file: far more than [MAX_LOOKS] looks with all their images (each a 128 px PNG, at
- * most about 66 KB), far less than a bomb.
- */
 internal const val MAX_ARCHIVE_BYTES = 16 * 1024 * 1024
 
-/** The most bytes all of a file's entries expand to, counted as they are read. */
 internal const val MAX_ARCHIVE_EXPANDED_BYTES = 16 * 1024 * 1024
 
-/** Every image the most looks can draw: a file names them `images/0.png` to `images/<MAX_IMAGES - 1>.png`. */
 internal const val MAX_IMAGES = MAX_LOOKS * MAX_PARTICLE_IMAGES
 
-/** The most entries a look file holds: `looks.json` and every image the most looks can draw, with room to spare. */
 internal const val MAX_ARCHIVE_ENTRIES = MAX_IMAGES + 16
 
-/** The most bytes `looks.json` expands to: [MAX_LOOKS] looks take a few kilobytes. */
 internal const val MAX_LOOKS_JSON_BYTES = 256 * 1024
 
-/**
- * JSON opening more arrays and objects than this isn't a look file: [MAX_LOOKS] looks open about a hundred. The parser
- * recurses once per nested one, so deep nesting could overflow its stack. Every `[` and `{` counts, wherever it
- * stands: Android's parser also takes single-quoted strings and comments, so what is "inside a string" is its call,
- * and a bound that depended on it could be talked past.
- */
 internal const val MAX_JSON_OPENERS = 256
 private const val LOOKS_ENTRY = "looks.json"
 private const val IMAGES_DIR = "images/"
 private const val PNG = ".png"
 
-/** An image entry's name: a plain index with no leading zero, never a path; any other name is ignored. */
 private val IMAGE_ENTRY = Regex("images/(0|[1-9][0-9]*)\\.png")
 
 private const val VERSION = "version"
 private const val LOOKS = "looks"
 private const val IMAGES = "images"
 
-/** Looks to share, and the PNG bytes of every custom image their particles draw, by the id the looks use. */
 class LookArchive(val looks: List<Look>, val images: Map<String, ByteArray>) {
     init {
         require(looks.particleImageIds.all { it in images }) { "An image the looks use is missing" }
     }
 }
 
-/** Why a look file can't be read. */
 class LookArchiveException(val problem: Problem, message: String, cause: Throwable? = null) :
     IOException(message, cause) {
     enum class Problem {
-        /** Not a look file, or a damaged one. */
         INVALID,
 
-        /** Past one of the size or entry caps. */
         TOO_LARGE,
 
-        /** Written by a newer Rimlit, in a version this one can't read. */
         NEWER_VERSION,
     }
 }
 
-/** Writes [archive] to [out] as a look file, leaving [out] open. */
 fun writeLookArchive(archive: LookArchive, out: OutputStream) {
     val ids = archive.looks.particleImageIds.toList()
     val json = JSONObject()
         .put(VERSION, LOOK_ARCHIVE_VERSION)
-        // Through the settings' own encoding, as a string: one codec for stored and shared looks.
         .put(LOOKS, JSONArray(encodeLooks(archive.looks)))
         .put(IMAGES, JSONArray(ids))
     val zip = ZipOutputStream(out)
@@ -106,19 +73,10 @@ fun writeLookArchive(archive: LookArchive, out: OutputStream) {
     zip.finish()
 }
 
-/**
- * The look file [input] holds. It is untrusted: at most [MAX_ARCHIVE_BYTES] are read, at most [MAX_ARCHIVE_ENTRIES]
- * entries, each entry's bytes are counted as it expands (its header's sizes are never trusted) against its own cap
- * and [MAX_ARCHIVE_EXPANDED_BYTES], and only `looks.json` and `images/<n>.png` are kept: no other entry, and no
- * path, is ever built from an entry's name. The looks decode through the settings' own decoder, which clamps them.
- *
- * @throws LookArchiveException when it isn't a valid look file; an [IOException] when it can't be read.
- */
 fun readLookArchive(input: InputStream): LookArchive {
     val (json, images) = try {
         readEntries(ZipInputStream(CappedInputStream(input, MAX_ARCHIVE_BYTES)))
     } catch (e: ZipException) {
-        // A damaged zip, or (on Android 14 and later, which refuses them itself) an entry named as a path out.
         invalid("Malformed zip", e)
     } catch (e: IllegalArgumentException) {
         invalid("Malformed entry name", e)
@@ -126,7 +84,6 @@ fun readLookArchive(input: InputStream): LookArchive {
     return decodeArchive(json ?: invalid("No $LOOKS_ENTRY"), images)
 }
 
-/** The bytes of `looks.json` in [zip], if any, and of its images by index, read under the caps. */
 private fun readEntries(zip: ZipInputStream): Pair<ByteArray?, Map<Int, ByteArray>> {
     var json: ByteArray? = null
     val images = mutableMapOf<Int, ByteArray>()
@@ -148,17 +105,14 @@ private fun readEntries(zip: ZipInputStream): Pair<ByteArray?, Map<Int, ByteArra
     return json to images
 }
 
-/** The index of the image entry named [name], below [MAX_IMAGES]; `null` when it names none. */
 internal fun imageIndex(name: String): Int? =
     IMAGE_ENTRY.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it < MAX_IMAGES }
 
-/** The looks [json] describes, with the [images] by index it names. */
 private fun decodeArchive(json: ByteArray, images: Map<Int, ByteArray>): LookArchive {
     val obj = parseObject(json.toString(Charsets.UTF_8))
     val version = obj.opt(VERSION) as? Int ?: invalid("No version")
     if (version < 1) invalid("Version $version")
     if (version > LOOK_ARCHIVE_VERSION) refuse(LookArchiveException.Problem.NEWER_VERSION, "Version $version")
-    // Through the settings' own decoder, as a string: one validation path for stored and shared looks.
     val looks = decodeLooks(obj.optJSONArray(LOOKS)?.toString()) ?: invalid("No looks")
     val ids = obj.optJSONArray(IMAGES)?.let { array -> (0 until array.length()).map { array.opt(it) } }.orEmpty()
     if (ids.size > MAX_IMAGES || ids.distinct().size != ids.size) invalid("Bad image list")
@@ -167,11 +121,9 @@ private fun decodeArchive(json: ByteArray, images: Map<Int, ByteArray>): LookArc
         id to (images[index] ?: invalid("No image $index"))
     }
     if (!looks.particleImageIds.all { it in bytes }) invalid("A look's image is missing")
-    // Only the images the looks use: any other is never imported.
     return LookArchive(looks, bytes.filterKeys { it in looks.particleImageIds })
 }
 
-/** The JSON object [text] holds, refused when malformed or opening more than [MAX_JSON_OPENERS] arrays and objects. */
 private fun parseObject(text: String): JSONObject {
     if (text.count { it == '[' || it == '{' } > MAX_JSON_OPENERS) invalid("Too many arrays and objects")
     return try {
@@ -181,7 +133,6 @@ private fun parseObject(text: String): JSONObject {
     }
 }
 
-/** [input], failing with a [LookArchiveException] once more than [cap] bytes are read from it. */
 private class CappedInputStream(input: InputStream, private val cap: Int) : FilterInputStream(input) {
     private var count = 0L
 
@@ -197,7 +148,6 @@ private class CappedInputStream(input: InputStream, private val cap: Int) : Filt
     }
 }
 
-/** Refuses the file for [problem]. */
 private fun refuse(problem: LookArchiveException.Problem, message: String, cause: Throwable? = null): Nothing =
     throw LookArchiveException(problem, message, cause)
 

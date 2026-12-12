@@ -18,10 +18,11 @@ import app.rimlit.model.ParticlePicture
 import app.rimlit.model.ParticlePreset
 import app.rimlit.model.ParticleSpec
 import app.rimlit.model.ParticleTint
+import app.rimlit.model.customParticles
 import app.rimlit.model.Premade
 import app.rimlit.model.Rule
 import app.rimlit.model.ScreenSide
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -58,21 +59,18 @@ class SettingsJsonTest {
                 tint = ParticleTint.IMAGE,
             ),
         ),
-        // Particles alone, with no edge.
         Look(id = "snow", name = "Snow", style = GlowStyle.NONE, particles = ParticlePreset.SNOW.spec),
         Look(
             id = "mine",
             name = "Mine",
-            particles = ParticleSpec(ParticlePicture.Custom(listOf(imageA, imageB)), ParticleMotion.RISE),
+            particles = customParticles(listOf(imageA, imageB)).copy(motion = ParticleMotion.RISE),
         ),
         Look(id = "icon", name = "Icon", particles = ParticleSpec(ParticlePicture.AppIcon, ParticleMotion.DRIFT)),
         Look(id = "top", name = "Top", sides = setOf(ScreenSide.TOP)),
     )
 
-    /** One look with [fields] after its id and name, decoded. */
     private fun decodeOne(fields: String) = decodeLooks("""[{"id":"x","name":"X"$fields}]""")!!.single()
 
-    /** The particles of one look whose particles object holds [fields] after a valid image and motion. */
     private fun decodeParticles(fields: String) =
         decodeOne(""","particles":{"image":"STAR","motion":"DRIFT"$fields}""").particles
 
@@ -175,10 +173,8 @@ class SettingsJsonTest {
 
     @Test
     fun builtInImagesSavedBeforeCustomPicturesReadAsTheyWere() {
-        // Exactly how particles-in-looks saved its particles: the image by name.
         val saved = """{"image":"HEART","motion":"RISE","sizeDp":20,"speed":0.8,"amount":0.3,"tint":"IMAGE"}"""
         assertEquals(ParticlePreset.HEARTS.spec, decodeOne(""","particles":$saved""").particles)
-        // And a built-in picture is still saved that way, so an older version reads it too.
         val encoded = encodeLooks(listOf(Look(particles = ParticlePreset.HEARTS.spec)))
         assertTrue(""""image":"HEART"""" in encoded, encoded)
     }
@@ -188,13 +184,12 @@ class SettingsJsonTest {
         fun images(ids: String) = decodeOne(""","particles":{"images":$ids,"motion":"FALL"}""").particles?.picture
         val mixed = images("""["$imageA",7,"../x","$imageA","$imageB"]""")
         assertEquals(ParticlePicture.Custom(listOf(imageA, imageB)), mixed, "invalid and repeated ids dropped")
-        val many = List(MAX_PARTICLE_IMAGES + 2) { newParticleImageId() }
+        val many = List(MAX_PARTICLE_IMAGES + 2) { newId() }
         val capped = images(many.joinToString(",", "[", "]") { "\"$it\"" })
         assertEquals(ParticlePicture.Custom(many.take(MAX_PARTICLE_IMAGES)), capped, "the first $MAX_PARTICLE_IMAGES")
         for (ids in listOf("[]", "[\"\"]", "[\"${imageA.uppercase()}\"]", "[\"$imageA/..\"]", "\"$imageA\"", "null")) {
             assertNull(images(ids), "no valid image, no particles: $ids")
         }
-        // Custom images never fall back to a built-in image saved beside them.
         assertNull(decodeOne(""","particles":{"images":[],"image":"STAR","motion":"FALL"}""").particles)
     }
 

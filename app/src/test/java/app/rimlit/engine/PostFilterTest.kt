@@ -21,7 +21,6 @@ class PostFilterTest {
         assertTrue(AUTO.copy(enabled = false).wants(post("a", own = true, test = true)), "the test bypasses the toggle")
     }
 
-    /** A first post: its key wasn't up. */
     private fun Post.alertsFirst() = alerts(isUpdate = false, wasRinging = false)
 
     @Test

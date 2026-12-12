@@ -16,11 +16,6 @@ import app.rimlit.ui.components.AppSearchField
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SwitchCard
 
-/**
- * Where the look applies, saved with it: as the default look, and for the apps ticked, found by name. The default
- * look stays the default: another look takes it over by turning it on there. An app with another look of its own
- * names it instead of a tick (see [ownLookInstead]), so it's clear that app glows differently.
- */
 internal fun LazyListScope.appsTab(editor: LookEditorState) {
     val useFor = editor.applies
     val isSavedDefault = editor.look.id == editor.settings.defaultLookId
@@ -40,7 +35,6 @@ internal fun LazyListScope.appsTab(editor: LookEditorState) {
     items(editor.shownApps, key = { "app_${it.packageName}" }) { app ->
         val other = editor.settings.ownLookInstead(app.packageName, editor.look.id, ticked = editor.tickedHere)
         if (other != null) {
-            // It glows differently: its own look is changed from the Apps screen, so here it is only named.
             AppRow(
                 app = app,
                 supporting = {
@@ -50,7 +44,6 @@ internal fun LazyListScope.appsTab(editor: LookEditorState) {
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
-                trailing = {},
             )
             return@items
         }
@@ -62,7 +55,6 @@ internal fun LazyListScope.appsTab(editor: LookEditorState) {
                 editor.applies = useFor.copy(apps = apps)
             },
         ) {
-            // Display only: the row handles the toggle.
             Checkbox(checked = checked, onCheckedChange = null)
         }
     }

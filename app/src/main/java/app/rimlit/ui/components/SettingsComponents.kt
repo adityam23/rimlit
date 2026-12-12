@@ -13,23 +13,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -41,13 +36,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.permissions.OverlayFallback
+import kotlin.math.roundToInt
 
-/** Standard screen chrome: centered title, optional back arrow, and the screen's own [actions]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubScreenScaffold(
@@ -76,7 +70,6 @@ fun SubScreenScaffold(
     )
 }
 
-/** Standard scrolling settings list. */
 @Composable
 fun SettingsList(innerPadding: PaddingValues, modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
     LazyColumn(
@@ -89,7 +82,6 @@ fun SettingsList(innerPadding: PaddingValues, modifier: Modifier = Modifier, con
     )
 }
 
-/** A section's title; [changed] marks a setting in it that differs from where it started (see [ChangedMark]). */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, changed: Boolean = false) {
     Row(modifier = modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -98,10 +90,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, changed: Boolean =
     }
 }
 
-/**
- * The one settings row: card › [leading] › title/subtitle › [trailing].
- * Clickable when [onClick] is set; dimmed and inert when not [enabled].
- */
 @Composable
 fun SettingCard(
     title: String,
@@ -112,7 +100,6 @@ fun SettingCard(
     prominent: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
-    /** Under the subtitle, such as a label saying how much a setting matters. */
     below: (@Composable () -> Unit)? = null,
 ) {
     ElevatedCard(
@@ -153,97 +140,11 @@ fun SettingCard(
     }
 }
 
-/** A [SettingCard] that is one switch: tapping anywhere on it toggles [checked], and it reads as one switch. */
-@Composable
-fun SwitchCard(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    prominent: Boolean = false,
-    enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
-) {
-    SettingCard(
-        title = title,
-        modifier = modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = onCheckedChange,
-        ),
-        subtitle = subtitle,
-        enabled = enabled,
-        prominent = prominent,
-        leading = leading,
-        // Display only: the card handles the toggle, so the switch isn't a second touch or accessibility target.
-        trailing = { Switch(checked = checked, onCheckedChange = null) },
-    )
-}
-
-/** A [SettingCard] that is one radio option: tapping anywhere on it selects it, and it reads as one radio button. */
-@Composable
-fun RadioCard(
-    title: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
-) {
-    SettingCard(
-        title = title,
-        modifier = modifier.selectable(
-            selected = selected,
-            enabled = enabled,
-            role = Role.RadioButton,
-            onClick = onSelect,
-        ),
-        subtitle = subtitle,
-        enabled = enabled,
-        leading = leading,
-        // Display only, as in SwitchCard: the card handles the selection.
-        trailing = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
-    )
-}
-
-/** A [SettingCard] that is one checkbox: tapping anywhere on it toggles [checked], and it reads as one checkbox. */
-@Composable
-fun CheckboxCard(
-    title: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    SettingCard(
-        title = title,
-        modifier = modifier.toggleable(
-            value = checked,
-            enabled = enabled,
-            role = Role.Checkbox,
-            onValueChange = onCheckedChange,
-        ),
-        enabled = enabled,
-        // Display only, as in SwitchCard: the card handles the toggle.
-        trailing = { Checkbox(checked = checked, onCheckedChange = null, enabled = enabled) },
-    )
-}
-
-/** Leading icon for a [SettingCard], in the accent color. */
 @Composable
 fun SettingIcon(icon: ImageVector, modifier: Modifier = Modifier) {
     Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = modifier)
 }
 
-/**
- * Slider that previews instantly and persists once: [onPreview] fires on every drag step (cheap,
- * in-memory), [onCommit] once with the final value on release (one DataStore write). Callers feed
- * previews back into [value]. [steps] > 0 snaps to that many values between the ends. [snap] adjusts the dragged
- * value before the thumb shows it, [onPreview] sees it and [onCommit] saves it, so all three agree.
- */
 @Composable
 fun CommitSlider(
     value: Float,
@@ -263,8 +164,6 @@ fun CommitSlider(
             dragging = snap(it)
             onPreview(dragging)
         },
-        // Commit the locally tracked value, not [value]: press and release can both land before
-        // recomposition delivers the preview, which would commit the old value.
         onValueChangeFinished = {
             if (!dragging.isNaN()) onCommit(dragging)
             dragging = Float.NaN
@@ -273,10 +172,6 @@ fun CommitSlider(
     )
 }
 
-/**
- * A labelled [CommitSlider] card showing the current value as [valueText]; [changed] marks it (see [ChangedMark]).
- * [onCommit] defaults to [onPreview], for a draft that writes nothing until saved.
- */
 @Composable
 fun SettingSlider(
     label: String,
@@ -314,11 +209,12 @@ fun SettingSlider(
     }
 }
 
-/**
- * The two full-size previews, the on-screen overlay and the lock-screen glow, then a real test notification
- * ([onSendTest]). [fallback]: why the on-screen one doesn't get the accessibility overlay, so a note says what the user
- * will see instead.
- */
+object SliderText {
+    val dp: @Composable (Float) -> String = { stringResource(R.string.value_dp, it.roundToInt()) }
+    val percent: @Composable (Float) -> String = { stringResource(R.string.value_percent, (it * 100).roundToInt()) }
+    val multiplier: @Composable (Float) -> String = { stringResource(R.string.value_multiplier, it) }
+}
+
 @Composable
 fun PreviewButtons(
     onPreviewOnScreen: () -> Unit,
@@ -332,10 +228,8 @@ fun PreviewButtons(
             Text(stringResource(R.string.preview_unlocked))
         }
         if (fallback != null) {
-            Text(
+            NoteText(
                 text = stringResource(fallback.previewHintRes, stringResource(R.string.accessibility_service_label)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         OutlinedButton(onClick = onPreviewLockScreen, modifier = Modifier.fillMaxWidth()) {

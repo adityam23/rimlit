@@ -31,10 +31,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** The decided semantics, one scenario each. The model check proves nothing goes wrong; these prove what goes right. */
 class GlowMachineScenarioTest {
 
-    /** Drives the machine and keeps the effects of the last [send]. */
     private class Run(var state: GlowState) {
         var effects: List<GlowEffect> = emptyList()
 
@@ -57,10 +55,23 @@ class GlowMachineScenarioTest {
 
     private fun opened(surface: Surface) = GlowEvent.SurfaceOpened(surface)
 
-    /** Posts [key] on screen and lets it fade in, so it is holding. */
-    private fun holding(key: String = "a") = run().send(posted(key), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN)
+    private fun holding(key: String = "a", settings: GlowSettings = CUSTOM) =
+        run(settings).send(posted(key), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN)
 
-    /** A lock-screen glow woken from screen off, opened and holding, with the screen now on and locked. */
+    private fun testShown(settings: GlowSettings = CUSTOM) =
+        run(settings).send(GlowEvent.Posted(post("t", own = true, test = true)), opened(Surface.APP_OVERLAY))
+
+    private fun previewShown(settings: GlowSettings = CUSTOM) =
+        run(settings).send(GlowEvent.Preview(PreviewTarget.ON_SCREEN, PREVIEW_SPEC), opened(Surface.APP_OVERLAY))
+
+    private fun assertScreenOffEnds(run: Run) = run.environment(SCREEN_OFF).also {
+        assertEquals(listOf(GlowEffect.Close(Surface.APP_OVERLAY)), it.effects.surfaceEffects())
+        assertNull(it.state.glow)
+    }
+
+    private fun postedAt(settings: GlowSettings, environment: Environment) =
+        run(settings, environment).send(posted("a"))
+
     private fun onLockScreen(settings: GlowSettings = CUSTOM, post: GlowEvent = posted("a")) =
         run(settings, SCREEN_OFF).send(post)
         .environment(LOCK_SCREEN).send(opened(Surface.LOCK_SCREEN)).fire(Timer.FADE_IN)
@@ -119,17 +130,17 @@ class GlowMachineScenarioTest {
         dismissed.send(GlowEvent.DismissRequested(Surface.APP_OVERLAY))
         assertTrue(GlowEffect.Arm(Timer.FADE_OUT, scaled) in dismissed.effects, "dismissed while fading in")
 
-        val removed = run(CUSTOM).send(posted("a"), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN).send(GlowEvent.Removed("a"))
+        val removed = holding().send(GlowEvent.Removed("a"))
         assertTrue(GlowEffect.Arm(Timer.FADE_OUT, scaled) in removed.effects, "removed while holding")
     }
 
     @Test
     fun aGlowReplacedBySettingsOfAnotherLengthFadesOutForTheLengthItWasShownWith() {
-        val run = run(CUSTOM).send(posted("a"), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN)
+        val run = holding()
         run.send(GlowEvent.SettingsChanged(NORMAL.copy(enabled = false)))
         assertTrue(GlowEffect.Arm(Timer.FADE_OUT, fadesFor(CUSTOM.durationMs).outMs) in run.effects)
 
-        val normal = run(NORMAL).send(posted("a"), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN)
+        val normal = holding(settings = NORMAL)
         normal.send(GlowEvent.SettingsChanged(CUSTOM.copy(enabled = false)))
         assertTrue(GlowEffect.Arm(Timer.FADE_OUT, FADE_OUT_MS) in normal.effects, "a settings change doesn't rescale it")
     }
@@ -145,7 +156,6 @@ class GlowMachineScenarioTest {
 
     @Test
     fun aSilentlyUpdatingNotificationGlowsOnceNotOnEveryUpdate() {
-        // An upload's progress bar or a service's status, re-posted on every tick.
         val tick = GlowEvent.Posted(post("a", updatesSilently = true))
         val run = run().send(tick, opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN, Timer.HOLD, Timer.FADE_OUT)
         assertNull(run.state.glow, "the first post glowed and ended")
@@ -160,7 +170,6 @@ class GlowMachineScenarioTest {
 
     @Test
     fun aSilentlyUpdatingNotificationThatStartsRingingGlowsOnce() {
-        // A VoIP app's foreground-service "Connecting…", then the incoming call re-posted under the same key.
         val connecting = GlowEvent.Posted(post("a", ongoing = true, updatesSilently = true))
         val ringing = GlowEvent.Posted(post("a", fullScreenIntent = true, updatesSilently = true))
         val run = run().send(connecting)
@@ -203,7 +212,7 @@ class GlowMachineScenarioTest {
         assertNull(off.state.glow, "the opaque activity would cover the call screen")
 
         val on = run().send(posted("a", ringing = true), opened(Surface.APP_OVERLAY))
-        on.send(posted("a", ongoing = true)) // answered: re-posted, still ongoing, without its full-screen intent
+        on.send(posted("a", ongoing = true))
         assertEquals(Phase.FADING_OUT, on.glow.phase)
     }
 
@@ -234,16 +243,13 @@ class GlowMachineScenarioTest {
 
     @Test
     fun nothingCoversARingingCallScreen() {
-        // A post still extracting when a call arrives could otherwise launch over the call screen.
         val pending = run(AUTO, SCREEN_OFF).send(posted("b"), posted("a", ringing = true))
         assertNull(pending.state.pending)
 
-        // While it rings, no lock-screen glow opens…
         pending.send(posted("b"))
         assertNull(pending.state.pending)
         assertTrue(pending.effects.none { it is GlowEffect.Open })
 
-        // …and one already up ends.
         val shown = onLockScreen().send(posted("b", ringing = true))
         assertNull(shown.state.glow)
         assertEquals(listOf(GlowEffect.Close(Surface.LOCK_SCREEN)), shown.effects.surfaceEffects())
@@ -275,19 +281,13 @@ class GlowMachineScenarioTest {
 
     @Test
     fun screenOffLaterInTheHoldEndsTheGlow() {
-        // Its timers would stop in deep sleep, and the frozen glow would reappear on the next wake.
-        val run = holding().fire(Timer.HAND_OFF_WINDOW).environment(SCREEN_OFF)
-        assertEquals(listOf(GlowEffect.Close(Surface.APP_OVERLAY)), run.effects.surfaceEffects())
-        assertNull(run.state.glow)
+        val run = assertScreenOffEnds(holding().fire(Timer.HAND_OFF_WINDOW))
         assertTrue(run.state.armed.isEmpty())
     }
 
     @Test
     fun previewsNeverHandOffAndEndWithTheScreen() {
-        val run = run().send(GlowEvent.Preview(PreviewTarget.ON_SCREEN, PREVIEW_SPEC), opened(Surface.APP_OVERLAY))
-            .environment(SCREEN_OFF)
-        assertEquals(listOf(GlowEffect.Close(Surface.APP_OVERLAY)), run.effects.surfaceEffects())
-        assertNull(run.state.glow)
+        assertScreenOffEnds(previewShown())
     }
 
     @Test
@@ -347,7 +347,6 @@ class GlowMachineScenarioTest {
         run.send(posted("a"))
         assertEquals(listOf(GlowEffect.ExtractPalette(post("a"), CHAT_LOOK.autoColors)), run.effects, "its rule's look")
 
-        // The rule's look with fixed colours: the app's post shows at once, superseding the one still pending.
         val palette = GlowPalette.Colors(EXTRACTED)
         val fixed = RULED.updateLook(CHAT_LOOK.id) { it.copy(colorMode = ColorMode.CUSTOM, customColors = palette) }
         run.send(GlowEvent.SettingsChanged(fixed), mail, posted("b"))
@@ -467,9 +466,10 @@ class GlowMachineScenarioTest {
     @Test
     fun quietHoursMuteEveryGlowButARingingOne() {
         val quiet = quiet(QuietScope.ALL).custom()
-        assertNull(run(quiet, UNLOCKED.copy(minuteOfDay = NIGHT)).send(posted("a")).state.glow)
-        assertNull(run(quiet, SCREEN_OFF.copy(minuteOfDay = NIGHT)).send(posted("a")).state.glow)
-        assertEquals(Surface.APP_OVERLAY, run(quiet, UNLOCKED).send(posted("a")).glow.surface, "outside quiet hours")
+        for (environment in listOf(UNLOCKED, SCREEN_OFF)) {
+            assertNull(postedAt(quiet, environment.copy(minuteOfDay = NIGHT)).state.glow)
+        }
+        assertEquals(Surface.APP_OVERLAY, postedAt(quiet, UNLOCKED).glow.surface, "outside quiet hours")
 
         val call = run(quiet, UNLOCKED.copy(minuteOfDay = NIGHT)).send(posted("a", ringing = true))
         assertEquals(Surface.APP_OVERLAY, call.glow.surface, "calls and alarms go through")
@@ -486,10 +486,9 @@ class GlowMachineScenarioTest {
     @Test
     fun screenOffQuietHoursMuteOnlyTheLockScreenGlow() {
         val quiet = quiet(QuietScope.SCREEN_OFF).custom()
-        assertNull(run(quiet, SCREEN_OFF.copy(minuteOfDay = NIGHT)).send(posted("a")).state.glow)
-        assertEquals(Surface.APP_OVERLAY, run(quiet, UNLOCKED.copy(minuteOfDay = NIGHT)).send(posted("a")).glow.surface)
+        assertNull(postedAt(quiet, SCREEN_OFF.copy(minuteOfDay = NIGHT)).state.glow)
+        assertEquals(Surface.APP_OVERLAY, postedAt(quiet, UNLOCKED.copy(minuteOfDay = NIGHT)).glow.surface)
 
-        // A glow the user may have missed isn't handed off to wake the screen in quiet hours.
         val handOff = run(quiet, UNLOCKED.copy(minuteOfDay = NIGHT)).send(posted("a"), opened(Surface.APP_OVERLAY))
             .environment(SCREEN_OFF.copy(minuteOfDay = NIGHT))
         assertNull(handOff.state.glow)
@@ -497,7 +496,6 @@ class GlowMachineScenarioTest {
 
     @Test
     fun theClockIsReadOnlyWhenAGlowIsPlaced() {
-        // A glow up when quiet hours start finishes normally: it is at most a hold long.
         val run = run(quiet(QuietScope.ALL).custom()).send(posted("a"), opened(Surface.APP_OVERLAY))
             .environment(UNLOCKED.copy(minuteOfDay = NIGHT))
         assertEquals(Phase.FADING_IN, run.glow.phase)
@@ -524,13 +522,14 @@ class GlowMachineScenarioTest {
         assertEquals(Phase.HOLDING, restyled.glow.phase)
         assertEquals(CUSTOM.defaultLook.style, restyled.glow.spec.style, "the glow keeps the look it started with")
 
-        val test = run().send(GlowEvent.Posted(post("t", own = true, test = true)), opened(Surface.APP_OVERLAY))
-            .send(GlowEvent.SettingsChanged(CUSTOM.copy(enabled = false)))
-        assertEquals(Phase.FADING_IN, test.glow.phase, "the test notification bypasses the master toggle")
-
-        val preview = run().send(GlowEvent.Preview(PreviewTarget.ON_SCREEN, PREVIEW_SPEC), opened(Surface.APP_OVERLAY))
-            .send(GlowEvent.SettingsChanged(CUSTOM.copy(enabled = false)))
-        assertEquals(Phase.FADING_IN, preview.glow.phase, "previews have no post to stop wanting")
+        val unwanted = mapOf(
+            "the test notification bypasses the master toggle" to testShown(),
+            "previews have no post to stop wanting" to previewShown(),
+        )
+        for ((case, shown) in unwanted) {
+            shown.send(GlowEvent.SettingsChanged(CUSTOM.copy(enabled = false)))
+            assertEquals(Phase.FADING_IN, shown.glow.phase, case)
+        }
     }
 
     @Test
@@ -567,7 +566,7 @@ class GlowMachineScenarioTest {
     fun onScreenGlowsShowTheAppsPillAndTheLockScreenNever() {
         val shown = holding()
         assertEquals(PillApp.Notifying(OTHER_APP, key = "a"), shown.state.frameFor(Surface.APP_OVERLAY)?.pill)
-        val preview = run().send(GlowEvent.Preview(PreviewTarget.ON_SCREEN, PREVIEW_SPEC), opened(Surface.APP_OVERLAY))
+        val preview = previewShown()
         assertEquals(PillApp.Rimlit, preview.state.frameFor(Surface.APP_OVERLAY)?.pill, "a preview shows Rimlit's")
         assertNull(onLockScreen().state.frameFor(Surface.LOCK_SCREEN)?.pill)
         shown.send(GlowEvent.SettingsChanged(CUSTOM.copy(showPill = false)))
@@ -617,7 +616,7 @@ class GlowMachineScenarioTest {
 
     @Test
     fun withSwipeClearsOnASwipeAlsoClearsTheShownNotification() {
-        val run = run(CUSTOM.copy(swipeClears = true)).send(posted("a"), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN)
+        val run = holding(settings = CUSTOM.copy(swipeClears = true))
         assertEquals(post("a"), run.state.clearsOnDismiss(Surface.APP_OVERLAY))
 
         run.send(GlowEvent.DismissRequested(Surface.APP_OVERLAY))
@@ -629,13 +628,9 @@ class GlowMachineScenarioTest {
     @Test
     fun aPreviewOrARemovedPostIsNeverOpenedOrCleared() {
         val settings = CUSTOM.copy(swipeClears = true)
-        val preview = { run(settings).send(GlowEvent.Preview(PreviewTarget.ON_SCREEN, PREVIEW_SPEC), opened(Surface.APP_OVERLAY)) }
-        val removed = {
-            run(settings).send(posted("a"), opened(Surface.APP_OVERLAY)).fire(Timer.FADE_IN).send(GlowEvent.Removed("a"))
-        }
-        val test = {
-            run(settings).send(GlowEvent.Posted(post("t", own = true, test = true)), opened(Surface.APP_OVERLAY))
-        }
+        val preview = { previewShown(settings) }
+        val removed = { holding(settings = settings).send(GlowEvent.Removed("a")) }
+        val test = { testShown(settings) }
         for ((case, start) in mapOf("preview" to preview, "removed" to removed, "test notification" to test)) {
             val dismissed = start()
             assertNull(dismissed.state.opensOnRequest(Surface.APP_OVERLAY), "$case: the pill doesn't listen for a double tap")

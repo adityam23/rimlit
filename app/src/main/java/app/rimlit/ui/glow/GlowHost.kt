@@ -19,11 +19,6 @@ import app.rimlit.engine.Surface
 import app.rimlit.engine.fadesFor
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * Draws what the machine shows on [surface], and nothing while it shows nothing there. The machine owns the
- * timeline; this only animates towards each frame. Only a change of this surface's frame recomposes it, and it
- * stops collecting while its lifecycle is stopped. It roots a surface's window, so it provides the device conditions.
- */
 @Composable
 fun GlowHost(state: StateFlow<GlowState?>, surface: Surface, modifier: Modifier = Modifier) {
     val frame by rememberSurfaceState(state, surface, FRAME)
@@ -32,10 +27,6 @@ fun GlowHost(state: StateFlow<GlowState?>, surface: Surface, modifier: Modifier 
     }
 }
 
-/**
- * What [read] reads for [surface] from the machine's [state]: only a change of its result recomposes the caller, and it
- * stops collecting while its lifecycle is stopped. [read] must be a stable value (a constant), as it keys the result.
- */
 @Composable
 internal fun <T> rememberSurfaceState(
     state: StateFlow<GlowState?>,
@@ -46,14 +37,8 @@ internal fun <T> rememberSurfaceState(
     return remember(current, surface, read) { derivedStateOf { read(current.value, surface) } }
 }
 
-/** The surface's frame: what it draws now, or `null` for nothing. */
 internal val FRAME = { state: GlowState?, surface: Surface -> state?.frameFor(surface) }
 
-/**
- * The opacity [frame] is drawn at: it fades towards the frame's visibility with the machine's fade durations, or snaps
- * there when it is instant. Under Remove animations Compose already makes the fades instant. The edge and the pill
- * both follow it, so they fade together.
- */
 @Composable
 internal fun rememberFrameAlpha(frame: GlowFrame): State<Float> {
     val alpha = remember { Animatable(0f) }
@@ -74,7 +59,6 @@ private fun GlowFrameHost(frame: GlowFrame, lockScreen: Boolean, modifier: Modif
     EdgeGlow(
         spec = frame.spec,
         playback = frame.spec.playback(lockScreen, LocalDeviceConditions.current),
-        // Read in the draw phase: the fade redraws without recomposing.
         modifier = modifier.graphicsLayer { this.alpha = alpha },
     )
 }

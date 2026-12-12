@@ -12,14 +12,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.GlowSettings
@@ -44,18 +44,15 @@ import app.rimlit.model.Look
 import app.rimlit.model.appsUsing
 import app.rimlit.model.canAddLook
 import app.rimlit.model.looksDefaultFirst
+import app.rimlit.ui.components.ActionMenu
+import app.rimlit.ui.components.MenuAction
 
 private val TileWidth = 96.dp
 
-/** What a gallery tile's long press offers for its look. */
+private val PhoneWidth = TileWidth * 3 / 4
+
 internal enum class TileAction { DUPLICATE, RENAME, SHARE, DELETE }
 
-/**
- * The user's looks as one row of tiles that scrolls sideways, each playing its edge while on screen, named and
- * badged, the default look first and outlined, then "+ New" while another fits. A tap opens a look ([onOpen]), a long
- * press offers [TileAction]s ([onAction]); the default look can't be deleted. A look's app count asks to show the
- * apps using it ([onShowApps]).
- */
 @Composable
 internal fun LookGallery(
     settings: GlowSettings,
@@ -65,25 +62,40 @@ internal fun LookGallery(
     onShowApps: (Look) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyRow(
+    LookRow(
+        settings = settings,
+        edgePadding = 4.dp,
         modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(settings.looksDefaultFirst, key = { it.id }) { look ->
-            LookTile(
-                settings = settings,
-                look = look,
-                onOpen = { onOpen(look) },
-                onAction = { onAction(look, it) },
-                onShowApps = { onShowApps(look) },
-            )
-        }
-        if (settings.canAddLook) item(key = "new") { NewLookTile(onNew) }
+        after = { if (settings.canAddLook) item(key = "new") { NewLookTile(onNew) } },
+    ) { look ->
+        LookTile(
+            settings = settings,
+            look = look,
+            onOpen = { onOpen(look) },
+            onAction = { onAction(look, it) },
+            onShowApps = { onShowApps(look) },
+        )
     }
 }
 
-/** Marks the default look: a star and "Default", wherever looks are listed. */
+@Composable
+internal fun LookRow(
+    settings: GlowSettings,
+    edgePadding: Dp,
+    modifier: Modifier = Modifier,
+    after: LazyListScope.() -> Unit = {},
+    tile: @Composable (Look) -> Unit,
+) {
+    LazyRow(
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = edgePadding),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(settings.looksDefaultFirst, key = { it.id }) { tile(it) }
+        after()
+    }
+}
+
 @Composable
 internal fun DefaultBadge(modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -102,10 +114,6 @@ internal fun DefaultBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * A look as a tile: its edge playing in a small phone (outlined while [selected]), its name and what it is, then
- * [below]. The one face of a look wherever looks are listed: Home's gallery, an app's look sheet.
- */
 @Composable
 internal fun LookCard(
     settings: GlowSettings,
@@ -114,16 +122,15 @@ internal fun LookCard(
     selected: Boolean = false,
     below: @Composable () -> Unit = {},
 ) {
-    val phoneWidth = TileWidth * 3 / 4
     Column(modifier = modifier.width(TileWidth), horizontalAlignment = Alignment.CenterHorizontally) {
         PhoneGlow(
             settings.previewSpec(look),
-            width = phoneWidth,
+            width = PhoneWidth,
             modifier = Modifier
                 .border(
                     width = 2.dp,
                     color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                    shape = RoundedCornerShape(phoneWidth / 8 + SelectionGap),
+                    shape = RoundedCornerShape(phoneCorner(PhoneWidth) + SelectionGap),
                 )
                 .padding(SelectionGap),
         )
@@ -146,7 +153,6 @@ internal fun LookCard(
     }
 }
 
-/** Room round a tile's phone for its selection outline, kept when unselected so tiles line up. */
 private val SelectionGap = 4.dp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -174,27 +180,21 @@ private fun LookTile(
         ) {
             if (isDefault) DefaultBadge() else LookUsage(settings.appsUsing(look.id), onShowApps)
         }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            val canDelete = !isDefault
-            for (action in TileAction.entries) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(action.labelRes)) },
-                    onClick = {
-                        menu = false
-                        onAction(action)
-                    },
-                    enabled = when (action) {
-                        TileAction.DUPLICATE -> settings.canAddLook
-                        TileAction.DELETE -> canDelete
-                        TileAction.RENAME, TileAction.SHARE -> true
-                    },
-                )
-            }
-        }
+        ActionMenu(
+            expanded = menu,
+            onDismiss = { menu = false },
+            actions = TileAction.entries.map { action ->
+                val enabled = when (action) {
+                    TileAction.DUPLICATE -> settings.canAddLook
+                    TileAction.DELETE -> !isDefault
+                    TileAction.RENAME, TileAction.SHARE -> true
+                }
+                MenuAction(stringResource(action.labelRes), enabled) { onAction(action) }
+            },
+        )
     }
 }
 
-/** Who has a look other than the default as their own: "Not used", or "3 apps", which opens them ([onShowApps]). */
 @Composable
 private fun LookUsage(apps: Int, onShowApps: () -> Unit) {
     val style = MaterialTheme.typography.labelSmall
@@ -226,8 +226,8 @@ private fun NewLookTile(onNew: () -> Unit) {
         Box(
             modifier = Modifier
                 .padding(SelectionGap)
-                .size(width = TileWidth * 3 / 4, height = TileWidth * 3 / 2)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(TileWidth * 3 / 32)),
+                .phoneSize(PhoneWidth)
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(phoneCorner(PhoneWidth))),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)

@@ -7,13 +7,6 @@ import app.rimlit.engine.GlowEvent
 import app.rimlit.engine.Surface
 import app.rimlit.glowCoordinator
 
-/**
- * Hosts the glow in an accessibility overlay, the only window an app can draw above the lock screen.
- *
- * Deliberately inert: `res/xml/glow_accessibility_service.xml` subscribes to no accessibility events and
- * denies window-content access, so the service can't observe or act on anything on screen. It exists only
- * to own that window.
- */
 class GlowAccessibilityService : AccessibilityService() {
 
     private val glowOverlay by lazy { EdgeOverlayController(this, Surface.ACCESSIBILITY_OVERLAY) }
@@ -38,7 +31,6 @@ class GlowAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    /** Releases its glow window (it can't outlive the service), then reports the overlay unavailable. */
     private fun disconnect() {
         if (connected !== this) return
         connected = null
@@ -47,10 +39,8 @@ class GlowAccessibilityService : AccessibilityService() {
     }
 
     companion object {
-        /** Set only between connect and unbind/destroy, so it never outlives the service. Main thread only. */
         private var connected: GlowAccessibilityService? = null
 
-        /** The accessibility overlay, or `null` while the user hasn't enabled the service. Main thread only. */
         val overlay: EdgeOverlayController?
             get() = connected?.glowOverlay
     }

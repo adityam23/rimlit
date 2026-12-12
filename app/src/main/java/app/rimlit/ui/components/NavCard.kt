@@ -8,10 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 
-/**
- * A [SettingCard] that opens another screen or setting: [icon], [title] and [subtitle], and a chevron; [badge] under
- * the subtitle.
- */
 @Composable
 fun NavCard(
     icon: ImageVector,

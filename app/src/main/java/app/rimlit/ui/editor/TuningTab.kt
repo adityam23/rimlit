@@ -6,9 +6,8 @@ import app.rimlit.R
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.LookControl
 import app.rimlit.ui.components.SettingSlider
-import kotlin.math.roundToInt
+import app.rimlit.ui.components.SliderText
 
-/** The edge's thickness, brightness and speed; tinkering, its glow's width too. Each marked once changed. */
 internal fun LazyListScope.tuningTab(editor: LookEditorState) {
     val look = editor.look
     val changed = editor.changed
@@ -17,7 +16,7 @@ internal fun LazyListScope.tuningTab(editor: LookEditorState) {
             label = stringResource(R.string.thickness_label),
             value = look.thicknessDp,
             range = Ranges.thicknessDp,
-            valueText = { stringResource(R.string.value_dp, it.roundToInt()) },
+            valueText = SliderText.dp,
             changed = LookControl.THICKNESS in changed,
             onPreview = editor.slide { copy(thicknessDp = it) },
         )
@@ -27,7 +26,7 @@ internal fun LazyListScope.tuningTab(editor: LookEditorState) {
             label = stringResource(R.string.brightness_label),
             value = look.brightness,
             range = Ranges.brightness,
-            valueText = { stringResource(R.string.value_percent, (it * 100).roundToInt()) },
+            valueText = SliderText.percent,
             changed = LookControl.BRIGHTNESS in changed,
             onPreview = editor.slide { copy(brightness = it) },
         )
@@ -37,7 +36,7 @@ internal fun LazyListScope.tuningTab(editor: LookEditorState) {
             label = stringResource(R.string.speed_label),
             value = look.speed,
             range = Ranges.speed,
-            valueText = { stringResource(R.string.value_multiplier, it) },
+            valueText = SliderText.multiplier,
             changed = LookControl.SPEED in changed,
             onPreview = editor.slide { copy(speed = it) },
         )
@@ -48,7 +47,7 @@ internal fun LazyListScope.tuningTab(editor: LookEditorState) {
             label = stringResource(R.string.glow_width_label),
             value = look.glowWidthDp,
             range = Ranges.glowWidthDp,
-            valueText = { stringResource(R.string.value_dp, it.roundToInt()) },
+            valueText = SliderText.dp,
             changed = LookControl.GLOW_WIDTH in changed,
             onPreview = editor.slide { copy(glowWidthDp = it) },
         )

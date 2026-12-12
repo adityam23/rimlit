@@ -2,7 +2,6 @@ package app.rimlit.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand palette — cyan primary with a magenta accent (edge-glow vibe).
 val Cyan300 = Color(0xFF4DD0E1)
 val Cyan500 = Color(0xFF00BCD4)
 val Cyan700 = Color(0xFF0097A7)

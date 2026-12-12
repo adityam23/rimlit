@@ -102,6 +102,21 @@ detekt {
     autoCorrect.set(providers.gradleProperty("detektAutoCorrect").isPresent)
 }
 
+// The copy-paste detector: fails on any run of 30 or more Kotlin tokens repeated in main or test sources.
+// Runs with `gradle check` and in CI; a real copy is fixed by sharing it, never by raising the threshold.
+val cpd: Configuration by configurations.creating
+val cpdCheck by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "Fails on Kotlin code copied in main or test sources."
+    classpath = cpd
+    mainClass.set("net.sourceforge.pmd.cli.PmdCli")
+    val sources = listOf("src/main/java", "src/test/java").map(::file)
+    inputs.files(sources)
+    args("cpd", "--language", "kotlin", "--minimum-tokens", "30")
+    sources.forEach { args("--dir", it.path) }
+}
+tasks.named("check") { dependsOn(cpdCheck) }
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
@@ -133,4 +148,7 @@ dependencies {
 
     detektPlugins(libs.detekt.rules.ktlint.wrapper)
     detektPlugins(libs.compose.rules.detekt)
+
+    cpd(libs.pmd.cli)
+    cpd(libs.pmd.kotlin)
 }

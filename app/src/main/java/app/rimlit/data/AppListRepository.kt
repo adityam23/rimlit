@@ -2,11 +2,10 @@ package app.rimlit.data
 
 import android.content.Context
 import android.content.Intent
+import app.rimlit.model.appNameKey
 
-/** A launchable app, as the Apps list shows it; its icon is loaded apart ([AppIcons]). */
 data class AppInfo(val packageName: String, val label: String)
 
-/** The apps whose name holds [query], ignoring case; all of them for a blank one. The one app search. */
 fun List<AppInfo>.matching(query: String): List<AppInfo> =
     if (query.isBlank()) this else filter { it.label.contains(query.trim(), ignoreCase = true) }
 
@@ -23,6 +22,6 @@ class AppListRepository(private val context: Context) {
                 AppInfo(packageName = packageName, label = label)
             }
             .distinctBy { it.packageName }
-            .sortedBy { it.label.lowercase() }
+            .sortedBy { appNameKey(it.label) }
     }
 }

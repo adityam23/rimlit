@@ -3,10 +3,6 @@ package app.rimlit.ui
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 
-/**
- * What the user asked to do to the look [lookId], while its dialog is up. It names the look by id, so it survives a
- * configuration change with [Saver]; the look itself is read from the settings when the dialog shows.
- */
 internal sealed interface LookAction {
     val lookId: String
 
@@ -18,7 +14,6 @@ internal sealed interface LookAction {
         private const val RENAME = "rename"
         private const val DELETE = "delete"
 
-        /** Saves an action as its kind and look id; `null` (no dialog) as an empty list. */
         val Saver: Saver<LookAction?, Any> = listSaver<LookAction?, String>(
             save = { action ->
                 when (action) {

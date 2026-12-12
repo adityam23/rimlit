@@ -22,11 +22,6 @@ import app.rimlit.model.Look
 import app.rimlit.model.appsUsingByName
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * The apps that have [look] as their own, by name, to read only: an app's look is changed from the Apps screen or the
- * look's editor. [apps] are those Rimlit lists, which name them, collected only while the sheet is open, so the app
- * list loads when first needed; an app it doesn't list shows its package name.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LookAppsSheet(settings: GlowSettings, look: Look, apps: StateFlow<List<AppInfo>>, onClose: () -> Unit) {
@@ -42,7 +37,7 @@ internal fun LookAppsSheet(settings: GlowSettings, look: Look, apps: StateFlow<L
             modifier = Modifier.padding(horizontal = 24.dp),
         )
         LazyColumn(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)) {
-            items(using, key = { it.packageName }) { app -> AppRow(app = app, trailing = {}) }
+            items(using, key = { it.packageName }) { app -> AppRow(app = app) }
         }
     }
 }

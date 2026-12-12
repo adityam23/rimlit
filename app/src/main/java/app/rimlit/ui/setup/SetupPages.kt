@@ -25,9 +25,6 @@ import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.lookKind
 import app.rimlit.ui.premadeItems
 
-// The guided first launch's pages beyond its grants and its test: the welcome, each step's heading and the first look.
-
-/** The welcome: the default look glowing, the name, what Rimlit does, and that nothing leaves the phone. */
 internal fun LazyListScope.welcomeItems(settings: GlowSettings) {
     item(key = "welcome") {
         Column(
@@ -54,7 +51,6 @@ internal fun LazyListScope.welcomeItems(settings: GlowSettings) {
     }
 }
 
-/** What [step] is for: its title and a paragraph. */
 internal fun LazyListScope.stepHeading(step: SetupStep) {
     item(key = "heading_${step.name}") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -68,12 +64,6 @@ internal fun LazyListScope.stepHeading(step: SetupStep) {
     }
 }
 
-/**
- * The first look: keep the default look ([picked] `null`, as it starts) or pick a premade for it, each showing its
- * edge, the picked one moving ([onPick] on every tap, the picked card's again too), or, when none [canPick], a note
- * that no more looks fit; and whether to open it in the editor once
- * setup is done ([customise], [onCustomise]).
- */
 internal fun LazyListScope.firstLookItems(
     settings: GlowSettings,
     canPick: Boolean,
@@ -95,7 +85,6 @@ internal fun LazyListScope.firstLookItems(
         )
     }
     if (canPick) {
-        // Only the chosen row's edge moves: a list of moving glows would be busy, and costly to draw.
         premadeItems(settings, selected = picked, onSelect = onPick, animatesSelected = true)
     } else {
         item(key = "look_limit") { LookLimitNote() }

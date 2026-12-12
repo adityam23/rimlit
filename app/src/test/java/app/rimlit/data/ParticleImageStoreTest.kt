@@ -1,6 +1,6 @@
 package app.rimlit.data
 
-import app.rimlit.model.newParticleImageId
+import app.rimlit.model.newId
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,7 +35,6 @@ class ParticleImageStoreTest {
         for ((width, height) in listOf(0 to 10, 10 to 0, -1 to 10, MAX_IMPORT_SIDE + 1 to 1, 1 to Int.MAX_VALUE)) {
             assertNull(fittedSize(width, height), "$width × $height")
         }
-        // Within each side's cap, but past the pixel cap (a decompression bomb claims both).
         assertNull(fittedSize(MAX_IMPORT_SIDE, MAX_IMPORT_SIDE))
         assertEquals(PARTICLE_IMAGE_PX to 90, fittedSize(8_500, 6_000), "exactly the pixel cap")
         assertNull(fittedSize(8_501, 6_000), "a pixel row past the cap")
@@ -51,8 +50,8 @@ class ParticleImageStoreTest {
 
     @Test
     fun onlyReferencedImagesAreKept() {
-        val kept = newParticleImageId()
-        val dropped = newParticleImageId()
+        val kept = newId()
+        val dropped = newId()
         val names = listOf("$kept.png", "$dropped.png", "$kept.tmp", "$kept", "notes.txt", ".png")
         val old = names.associateWith { 0L }
         val now = UNUSED_IMAGE_GRACE_MS
@@ -63,7 +62,7 @@ class ParticleImageStoreTest {
 
     @Test
     fun anUnusedImageIsKeptThroughItsGrace() {
-        val picked = newParticleImageId()
+        val picked = newId()
         val files = mapOf("$picked.png" to 1_000L)
         assertEquals(emptyList(), unreferencedFiles(files, emptySet(), now = 1_000L), "just picked, for a draft")
         val justBefore = 1_000L + UNUSED_IMAGE_GRACE_MS - 1

@@ -27,7 +27,6 @@ private val DarkColors = darkColorScheme(
     surfaceContainer = DarkSurfaceVariant,
 )
 
-/** Material 3 following the system's dark mode, with dynamic colour on Android 12+. */
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
     val darkTheme = isSystemInDarkTheme()

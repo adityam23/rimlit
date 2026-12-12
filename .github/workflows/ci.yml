@@ -63,8 +63,8 @@ jobs:
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
 
-      - name: Lint, detekt, unit tests, debug build
-        run: gradle :app:lintDebug :app:detektMain :app:testDebugUnitTest :app:assembleDebug
+      - name: Lint, detekt, copy-paste check, unit tests, debug build
+        run: gradle :app:lintDebug :app:detektMain :app:cpdCheck :app:testDebugUnitTest :app:assembleDebug
 
       - name: Upload lint and detekt reports
         if: failure()

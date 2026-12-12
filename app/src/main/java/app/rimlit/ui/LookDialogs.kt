@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,10 +27,10 @@ import app.rimlit.model.canName
 import app.rimlit.model.deleteLook
 import app.rimlit.model.isValidLookName
 import app.rimlit.model.renameLook
+import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.ConfirmDialog
 import app.rimlit.ui.components.TextFieldDialog
 
-/** The dialog for [action] on [look], its look in [settings]; [onDone] gets the settings edit to make. */
 @Composable
 internal fun LookActionDialog(
     action: LookAction,
@@ -41,11 +40,9 @@ internal fun LookActionDialog(
     onDismiss: () -> Unit,
 ) {
     when (action) {
-        is LookAction.Rename -> LookNameDialog(
-            title = stringResource(R.string.look_rename_title),
-            initial = look.name,
+        is LookAction.Rename -> RenameLookDialog(
+            look = look,
             settings = settings,
-            exceptId = look.id,
             onConfirm = { name -> onDone { it.renameLook(look.id, name) } },
             onDismiss = onDismiss,
         )
@@ -67,27 +64,19 @@ internal fun LookActionDialog(
     }
 }
 
-/** A look name, checked as the model checks it: valid, and unused by any look but [exceptId]. */
 @Composable
-internal fun LookNameDialog(
-    title: String,
-    initial: String,
-    settings: GlowSettings,
-    exceptId: String?,
-    onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
+internal fun RenameLookDialog(look: Look, settings: GlowSettings, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     val maxLength = Ranges.lookNameLength.last
     val invalid = pluralStringResource(R.plurals.look_name_invalid, maxLength, maxLength)
     val taken = stringResource(R.string.look_name_taken)
     TextFieldDialog(
-        title = title,
+        title = stringResource(R.string.look_rename_title),
         label = stringResource(R.string.look_name_label),
-        initial = initial,
+        initial = look.name,
         errorFor = { name ->
             when {
                 !isValidLookName(name) -> invalid
-                !settings.canName(name, exceptId) -> taken
+                !settings.canName(name, look.id) -> taken
                 else -> null
             }
         },
@@ -96,7 +85,6 @@ internal fun LookNameDialog(
     )
 }
 
-/** The premades a new look starts from, each playing its edge; [onPick] gets the one picked. */
 @Composable
 internal fun PremadePickerDialog(settings: GlowSettings, onPick: (Premade) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -121,6 +109,6 @@ internal fun PremadePickerDialog(settings: GlowSettings, onPick: (Premade) -> Un
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { CancelButton(onClick = onDismiss) },
     )
 }

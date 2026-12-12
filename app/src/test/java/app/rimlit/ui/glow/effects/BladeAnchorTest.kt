@@ -18,13 +18,11 @@ class BladeAnchorTest {
 
     @Test
     fun aCutoutRingMeetsTowardTheScreenEdgeItSitsOn() {
-        // A punch-hole at the top of a portrait screen, and the same screen turned each way.
         for (side in ScreenSide.entries) assertEquals(side, nearSide(opensInward = false, side))
     }
 
     @Test
     fun eachSideLiesThatWayFromTheCentre() {
-        // On screen, y grows downward, so a turn clockwise from the right points (cos, sin).
         fun direction(side: ScreenSide): Pair<Int, Int> {
             val angle = 2 * PI * side.turn
             return cos(angle).roundToInt() to sin(angle).roundToInt()
