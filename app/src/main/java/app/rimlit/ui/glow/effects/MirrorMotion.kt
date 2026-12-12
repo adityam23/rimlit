@@ -1,7 +1,6 @@
 package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
-import app.rimlit.ui.glow.wrap
 import kotlin.math.withSign
 
 internal class MirrorMotion(outline: GlowOutline) : MirroredMotion(outline) {
@@ -22,5 +21,3 @@ internal fun mirrorHead(progress: Float, run: Float, tail: Float): Float = if (p
     val drained = (progress - MIRROR_MEET_FRACTION) / (1f - MIRROR_MEET_FRACTION)
     run + drained * tail.withSign(run)
 }
-
-internal fun clockwiseArc(from: Float, to: Float, length: Float): Float = (to - from).wrap(length)

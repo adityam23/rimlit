@@ -62,6 +62,14 @@ internal val ScreenSide.turn: Float
         ScreenSide.TOP -> 0.75f
     }
 
+internal val ScreenSide.opposite: ScreenSide
+    get() = when (this) {
+        ScreenSide.RIGHT -> ScreenSide.LEFT
+        ScreenSide.BOTTOM -> ScreenSide.TOP
+        ScreenSide.LEFT -> ScreenSide.RIGHT
+        ScreenSide.TOP -> ScreenSide.BOTTOM
+    }
+
 private const val FALLBACK_CORNER_DP = 24f
 
 internal data class DisplayShape(val cornerRadii: FloatArray, val cutout: Cutout?) {

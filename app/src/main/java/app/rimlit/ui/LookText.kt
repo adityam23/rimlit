@@ -37,6 +37,9 @@ internal val GlowStyle.titleRes
         GlowStyle.MARQUEE -> R.string.style_marquee_title
         GlowStyle.FILL -> R.string.style_fill_title
         GlowStyle.HEARTBEAT -> R.string.style_heartbeat_title
+        GlowStyle.RAIN -> R.string.style_rain_title
+        GlowStyle.AURORA -> R.string.style_aurora_title
+        GlowStyle.CONVERGE -> R.string.style_converge_title
         GlowStyle.NONE -> R.string.style_none_title
     }
 
@@ -56,5 +59,8 @@ internal val GlowStyle.descRes
         GlowStyle.MARQUEE -> R.string.style_marquee_desc
         GlowStyle.FILL -> R.string.style_fill_desc
         GlowStyle.HEARTBEAT -> R.string.style_heartbeat_desc
+        GlowStyle.RAIN -> R.string.style_rain_desc
+        GlowStyle.AURORA -> R.string.style_aurora_desc
+        GlowStyle.CONVERGE -> R.string.style_converge_desc
         GlowStyle.NONE -> R.string.style_none_desc
     }
