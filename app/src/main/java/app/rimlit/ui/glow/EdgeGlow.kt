@@ -50,7 +50,8 @@ fun EdgeGlow(
             val shape = display
                 .let { d -> spec.cornerRadiusDp?.let { d.withCornerRadius(it * pxPerDp) } ?: d }
                 .withCustomCutout(spec.customCutout, pxPerDp, size.width, size.height)
-            val layout = layouts.get(GlowLayoutKey.of(spec, size.width, size.height, shape, density))
+            val layoutKey = GlowLayoutKey.of(spec, size.width, size.height, shape, density, glowPxPerDp = pxPerDp)
+            val layout = layouts.get(layoutKey)
             val particlePainter = particles.painter(spec, playback, size, pxPerDp, preview)
             val style = if (spec.style == GlowStyle.NONE && particlePainter == null) GlowStyle.BASIC else spec.style
             val outlines = if (style == GlowStyle.NONE) emptyList() else layout.outlines

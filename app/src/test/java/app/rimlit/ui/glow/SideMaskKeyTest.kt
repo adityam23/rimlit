@@ -2,6 +2,7 @@ package app.rimlit.ui.glow
 
 import app.rimlit.model.ALL_SIDES
 import app.rimlit.model.GlowSettings
+import app.rimlit.model.GlowSpec
 import app.rimlit.model.ScreenSide.LEFT
 import app.rimlit.model.ScreenSide.TOP
 import org.junit.Test
@@ -15,17 +16,21 @@ class SideMaskKeyTest {
     private val spec = GlowSettings().previewSpec()
     private val edge = RoundRect(6f, 6f, 1074f, 1914f, floatArrayOf(94f, 94f, 54f, 54f))
 
+    private fun key(spec: GlowSpec) = GlowLayoutKey.of(spec, 1080f, 1920f, display, 3f, glowPxPerDp = 3f)
+
     private fun layout(thicknessDp: Float = spec.thicknessDp, glowWidthDp: Float = spec.glowWidthDp) =
-        GlowLayoutKey.of(spec.copy(thicknessDp = thicknessDp, glowWidthDp = glowWidthDp), 1080f, 1920f, display, 3f)
+        key(spec.copy(thicknessDp = thicknessDp, glowWidthDp = glowWidthDp))
 
     @Test
     fun theLayoutDoesNotDependOnTheSides() {
-        val top = spec.copy(sides = setOf(TOP))
-        val topAndLeft = spec.copy(sides = setOf(TOP, LEFT))
-        assertEquals(
-            GlowLayoutKey.of(top, 1080f, 1920f, display, 3f),
-            GlowLayoutKey.of(topAndLeft, 1080f, 1920f, display, 3f),
-        )
+        assertEquals(key(spec.copy(sides = setOf(TOP))), key(spec.copy(sides = setOf(TOP, LEFT))))
+    }
+
+    @Test
+    fun aScaledPreviewScalesItsHaloButNotItsStroke() {
+        val scaled = GlowLayoutKey.of(spec, 180f, 320f, display, strokePxPerDp = 3f, glowPxPerDp = 0.5f)
+        assertEquals(spec.thicknessDp * 3f, scaled.thicknessPx)
+        assertEquals(spec.glowWidthDp * 0.5f, scaled.glowPx)
     }
 
     @Test

@@ -17,14 +17,21 @@ internal data class GlowLayoutKey(
     val haloStrokePx: Float get() = thicknessPx * 2f
 
     companion object {
-        fun of(spec: GlowSpec, width: Float, height: Float, shape: DisplayShape, density: Float) = GlowLayoutKey(
+        fun of(
+            spec: GlowSpec,
+            width: Float,
+            height: Float,
+            shape: DisplayShape,
+            strokePxPerDp: Float,
+            glowPxPerDp: Float,
+        ) = GlowLayoutKey(
             width = width,
             height = height,
             shape = shape,
             region = spec.region,
-            thicknessPx = spec.thicknessDp * density,
-            cutoutGapPx = CUTOUT_GAP_DP * density,
-            glowPx = spec.glowWidthDp * density,
+            thicknessPx = spec.thicknessDp * strokePxPerDp,
+            cutoutGapPx = CUTOUT_GAP_DP * strokePxPerDp,
+            glowPx = spec.glowWidthDp * glowPxPerDp,
         )
     }
 }
