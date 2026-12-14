@@ -1,0 +1,11 @@
+Seven new edge styles, each with its own premade:
+
+- Morse: a blade cut into dashes
+- Marquee: dashes marching round the edge
+- Fill: light filling up both sides, then draining
+- Heartbeat: two quick beats, then a rest
+- Rain: drops running down the sides into a pool
+- Aurora: soft curtains of color drifting round the edge
+- Converge: lights meeting from the corners in a flash
+
+The editor's glow sits above its sheet, previews show each style's own look, and settings links can't crash.
