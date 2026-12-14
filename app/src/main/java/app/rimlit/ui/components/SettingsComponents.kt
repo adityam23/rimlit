@@ -13,14 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -56,13 +53,7 @@ fun SubScreenScaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-                        }
-                    }
-                },
+                navigationIcon = { if (onBack != null) BackButton(onClick = onBack) },
                 actions = actions,
             )
         },
@@ -85,9 +76,14 @@ fun SettingsList(innerPadding: PaddingValues, modifier: Modifier = Modifier, con
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, changed: Boolean = false) {
     Row(modifier = modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = text, style = MaterialTheme.typography.titleMedium)
-        if (changed) ChangedMark(Modifier.padding(start = 8.dp))
+        ChangedTitle(text, changed)
     }
+}
+
+@Composable
+private fun RowScope.ChangedTitle(text: String, changed: Boolean) {
+    Text(text = text, style = MaterialTheme.typography.titleMedium)
+    if (changed) ChangedMark(Modifier.padding(start = 8.dp))
 }
 
 @Composable
@@ -188,8 +184,7 @@ fun SettingSlider(
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
-                if (changed) ChangedMark(Modifier.padding(start = 8.dp))
+                ChangedTitle(label, changed)
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
                     valueText(value),

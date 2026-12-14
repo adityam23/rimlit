@@ -8,7 +8,7 @@ import app.rimlit.model.GlowPalette
 import app.rimlit.model.vividColor
 
 internal fun GlowPalette.colorAt(t: Float): Int {
-    val u = t.mod(1f)
+    val u = t.wrap(1f)
     return when (this) {
         GlowPalette.Rainbow -> vividColor(u * 360f)
 
@@ -16,7 +16,7 @@ internal fun GlowPalette.colorAt(t: Float): Int {
             if (argb.size == 1) return argb[0]
             val x = u * argb.size
             val i = x.toInt() % argb.size
-            ColorUtils.blendARGB(argb[i], argb[(i + 1) % argb.size], x.mod(1f))
+            ColorUtils.blendARGB(argb[i], argb[(i + 1) % argb.size], x.wrap(1f))
         }
     }
 }

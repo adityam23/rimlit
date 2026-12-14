@@ -19,7 +19,7 @@ fun GlowSettings.defaultLookSwitchedTo(premade: Premade, name: String): GlowSett
     updateLook(defaultLookId) { it.switchedTo(premade).copy(name = freshName(name, exceptId = defaultLookId)) }
 
 fun GlowSettings.defaultLookAdded(premade: Premade, name: String, id: String): GlowSettings? {
-    val fitted = fitLookName(name).takeIf(::isValidLookName) ?: return null
+    val fitted = fitLookNameOrNull(name) ?: return null
     return addLookNumbered(premade.look(id, fitted), fitted, id)?.copy(defaultLookId = id)
 }
 

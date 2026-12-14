@@ -1,17 +1,13 @@
 package app.rimlit.ui.editor
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.EdgeRegion
 import app.rimlit.model.LookControl
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.withSide
+import app.rimlit.ui.components.FilterChipRow
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.premadeItems
@@ -49,19 +45,15 @@ private fun LazyListScope.sideChips(editor: LookEditorState) {
     item(key = "sides_title") {
         SectionTitle(stringResource(R.string.sides_section), changed = LookControl.SIDES in editor.changed)
     }
+    val toggled = { side: ScreenSide -> look.sides.withSide(side, lit = side !in look.sides) }
     item(key = "sides") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (side in SIDE_CHIPS) {
-                val lit = side in look.sides
-                val next = look.sides.withSide(side, lit = !lit)
-                FilterChip(
-                    selected = lit,
-                    onClick = { editor.edit(look.copy(sides = next)) },
-                    label = { Text(stringResource(side.labelRes)) },
-                    enabled = next != look.sides,
-                )
-            }
-        }
+        FilterChipRow(
+            options = SIDE_CHIPS,
+            selected = { it in look.sides },
+            onClick = { editor.edit(look.copy(sides = toggled(it))) },
+            label = { stringResource(it.labelRes) },
+            enabled = { toggled(it) != look.sides },
+        )
     }
 }
 

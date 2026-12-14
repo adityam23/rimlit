@@ -5,11 +5,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.os.Build
-import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.os.BundleCompat
 import androidx.palette.graphics.Palette
 import app.rimlit.data.appIcon
+import app.rimlit.data.untrustedBitmap
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.AutoColors
 import app.rimlit.model.DEFAULT_GLOW_ARGB
@@ -19,8 +19,6 @@ import kotlinx.coroutines.ensureActive
 import kotlin.math.abs
 
 object NotificationColorExtractor {
-
-    private const val TAG = "NotificationColorExtractor"
 
     private const val MIN_HUE_DISTANCE = 25f
 
@@ -41,7 +39,7 @@ object NotificationColorExtractor {
             null
         }
         val bitmap = image
-            ?: untrusted("app icon") { context.packageManager.appIcon(packageName, PALETTE_ICON_PX) }
+            ?: context.packageManager.appIcon(packageName, PALETTE_ICON_PX)
             ?: return listOf(DEFAULT_GLOW_ARGB)
         currentCoroutineContext().ensureActive()
         return paletteOf(bitmap, autoColors.count)
@@ -49,9 +47,9 @@ object NotificationColorExtractor {
 
     private fun notificationImage(context: Context, notification: Notification): Bitmap? {
         val extras = notification.extras
-        return untrusted("big picture") {
+        return untrustedBitmap("the posting app's big picture") {
             extras?.let { BundleCompat.getParcelable(it, Notification.EXTRA_PICTURE, Bitmap::class.java) }
-        } ?: untrusted("picture icon") {
+        } ?: untrustedBitmap("the posting app's picture icon") {
             if (extras != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 BundleCompat.getParcelable(extras, Notification.EXTRA_PICTURE_ICON, Icon::class.java)
                     ?.loadDrawable(context)
@@ -59,15 +57,9 @@ object NotificationColorExtractor {
             } else {
                 null
             }
-        } ?: untrusted("large icon") { notification.getLargeIcon()?.loadDrawable(context)?.toBitmap() }
-    }
-
-    @Suppress("TooGenericExceptionCaught")
-    private inline fun untrusted(source: String, load: () -> Bitmap?): Bitmap? = try {
-        load()?.let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
-    } catch (e: RuntimeException) {
-        Log.w(TAG, "Skipping the posting app's $source", e)
-        null
+        } ?: untrustedBitmap("the posting app's large icon") {
+            notification.getLargeIcon()?.loadDrawable(context)?.toBitmap()
+        }
     }
 
     private fun paletteOf(bitmap: Bitmap, count: Int): List<Int> {

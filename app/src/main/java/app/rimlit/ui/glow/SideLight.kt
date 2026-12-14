@@ -8,8 +8,6 @@ private val CLOCKWISE = arrayOf(ScreenSide.TOP, ScreenSide.RIGHT, ScreenSide.BOT
 
 private const val NOT_IN_CORNER = -1f
 
-private const val OPAQUE = 255
-
 private const val MAX_ROW_CUTS = 17
 
 internal class SideLight(private val edge: RoundRect, sides: Set<ScreenSide>, private val taperPx: Float) {
@@ -143,7 +141,7 @@ internal class SideLight(private val edge: RoundRect, sides: Set<ScreenSide>, pr
         }
 
         private fun put(column: Int, light: Float) {
-            alphas[row * rowBytes + column] = (OPAQUE * light + 0.5f).toInt().toByte()
+            alphas[row * rowBytes + column] = alphaByte(light).toByte()
         }
     }
 }

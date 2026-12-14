@@ -12,6 +12,8 @@ private const val OUTLINE_ALPHA = 0.15f
 
 private const val INVISIBLE = 0.02f
 
+internal const val MAX_SPARKS = 200
+
 internal abstract class SparkEffect(brush: OutlineBrush) : OverOutlineEffect(brush, OUTLINE_ALPHA) {
     protected abstract val sites: SparkSites
     private val destination = RectF()
@@ -44,4 +46,5 @@ internal fun GlowOutline.sparkSeed(base: Int): Int = if (opensInward) base else 
 internal fun sparkCount(length: Float, spacing: Float, fewest: Int, most: Int): Int =
     (length / spacing).roundToInt().coerceIn(fewest, most)
 
-internal fun siteFraction(index: Int, count: Int, random: Random): Float = (index + random.nextFloat()) / count
+internal inline fun siteFractions(count: Int, random: Random, drawRest: (index: Int) -> Unit): FloatArray =
+    FloatArray(count) { index -> ((index + random.nextFloat()) / count).also { drawRest(index) } }

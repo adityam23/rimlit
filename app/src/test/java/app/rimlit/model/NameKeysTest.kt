@@ -5,7 +5,7 @@ import org.junit.Test
 import java.util.Locale
 import kotlin.test.assertEquals
 
-class AppNamesTest {
+class NameKeysTest {
 
     private val original = Locale.getDefault()
 
@@ -15,6 +15,6 @@ class AppNamesTest {
     @Test
     fun nameKeyIsTheSameWhateverThePhonesLanguage() {
         Locale.setDefault(Locale.forLanguageTag("tr"))
-        assertEquals("instagram", appNameKey("INSTAGRAM"))
+        assertEquals("instagram", nameKey("INSTAGRAM"))
     }
 }

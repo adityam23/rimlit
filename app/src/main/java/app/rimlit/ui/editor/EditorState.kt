@@ -7,6 +7,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -43,6 +44,7 @@ import app.rimlit.model.switchedTo
 import app.rimlit.model.useFor
 import app.rimlit.model.withImages
 import app.rimlit.ui.titleRes
+import kotlinx.coroutines.flow.StateFlow
 
 internal enum class EditorTab(val part: LookPart?) {
     BASE(LookPart.BASE),
@@ -66,7 +68,7 @@ internal class EditorSources(
     val drafts: LookDrafts,
     val settings: State<GlowSettings>,
     val uiPrefs: State<UiPrefs>,
-    val apps: State<List<AppInfo>>,
+    val apps: StateFlow<List<AppInfo>>,
 )
 
 private fun GlowSettings.copyOf(look: Look, names: EditorNames): Look =
@@ -101,7 +103,7 @@ internal class LookEditorState(
 
     val settings: GlowSettings get() = sources.settings.value
 
-    val shownApps: List<AppInfo> by derivedStateOf { sources.apps.value.matching(appQuery) }
+    val apps: StateFlow<List<AppInfo>> get() = sources.apps
 
     val changed: Set<LookControl> by derivedStateOf { this.look.changedControls() }
 
@@ -195,6 +197,7 @@ internal class LookEditorState(
                         offScreen,
                         dialog?.let(::saved),
                         appQuery,
+                        ArrayList(tickedHere),
                     )
                 }
             },
@@ -209,6 +212,7 @@ internal class LookEditorState(
                     offScreen = fields[4] as Boolean
                     dialog = (fields[5] as String?)?.let(::restored)
                     appQuery = fields[6] as String
+                    tickedHere = (fields[7] as List<*>).map(Any?::toString).toSet()
                 }
                 Held(editor)
             },
@@ -255,15 +259,17 @@ internal class LookEditorState(
 internal class EditorNames(val premade: (Premade) -> String, val copy: (String) -> String)
 
 @Composable
-internal fun rememberLookEditorState(viewModel: MainViewModel, target: EditorTarget): LookEditorState? {
-    val stored = viewModel.storedSettings.collectAsStateWithLifecycle()
-    val settings = remember(stored) { derivedStateOf { stored.value ?: GlowSettings() } }
+internal fun rememberLookEditorState(
+    viewModel: MainViewModel,
+    stored: GlowSettings,
+    target: EditorTarget,
+): LookEditorState? {
+    val settings = rememberUpdatedState(stored)
     val uiPrefs = viewModel.uiPrefs.collectAsStateWithLifecycle()
-    val apps = viewModel.apps.collectAsStateWithLifecycle()
     val drafts = LocalContext.current.lookDrafts
     val resources = LocalResources.current
     val sources = remember(viewModel) {
-        EditorSources(viewModel::preview, { viewModel.updateUi(it) }, drafts, settings, uiPrefs, apps)
+        EditorSources(viewModel::preview, { viewModel.updateUi(it) }, drafts, settings, uiPrefs, viewModel.apps)
     }
     val names = remember(resources) {
         EditorNames(
@@ -273,6 +279,13 @@ internal fun rememberLookEditorState(viewModel: MainViewModel, target: EditorTar
     }
     val saver = remember(sources, names) { LookEditorState.saver(sources, names) }
     return rememberSaveable(saver = saver) { LookEditorState.held(sources, names, target) }.editor
+}
+
+@Composable
+internal fun LookEditorState.rememberShownApps(): List<AppInfo> {
+    val listed by apps.collectAsStateWithLifecycle()
+    val appsTab = tab == EditorTab.APPS
+    return remember(listed, appQuery, appsTab) { if (appsTab) listed.matching(appQuery) else emptyList() }
 }
 
 internal class Held(val editor: LookEditorState?)

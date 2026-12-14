@@ -19,7 +19,7 @@ internal data class PillMetrics(
     val margin: Float,
     val minLabel: Float,
 ) {
-    val minWidth: Float get() = startPadding + icon + spacing + minLabel + endPadding
+    fun minWidth(gap: Float = spacing): Float = startPadding + icon + gap + minLabel + endPadding
 
     companion object {
         fun at(pxPerDp: Float) = PillMetrics(
@@ -58,9 +58,7 @@ internal fun pillPlacement(
 
 internal fun View.pillPlacement(settings: GlowSettings?, metrics: PillMetrics): PillPlacement {
     val density = resources.displayMetrics.density
-    val custom = settings?.customCutout
-    val detected = displayCutout()
-    val cutout = (custom?.let { detected?.redrawn(it, density, width.toFloat(), height.toFloat()) } ?: detected)
+    val cutout = displayCutout()?.redrawn(settings?.customCutout, density, width.toFloat(), height.toFloat())
         ?.takeIf { it.side == ScreenSide.TOP }?.bounds
         ?.let { Rect(it.left, it.top, it.right, it.bottom) }
     return pillPlacement(
@@ -78,7 +76,7 @@ private fun island(windowWidth: Int, cutout: Rect, metrics: PillMetrics): PillPl
     val gap = cutout.width + 2 * clearance
     val x = cutout.left - clearance - leading
     val maxWidth = windowWidth - margin - x
-    if (x < margin || maxWidth - leading - gap - endPadding < minLabel) return null
+    if (x < margin || maxWidth < minWidth(gap)) return null
     val height = max(height, cutout.height + 2 * clearance)
     PillPlacement(
         x = x.roundToInt(),
@@ -99,7 +97,7 @@ private fun topCentre(windowWidth: Int, cutout: Rect?, metrics: PillMetrics): Pi
 
         clear.left >= centre || clear.right <= centre -> {
             val room = 2 * min(abs(clear.left - centre), abs(clear.right - centre))
-            if (room >= minWidth) margin to min(full, room) else clear.bottom to full
+            if (room >= minWidth()) margin to min(full, room) else clear.bottom to full
         }
 
         else -> clear.bottom to full
@@ -124,13 +122,12 @@ private fun PillPlacement.moved(
     val movedY = (y + dy).coerceIn(0f, max(0f, (windowHeight - height).toFloat())).roundToInt()
     val margin = metrics.margin
     return if (centred) {
-        val reach = max(0f, (windowWidth - 2 * margin - metrics.minWidth) / 2)
+        val reach = max(0f, (windowWidth - 2 * margin - metrics.minWidth()) / 2)
         val movedX = dx.coerceIn(-reach, reach)
         val width = min(maxWidth.toFloat(), windowWidth - 2 * margin - 2 * abs(movedX))
         copy(x = movedX.roundToInt(), y = movedY, maxWidth = width.roundToInt())
     } else {
-        val narrowest = metrics.startPadding + metrics.icon + gap + metrics.minLabel + metrics.endPadding
-        val movedX = (x + dx).coerceIn(margin, max(margin, windowWidth - margin - narrowest))
+        val movedX = (x + dx).coerceIn(margin, max(margin, windowWidth - margin - metrics.minWidth(gap.toFloat())))
         copy(x = movedX.roundToInt(), y = movedY, maxWidth = (windowWidth - margin - movedX).roundToInt())
     }
 }

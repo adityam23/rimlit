@@ -3,7 +3,7 @@ package app.rimlit.ui.glow.effects
 import android.graphics.Canvas
 import android.graphics.PathEffect
 import android.graphics.Shader
-import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.BuildCache
 import kotlin.math.max
 import kotlin.math.min
 
@@ -59,9 +59,13 @@ internal class BladesEffect(brush: OutlineBrush, private val motion: BladeMotion
     OverOutlineEffect(brush, TRACK_ALPHA) {
     private val comets = Array(motion.blades) { BladeComet(brush) }
     private val place = BladePlace()
-    private val dashes by lazy { brush.outline.part(Dashes) }
+    private val dashes by lazy(LazyThreadSafetyMode.NONE) { brush.outline.part(Dashes) }
+    private val marquee = BuildCache<Float, PathEffect> { laps ->
+        dashes.at(laps * MARQUEE_PERIODS_PER_LAP * dashes.period)
+    }
 
-    override fun outlineDash(t: Float): PathEffect? = if (dashing == BladeDashing.MARQUEE) marquee(laps(t)) else null
+    override fun outlineDash(t: Float): PathEffect? =
+        if (dashing == BladeDashing.MARQUEE) marquee.get(laps(t)) else null
 
     override fun drawOver(canvas: Canvas, t: Float, palette: Shader?) {
         val laps = laps(t)
@@ -76,14 +80,8 @@ internal class BladesEffect(brush: OutlineBrush, private val motion: BladeMotion
     private fun cometDash(laps: Float): PathEffect? = when (dashing) {
         BladeDashing.SOLID -> null
         BladeDashing.MORSE -> dashes.at(place.head)
-        BladeDashing.MARQUEE -> marquee(laps)
+        BladeDashing.MARQUEE -> marquee.get(laps)
     }
-
-    private fun marquee(laps: Float): PathEffect = dashes.at(laps * MARQUEE_PERIODS_PER_LAP * dashes.period)
 }
 
-internal fun blades(
-    brush: OutlineBrush,
-    dashing: BladeDashing,
-    motion: (GlowOutline) -> BladeMotion,
-): GlowEffectPainter = if (brush.still) GlowEffect(brush) else BladesEffect(brush, motion(brush.outline), dashing)
+internal fun bladeSeconds(laps: Float): Float = laps / BLADE_LAPS_PER_SECOND

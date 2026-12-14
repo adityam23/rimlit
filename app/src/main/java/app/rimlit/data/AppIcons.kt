@@ -3,7 +3,6 @@ package app.rimlit.data
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.os.UserHandle
 import android.util.Log
 import android.util.LruCache
@@ -14,20 +13,22 @@ import kotlinx.coroutines.withContext
 private const val TAG = "AppIcons"
 
 fun PackageManager.appIcon(packageName: String, sizePx: Int): Bitmap? = try {
-    rasterised(packageName, sizePx) { getApplicationIcon(packageName) }
+    untrustedBitmap("$packageName's icon") { getApplicationIcon(packageName).toBitmap(sizePx, sizePx) }
 } catch (e: PackageManager.NameNotFoundException) {
     Log.w(TAG, "No icon for $packageName", e)
     null
 }
 
 fun PackageManager.appIcon(info: ApplicationInfo, user: UserHandle, sizePx: Int): Bitmap? =
-    rasterised(info.packageName, sizePx) { getUserBadgedIcon(getApplicationIcon(info), user) }
+    untrustedBitmap("${info.packageName}'s icon") {
+        getUserBadgedIcon(getApplicationIcon(info), user).toBitmap(sizePx, sizePx)
+    }
 
 @Suppress("TooGenericExceptionCaught")
-private inline fun rasterised(packageName: String, sizePx: Int, icon: () -> Drawable): Bitmap? = try {
-    icon().toBitmap(sizePx, sizePx)
+internal fun untrustedBitmap(source: String, load: () -> Bitmap?): Bitmap? = try {
+    load()?.let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
 } catch (e: RuntimeException) {
-    Log.w(TAG, "Skipping $packageName's broken icon", e)
+    Log.w(TAG, "Skipping $source", e)
     null
 }
 

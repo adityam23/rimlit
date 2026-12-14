@@ -6,13 +6,13 @@ import app.rimlit.model.AutoColors
 import app.rimlit.model.ColorMode
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
+import app.rimlit.model.OTHER_APP
 import app.rimlit.model.QuietHours
 import app.rimlit.model.QuietScope
 import app.rimlit.model.Rule
 
 internal object Fixtures {
 
-    const val OTHER_APP = "com.example.chat"
     const val OWN_APP = "app.rimlit"
 
     fun post(

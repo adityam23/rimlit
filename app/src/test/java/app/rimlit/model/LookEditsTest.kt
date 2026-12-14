@@ -9,12 +9,9 @@ import kotlin.test.assertTrue
 
 class LookEditsTest {
 
-    private val app = "com.example.chat"
-    private val red = 0xFFFF0000.toInt()
-
     private val settings = GlowSettings(looks = listOf(Look(), workLook))
     private val ruledForWorkAndDefault = settings
-        .withAppRule(app, Rule("work"))
+        .withAppRule(OTHER_APP, Rule("work"))
         .withAppRule("com.example.mail", Rule(DEFAULT_LOOK_ID))
 
     private fun full() = settingsWithLooks(MAX_LOOKS)
@@ -75,45 +72,45 @@ class LookEditsTest {
         val deleted = ruledForWorkAndDefault.deleteLook("work")
         assertNull(deleted.look("work"))
         assertEquals(mapOf("com.example.mail" to Rule(DEFAULT_LOOK_ID)), deleted.appRules)
-        assertEquals(GlowStyle.GLOW, (deleted.resolve(app, listOf(red)) as Resolution.Ready).spec.style)
+        assertEquals(GlowStyle.GLOW, (deleted.resolve(OTHER_APP, listOf(RED_ARGB)) as Resolution.Ready).spec.style)
     }
 
     @Test
     fun theDefaultLookCannotBeDeleted() {
-        val ruled = settings.withAppRule(app, Rule("work"))
+        val ruled = settings.withAppRule(OTHER_APP, Rule("work"))
         assertEquals(ruled, ruled.deleteLook(DEFAULT_LOOK_ID))
     }
 
     @Test
     fun anAppRuleIsSetReplacedAndCleared() {
-        val looked = settings.withAppRule(app, Rule("work"))
-        assertEquals(Rule("work"), looked.appRules[app])
-        val replaced = looked.withAppRule(app, Rule(DEFAULT_LOOK_ID))
-        assertEquals(Rule(DEFAULT_LOOK_ID), replaced.appRules[app])
-        assertEquals(emptyMap(), replaced.withAppRule(app, null).appRules)
+        val looked = settings.withAppRule(OTHER_APP, Rule("work"))
+        assertEquals(Rule("work"), looked.appRules[OTHER_APP])
+        val replaced = looked.withAppRule(OTHER_APP, Rule(DEFAULT_LOOK_ID))
+        assertEquals(Rule(DEFAULT_LOOK_ID), replaced.appRules[OTHER_APP])
+        assertEquals(emptyMap(), replaced.withAppRule(OTHER_APP, null).appRules)
     }
 
     @Test
     fun anAppGivenALookGlowsWithItAndTheDefaultLookNeedsNoRule() {
-        assertEquals(DEFAULT_LOOK_ID, settings.lookFor(app).id, "no rule: the default look")
-        val looked = settings.withAppLook(app, "work")
-        assertEquals(Rule("work"), looked.appRules[app])
-        assertEquals("work", looked.lookFor(app).id)
-        val back = looked.withAppLook(app, DEFAULT_LOOK_ID)
+        assertEquals(DEFAULT_LOOK_ID, settings.lookFor(OTHER_APP).id, "no rule: the default look")
+        val looked = settings.withAppLook(OTHER_APP, "work")
+        assertEquals(Rule("work"), looked.appRules[OTHER_APP])
+        assertEquals("work", looked.lookFor(OTHER_APP).id)
+        val back = looked.withAppLook(OTHER_APP, DEFAULT_LOOK_ID)
         assertEquals(emptyMap(), back.appRules, "back to the default look is no rule at all")
-        assertEquals(DEFAULT_LOOK_ID, settings.withAppRule(app, Rule("gone")).lookFor(app).id)
+        assertEquals(DEFAULT_LOOK_ID, settings.withAppRule(OTHER_APP, Rule("gone")).lookFor(OTHER_APP).id)
     }
 
     @Test
     fun aRuleNamingAMissingLookAppliesAsTheDefaultLook() {
         val ruled = ruledForWorkAndDefault.withAppRule("com.example.old", Rule("gone"))
-        assertEquals(workLook, ruled.appLook(app))
+        assertEquals(workLook, ruled.appLook(OTHER_APP))
         assertEquals(Look(), ruled.appLook("com.example.mail"))
         assertNull(ruled.appLook("com.example.old"), "names a missing look")
         assertNull(ruled.appLook("com.example.none"), "no rule")
         assertEquals(
-            ruled.resolve("com.example.none", listOf(red)),
-            ruled.resolve("com.example.old", listOf(red)),
+            ruled.resolve("com.example.none", listOf(RED_ARGB)),
+            ruled.resolve("com.example.old", listOf(RED_ARGB)),
             "the resolver applies it as appLook says",
         )
     }
@@ -140,7 +137,7 @@ class LookEditsTest {
 
     @Test
     fun importedLooksAreAddedUnderNewIdsWithClashingNamesNumbered() {
-        val ruled = settings.withAppRule(app, Rule("work"))
+        val ruled = settings.withAppRule(OTHER_APP, Rule("work"))
         val night = Look(id = "work", name = "Night", style = GlowStyle.BASIC)
         val ids = generateSequence(1) { it + 1 }.map { "new$it" }.iterator()
         val imported = ruled.addImportedLooks(listOf(workLook, Look(), night)) { ids.next() }

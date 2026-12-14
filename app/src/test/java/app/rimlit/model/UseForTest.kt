@@ -7,9 +7,8 @@ import kotlin.test.assertNull
 
 class UseForTest {
 
-    private val work = Look(id = "work", name = "Work", style = GlowStyle.BLADE)
     private val settings = GlowSettings(
-        looks = listOf(Look(), work),
+        looks = listOf(Look(), workLook),
         appRules = mapOf("a" to Rule("work"), "b" to Rule("work"), "c" to Rule(DEFAULT_LOOK_ID)),
     )
     private val full = settingsWithLooks(MAX_LOOKS)
@@ -35,8 +34,8 @@ class UseForTest {
 
     @Test
     fun anAppWithAnotherLookOfItsOwnNamesItInsteadOfATick() {
-        assertEquals(work, settings.ownLookInstead("a", lookId = "night", ticked = emptySet()))
-        assertEquals(work, settings.ownLookInstead("a", lookId = DEFAULT_LOOK_ID, ticked = emptySet()), "default's too")
+        assertEquals(workLook, settings.ownLookInstead("a", lookId = "night", ticked = emptySet()))
+        assertEquals(workLook, settings.ownLookInstead("a", lookId = DEFAULT_LOOK_ID, ticked = emptySet()), "default's too")
         assertNull(settings.ownLookInstead("a", lookId = "work", ticked = emptySet()), "its own look ticks it")
         assertNull(settings.ownLookInstead("a", lookId = "night", ticked = setOf("a")), "ticked here keeps its tick")
         assertNull(settings.ownLookInstead("c", lookId = "work", ticked = emptySet()), "a rule naming the default")
@@ -48,14 +47,14 @@ class UseForTest {
     @Test
     fun looksListTheDefaultFirstThenInTheOrderMade() {
         val night = Look(id = "night", name = "Night")
-        val looks = settings.copy(looks = listOf(Look(), work, night), defaultLookId = "work")
+        val looks = settings.copy(looks = listOf(Look(), workLook, night), defaultLookId = "work")
         assertEquals(listOf("work", DEFAULT_LOOK_ID, "night"), looks.looksDefaultFirst.map { it.id })
         assertEquals(listOf(DEFAULT_LOOK_ID, "work"), settings.looksDefaultFirst.map { it.id })
     }
 
     @Test
     fun savingReplacesTheLookAndItsAppsExactly() {
-        val edited = work.copy(thicknessDp = 9f)
+        val edited = workLook.copy(thicknessDp = 9f)
         val saved = saved(settings.savingLook(edited, UseFor(false, apps = setOf("b", "d")), isNew = false))
         assertEquals(edited, saved.look("work"))
         assertEquals(
@@ -68,13 +67,13 @@ class UseForTest {
 
     @Test
     fun anAppTickedForAnotherLookMovesToIt() {
-        val saved = saved(settings.savingLook(work, UseFor(isDefault = false, apps = setOf("a", "b", "c")), false))
+        val saved = saved(settings.savingLook(workLook, UseFor(isDefault = false, apps = setOf("a", "b", "c")), false))
         assertEquals(Rule("work"), saved.appRules["c"])
     }
 
     @Test
     fun aLookTakesTheDefaultButTheDefaultIsNeverLeftWithout() {
-        val made = saved(settings.savingLook(work, UseFor(isDefault = true, apps = emptySet()), isNew = false))
+        val made = saved(settings.savingLook(workLook, UseFor(isDefault = true, apps = emptySet()), isNew = false))
         assertEquals("work", made.defaultLookId)
         val stays = saved(settings.savingLook(Look(), nowhere, isNew = false))
         assertEquals(DEFAULT_LOOK_ID, stays.defaultLookId, "one look is always the default")
@@ -94,7 +93,7 @@ class UseForTest {
         assertEquals(LookSave.Refused.NAME_TAKEN, settings.savingLook(night.copy(name = "work"), nowhere, isNew = true))
         assertEquals(
             LookSave.Refused.NAME_TAKEN,
-            settings.savingLook(work.copy(name = "DEFAULT"), nowhere, isNew = false),
+            settings.savingLook(workLook.copy(name = "DEFAULT"), nowhere, isNew = false),
             "renamed as another look, matched ignoring case",
         )
         assertEquals(LookSave.Refused.LOOK_LIMIT, full.savingLook(night, nowhere, isNew = true))
@@ -103,17 +102,17 @@ class UseForTest {
             full.savingLook(night.copy(name = "Look 2"), nowhere, isNew = true),
             "no room comes first: a new name can't help",
         )
-        assertEquals(LookSave.Refused.ID_TAKEN, settings.savingLook(work, nowhere, isNew = true), "never twice")
+        assertEquals(LookSave.Refused.ID_TAKEN, settings.savingLook(workLook, nowhere, isNew = true), "never twice")
     }
 
     @Test
     fun aSavedLookThatIsGoneIsNotSavedAgain() {
         val deleted = settings.copy(looks = listOf(Look()), appRules = emptyMap())
-        assertEquals(LookSave.Refused.LOOK_DELETED, deleted.savingLook(work, UseFor(false, setOf("a")), isNew = false))
+        assertEquals(LookSave.Refused.LOOK_DELETED, deleted.savingLook(workLook, UseFor(false, setOf("a")), isNew = false))
         val renamedOver = deleted.copy(looks = listOf(Look(), Look(id = "other", name = "Work")))
         assertEquals(
             LookSave.Refused.LOOK_DELETED,
-            renamedOver.savingLook(work, nowhere, isNew = false),
+            renamedOver.savingLook(workLook, nowhere, isNew = false),
             "gone comes first, even when another look has its name now",
         )
         val edited = full.looks.last().copy(thicknessDp = 9f)
@@ -149,8 +148,8 @@ class UseForTest {
 
     @Test
     fun aLookSavedAlwaysShowsSomething() {
-        val nothing = work.copy(style = GlowStyle.NONE, particles = null)
+        val nothing = workLook.copy(style = GlowStyle.NONE, particles = null)
         val saved = saved(settings.savingLook(nothing, nowhere, isNew = false))
-        assertEquals(work.basedOn.style, saved.look("work")?.style, "no edge and no particles: the edge comes back")
+        assertEquals(workLook.basedOn.style, saved.look("work")?.style, "no edge and no particles: the edge comes back")
     }
 }

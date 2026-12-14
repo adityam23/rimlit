@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 class SetupRunTest {
 
     private val added = "added"
-    private val settings = GlowSettings(looks = listOf(Look(speed = 2f), Look(id = "work", name = "Work")))
+    private val settings = GlowSettings(looks = listOf(Look(speed = 2f), workLook))
 
     private fun full() = settingsWithLooks(MAX_LOOKS)
 

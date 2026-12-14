@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +51,7 @@ private val PresetColors = listOf(
 
 @Composable
 fun PaletteEditor(colors: List<Int>, onChange: (List<Int>) -> Unit, modifier: Modifier = Modifier) {
-    var selected by remember { mutableIntStateOf(0) }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
     val slot = selected.coerceIn(colors.indices)
 
     fun edited(argb: Int) = colors.toMutableList().also { it[slot] = argb }
@@ -159,7 +158,7 @@ private fun Swatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
     )
 }
 
-fun paletteBrush(colors: List<Int>): Brush {
+private fun paletteBrush(colors: List<Int>): Brush {
     val stops = colors.map(::Color)
     return if (stops.size == 1) SolidColor(stops[0]) else Brush.horizontalGradient(stops)
 }

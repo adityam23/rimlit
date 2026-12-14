@@ -1,7 +1,5 @@
 package app.rimlit.model
 
-import java.util.Locale
-
 const val DEFAULT_LOOK_ID = "default"
 
 const val DEFAULT_LOOK_NAME = "Default"
@@ -49,4 +47,4 @@ fun fitLookName(text: String, max: Int = GlowSettings.Ranges.lookNameLength.last
     return text.take(if (splitsPair) max - 1 else max).trim()
 }
 
-fun lookNameKey(name: String): String = name.lowercase(Locale.ROOT)
+fun fitLookNameOrNull(text: String): String? = fitLookName(text).takeIf(::isValidLookName)

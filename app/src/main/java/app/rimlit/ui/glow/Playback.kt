@@ -36,13 +36,17 @@ data class DeviceConditions(val animationsOff: Boolean, val powerSave: Boolean) 
     }
 }
 
-data class Playback(val brightness: Float, val still: Boolean, val maxFps: Int?, val particleShare: Float)
+enum class Clock { RUNNING, STILL, SHOWCASE }
+
+data class Playback(val brightness: Float, val clock: Clock, val maxFps: Int?, val particleShare: Float) {
+    val still: Boolean get() = clock == Clock.STILL
+}
 
 fun GlowSpec.playback(lockScreen: Boolean, device: DeviceConditions): Playback {
     val saving = batterySaver == BatterySaver.ALWAYS || (batterySaver == BatterySaver.WITH_SYSTEM && device.powerSave)
     return Playback(
         brightness = if (lockScreen) screenOffBrightness else brightness,
-        still = device.animationsOff,
+        clock = if (device.animationsOff) Clock.STILL else Clock.RUNNING,
         maxFps = BATTERY_SAVER_FPS.takeIf { saving },
         particleShare = when {
             device.animationsOff -> 0f
@@ -51,6 +55,9 @@ fun GlowSpec.playback(lockScreen: Boolean, device: DeviceConditions): Playback {
         },
     )
 }
+
+fun GlowSpec.previewPlayback(device: DeviceConditions, moving: Boolean): Playback =
+    playback(lockScreen = false, device).let { if (moving && !it.still) it else it.copy(clock = Clock.SHOWCASE) }
 
 val LocalDeviceConditions = compositionLocalOf<DeviceConditions> {
     error("No device conditions: the composition root provides them with ProvideDeviceConditions")

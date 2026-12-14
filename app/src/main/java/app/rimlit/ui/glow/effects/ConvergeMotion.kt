@@ -2,10 +2,10 @@ package app.rimlit.ui.glow.effects
 
 import app.rimlit.model.ScreenSide
 import app.rimlit.ui.glow.GlowOutline
-import app.rimlit.ui.glow.easeInOut
+import app.rimlit.ui.glow.fallAfter
+import app.rimlit.ui.glow.riseUntil
+import app.rimlit.ui.glow.wrap
 import kotlin.math.abs
-
-private const val LAPS_PER_MEETING = 1f
 
 private const val TRAVEL_SHARE = 0.7f
 
@@ -45,12 +45,10 @@ private fun OutlineMarks.corners(side: ScreenSide): List<Float> = when (side) {
     ScreenSide.RIGHT -> listOf(topRight, bottomRight)
 }
 
-internal fun convergeProgress(laps: Float): Float = (laps / LAPS_PER_MEETING).mod(1f)
+internal fun convergeProgress(laps: Float): Float = laps.wrap(1f)
 
 internal fun converging(progress: Float): Boolean = progress < TRAVEL_SHARE
 
-internal fun convergeFront(progress: Float): Float =
-    if (converging(progress)) easeInOut(progress / TRAVEL_SHARE) else 1f
+internal fun convergeFront(progress: Float): Float = riseUntil(TRAVEL_SHARE, progress)
 
-internal fun convergeFlash(progress: Float): Float =
-    if (converging(progress)) 1f else 1f - easeInOut((progress - TRAVEL_SHARE) / (1f - TRAVEL_SHARE))
+internal fun convergeFlash(progress: Float): Float = fallAfter(TRAVEL_SHARE, progress)

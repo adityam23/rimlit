@@ -1,9 +1,9 @@
 package app.rimlit.ui.glow.effects
 
 import android.graphics.Canvas
-import android.graphics.Color
 import androidx.core.graphics.ColorUtils
 import app.rimlit.ui.glow.OutlineFlow
+import app.rimlit.ui.glow.alphaByte
 import app.rimlit.ui.glow.raisedCosine
 import app.rimlit.ui.glow.within
 
@@ -21,12 +21,10 @@ private const val FAR_DRIFT = -0.6f
 
 private const val FAR_OFFSET = 0.3f
 
-private const val OPAQUE = 255
-
 internal class AuroraEffect(private val brush: OutlineBrush) : GlowEffectPainter {
-    private val color = brush.solidColor ?: Color.WHITE
+    private val color = brush.maskColor
     private val veil = OutlineFlow(brush.geometry) { along, phase ->
-        ColorUtils.setAlphaComponent(color, (OPAQUE * curtain(along, phase)).toInt())
+        ColorUtils.setAlphaComponent(color, alphaByte(curtain(along, phase)))
     }
 
     override fun draw(canvas: Canvas, t: Float) {

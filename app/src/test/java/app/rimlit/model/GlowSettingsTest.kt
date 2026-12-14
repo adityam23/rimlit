@@ -7,14 +7,13 @@ import kotlin.test.assertNull
 
 class GlowSettingsTest {
 
-    private val app = "com.example.chat"
     private val extracted = listOf(0xFF336699.toInt())
 
     private val settings = GlowSettings(
         looks = listOf(Look(colorMode = ColorMode.CUSTOM, customColors = bluePalette), workLook),
     )
 
-    private fun GlowSettings.ready(packageName: String = app) =
+    private fun GlowSettings.ready(packageName: String = OTHER_APP) =
         (resolve(packageName, extracted) as Resolution.Ready).spec
 
     @Test
@@ -26,7 +25,7 @@ class GlowSettingsTest {
 
     @Test
     fun anAppsLookRuleWinsOverTheDefaultLook() {
-        val spec = settings.copy(appRules = mapOf(app to Rule("work"))).ready()
+        val spec = settings.copy(appRules = mapOf(OTHER_APP to Rule("work"))).ready()
         assertEquals(GlowStyle.BLADE, spec.style)
         assertEquals(GlowPalette.Rainbow, spec.palette)
         assertEquals(GlowStyle.GLOW, settings.ready("com.example.other").style, "other apps keep the default")
@@ -34,15 +33,15 @@ class GlowSettingsTest {
 
     @Test
     fun aRuleNamingAMissingLookFallsBackToTheDefaultLook() {
-        val spec = settings.copy(appRules = mapOf(app to Rule("gone"))).ready()
+        val spec = settings.copy(appRules = mapOf(OTHER_APP to Rule("gone"))).ready()
         assertEquals(settings.ready(), spec)
     }
 
     @Test
     fun aRuledLooksOwnColoursApplyOverTheDefaultLooks() {
         val painted = Look(id = "red", name = "Red", colorMode = ColorMode.CUSTOM, customColors = redPalette)
-        val auto = GlowSettings(looks = listOf(Look(), painted), appRules = mapOf(app to Rule("red")))
-        assertEquals(redPalette, (auto.resolve(app) as Resolution.Ready).spec.palette, "no extraction needed")
+        val auto = GlowSettings(looks = listOf(Look(), painted), appRules = mapOf(OTHER_APP to Rule("red")))
+        assertEquals(redPalette, (auto.resolve(OTHER_APP) as Resolution.Ready).spec.palette, "no extraction needed")
     }
 
     @Test
@@ -50,9 +49,9 @@ class GlowSettingsTest {
         val image = AutoColors(AutoColorSource.NOTIFICATION_IMAGE, count = 2)
         val auto = settings.copy(
             looks = settings.looks + Look(id = "photo", name = "Photo", autoColors = image),
-            appRules = mapOf(app to Rule("photo")),
+            appRules = mapOf(OTHER_APP to Rule("photo")),
         )
-        assertEquals(Resolution.Extract(image), auto.resolve(app))
+        assertEquals(Resolution.Extract(image), auto.resolve(OTHER_APP))
         assertEquals(GlowPalette.Colors(extracted), auto.ready().palette)
     }
 
@@ -83,7 +82,7 @@ class GlowSettingsTest {
     fun theSpecCarriesTheResolvedLooksParticles() {
         val hearts = ParticlePreset.HEARTS.spec
         val withHearts = settings.updateLook("work") { it.copy(style = GlowStyle.NONE, particles = hearts) }
-        val spec = withHearts.copy(appRules = mapOf(app to Rule("work"))).ready()
+        val spec = withHearts.copy(appRules = mapOf(OTHER_APP to Rule("work"))).ready()
         assertEquals(hearts, spec.particles)
         assertEquals(GlowStyle.NONE, spec.style, "a look may show its particles alone")
         assertEquals(hearts, withHearts.previewSpec(withHearts.look("work")!!).particles)
@@ -95,7 +94,7 @@ class GlowSettingsTest {
         val icon = settings.updateLook(settings.defaultLookId) {
             it.copy(particles = ParticleSpec(ParticlePicture.AppIcon, ParticleMotion.FALL))
         }
-        assertEquals(app, icon.ready().iconPackage)
+        assertEquals(OTHER_APP, icon.ready().iconPackage)
         assertEquals("com.other", icon.ready("com.other").iconPackage)
         assertNull(icon.previewSpec().iconPackage, "a preview draws Rimlit's own icon")
         val hearts = settings.updateLook(settings.defaultLookId) { it.copy(particles = ParticlePreset.HEARTS.spec) }
@@ -159,14 +158,14 @@ class GlowSettingsTest {
     fun switchingAnAppSetsOnlyItsOwnSwitchInTheCurrentMode() {
         val mail = "com.example.mail"
         val lists = settings.copy(blockedPackages = setOf(mail), allowedPackages = setOf(mail))
-        val off = lists.withAppSwitched(app, on = false)
-        assertEquals(setOf(mail, app), off.blockedPackages)
-        assertEquals(off, off.withAppSwitched(app, on = false), "a set, not a toggle: a repeated write is the same")
+        val off = lists.withAppSwitched(OTHER_APP, on = false)
+        assertEquals(setOf(mail, OTHER_APP), off.blockedPackages)
+        assertEquals(off, off.withAppSwitched(OTHER_APP, on = false), "a set, not a toggle: a repeated write is the same")
         assertEquals(lists.allowedPackages, off.allowedPackages, "the other mode's list untouched")
         val chosen = lists.copy(onlyChosenApps = true)
-        val on = chosen.withAppSwitched(app, on = true)
-        assertEquals(setOf(mail, app), on.allowedPackages)
+        val on = chosen.withAppSwitched(OTHER_APP, on = true)
+        assertEquals(setOf(mail, OTHER_APP), on.allowedPackages)
         assertEquals(chosen.blockedPackages, on.blockedPackages, "the other mode's list untouched")
-        assertEquals(setOf(app), on.withAppSwitched(mail, on = false).allowedPackages)
+        assertEquals(setOf(OTHER_APP), on.withAppSwitched(mail, on = false).allowedPackages)
     }
 }

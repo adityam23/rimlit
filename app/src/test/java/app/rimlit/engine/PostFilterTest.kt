@@ -3,8 +3,8 @@ package app.rimlit.engine
 import android.app.Notification
 import android.app.NotificationManager
 import app.rimlit.engine.Fixtures.AUTO
-import app.rimlit.engine.Fixtures.OTHER_APP
 import app.rimlit.engine.Fixtures.post
+import app.rimlit.model.OTHER_APP
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

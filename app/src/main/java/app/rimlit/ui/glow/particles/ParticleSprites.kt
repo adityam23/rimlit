@@ -16,7 +16,7 @@ private const val RAINBOW_TINTS = 8
 internal data class SpriteKey(val picture: PictureKey, val sizePx: Int, val tints: List<Int>?) {
     companion object {
         fun of(spec: GlowSpec, particles: ParticleSpec, sizePx: Int) = SpriteKey(
-            picture = PictureKey(particles.picture, spec.iconPackage),
+            picture = spec.pictureKey(particles),
             sizePx = sizePx,
             tints = when (particles.drawnTint) {
                 ParticleTint.IMAGE -> null

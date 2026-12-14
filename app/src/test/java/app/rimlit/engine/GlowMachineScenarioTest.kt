@@ -7,7 +7,6 @@ import app.rimlit.engine.Fixtures.EXTRACTED
 import app.rimlit.engine.Fixtures.LOCK_SCREEN
 import app.rimlit.engine.Fixtures.NIGHT
 import app.rimlit.engine.Fixtures.NORMAL
-import app.rimlit.engine.Fixtures.OTHER_APP
 import app.rimlit.engine.Fixtures.PREVIEW_SPEC
 import app.rimlit.engine.Fixtures.RULED
 import app.rimlit.engine.Fixtures.SCREEN_OFF
@@ -22,6 +21,7 @@ import app.rimlit.model.ColorMode
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowStyle
+import app.rimlit.model.OTHER_APP
 import app.rimlit.model.QuietScope
 import org.junit.Test
 import kotlin.test.assertEquals

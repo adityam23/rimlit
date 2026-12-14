@@ -6,7 +6,7 @@ import android.util.Log
 import app.rimlit.R
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.fitLookName
-import app.rimlit.model.isValidLookName
+import app.rimlit.model.fitLookNameOrNull
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val TAG = "PaletteLookNames"
@@ -29,7 +29,7 @@ internal fun PaletteLookNames.labelOrPackageName(packageName: String): String =
 
 internal fun PaletteLookNames.fittedLookName(label: String, others: Int): String? {
     val room = (Ranges.lookNameLength.last - lookName("", others).length).coerceAtLeast(1)
-    return fitLookName(lookName(fitLookName(label, room), others)).takeIf(::isValidLookName)
+    return fitLookNameOrNull(lookName(fitLookName(label, room), others))
 }
 
 internal class AppPaletteLookNames(context: Context) : PaletteLookNames {

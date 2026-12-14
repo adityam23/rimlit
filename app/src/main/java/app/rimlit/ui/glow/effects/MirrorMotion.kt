@@ -1,6 +1,7 @@
 package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.progressThrough
 import kotlin.math.withSign
 
 internal class MirrorMotion(outline: GlowOutline) : MirroredMotion(outline) {
@@ -11,7 +12,7 @@ internal class MirrorMotion(outline: GlowOutline) : MirroredMotion(outline) {
     override fun tail(laps: Float, leg: Float) = tail
 }
 
-internal fun mirrorProgress(laps: Float): Float = (laps / (0.5f + BLADE_TAIL)).mod(1f)
+internal fun mirrorProgress(laps: Float): Float = laps.progressThrough(0.5f + BLADE_TAIL)
 
 private val MIRROR_MEET_FRACTION = 0.5f / (0.5f + BLADE_TAIL)
 

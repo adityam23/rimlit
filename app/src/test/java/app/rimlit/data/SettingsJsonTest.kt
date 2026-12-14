@@ -3,6 +3,7 @@ package app.rimlit.data
 import app.rimlit.model.ALL_SIDES
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.AutoColors
+import app.rimlit.model.BLUE_ARGB
 import app.rimlit.model.ColorMode
 import app.rimlit.model.EdgeRegion
 import app.rimlit.model.GlowPalette
@@ -20,6 +21,7 @@ import app.rimlit.model.ParticleSpec
 import app.rimlit.model.ParticleTint
 import app.rimlit.model.customParticles
 import app.rimlit.model.Premade
+import app.rimlit.model.RED_ARGB
 import app.rimlit.model.Rule
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.newId
@@ -30,7 +32,6 @@ import kotlin.test.assertTrue
 
 class SettingsJsonTest {
 
-    private val red = 0xFFFF0000.toInt()
     private val star = ParticlePicture.Builtin(ParticleImage.STAR)
     private val imageA = "0b8e1c5e-3f4a-4c2d-9a71-5d2e8f6b1a90"
     private val imageB = "f2c4a6e8-1b3d-4f5a-8c7e-9d0b2a4c6e81"
@@ -42,7 +43,7 @@ class SettingsJsonTest {
             style = GlowStyle.BLADE,
             colorMode = ColorMode.CUSTOM,
             autoColors = AutoColors(AutoColorSource.NOTIFICATION_IMAGE, count = 3),
-            customColors = GlowPalette.Colors(listOf(red, 0x8000FF00.toInt(), 0)),
+            customColors = GlowPalette.Colors(listOf(RED_ARGB, 0x8000FF00.toInt(), 0)),
             region = EdgeRegion.CUTOUT_AND_EDGE,
             sides = setOf(ScreenSide.LEFT, ScreenSide.BOTTOM),
             thicknessDp = 7.5f,
@@ -217,7 +218,7 @@ class SettingsJsonTest {
         assertEquals(MAX_PALETTE_COLORS, decodeOne(""","customColors":[$many]""").customColors.argb.size)
 
         val mixed = decodeOne(""","customColors":["zz", 5, "1ffffffff", "-1", "ff0000ff"]""")
-        assertEquals(listOf(0xFF0000FF.toInt()), mixed.customColors.argb)
+        assertEquals(listOf(BLUE_ARGB), mixed.customColors.argb)
 
         assertEquals(Look().customColors, decodeOne(""","customColors":["nope"]""").customColors)
 

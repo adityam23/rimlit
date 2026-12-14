@@ -4,16 +4,16 @@ import app.rimlit.data.AppInfo
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.Rule
+import app.rimlit.model.workLook
 import org.junit.Test
 import kotlin.test.assertEquals
 
 class AppFilterTest {
 
     private val apps = listOf("Alpha", "Bravo", "Charlie", "Delta").map { AppInfo("com.example.${it.lowercase()}", it) }
-    private val work = Look(id = "work", name = "Work")
     private val settings = GlowSettings(
-        looks = listOf(Look(), work),
-        appRules = mapOf("com.example.delta" to Rule(work.id), "com.example.alpha" to Rule("gone")),
+        looks = listOf(Look(), workLook),
+        appRules = mapOf("com.example.delta" to Rule(workLook.id), "com.example.alpha" to Rule("gone")),
         blockedPackages = setOf("com.example.charlie"),
         allowedPackages = setOf("com.example.bravo"),
     )

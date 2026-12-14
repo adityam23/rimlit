@@ -10,6 +10,7 @@ import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowStyle
 import app.rimlit.model.Look
+import app.rimlit.ui.glow.Clock
 import app.rimlit.ui.glow.Playback
 
 private const val GUIDE_THICKNESS_DP = 1f
@@ -28,7 +29,7 @@ internal fun FitGuide(settings: GlowSettings, region: EdgeRegion, modifier: Modi
     )
     ScreenGlow(
         spec = settings.previewSpec(guide),
-        playback = Playback(brightness = 1f, still = true, maxFps = null, particleShare = 0f),
+        playback = Playback(brightness = 1f, clock = Clock.STILL, maxFps = null, particleShare = 0f),
         modifier = modifier,
     )
 }

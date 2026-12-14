@@ -2,6 +2,7 @@ package app.rimlit.ui.glow.effects
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -11,10 +12,13 @@ import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSpec
+import app.rimlit.ui.glow.Clock
 import app.rimlit.ui.glow.GlowGeometry
 import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.OPAQUE
 import app.rimlit.ui.glow.Playback
 import app.rimlit.ui.glow.SideMask
+import app.rimlit.ui.glow.alphaByte
 import app.rimlit.ui.glow.keptWhere
 import app.rimlit.ui.glow.paletteFlow
 import app.rimlit.ui.glow.roundStrokePaint
@@ -33,7 +37,11 @@ internal class OutlineBrush(
 
     val still: Boolean get() = playback.still
 
+    val showcase: Boolean get() = playback.clock == Clock.SHOWCASE
+
     val solidColor: Int? = (spec.palette as? GlowPalette.Colors)?.argb?.singleOrNull()
+
+    val maskColor: Int get() = solidColor ?: Color.WHITE
 
     private val core = roundStrokePaint(
         Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG,
@@ -72,7 +80,7 @@ internal class OutlineBrush(
 
     private fun Paint.tint(shader: Shader?, alpha: Float): Paint = apply {
         this.shader = sideCut?.cut(shader) ?: shader
-        this.alpha = (255 * alpha * playback.brightness).toInt().coerceIn(0, 255)
+        this.alpha = alphaByte(alpha * playback.brightness)
     }
 }
 
@@ -94,5 +102,3 @@ private class SideCut(private val mask: Shader, solidColor: Int?) {
         return checkNotNull(lastCut)
     }
 }
-
-private const val OPAQUE = 255

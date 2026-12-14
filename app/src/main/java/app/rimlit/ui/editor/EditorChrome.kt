@@ -3,14 +3,12 @@ package app.rimlit.ui.editor
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.rimlit.R
 import app.rimlit.model.Premade
 import app.rimlit.model.canAddLook
+import app.rimlit.ui.components.BackButton
 import app.rimlit.ui.components.ConfirmDialog
 import app.rimlit.ui.components.MenuAction
 import app.rimlit.ui.components.OverflowMenu
@@ -46,9 +45,7 @@ internal fun EditorTopBar(editor: LookEditorState, onBack: () -> Unit, onSave: (
             navigationIconContentColor = Color.White,
             actionIconContentColor = Color.White,
         ),
-        navigationIcon = {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
-        },
+        navigationIcon = { BackButton(onClick = onBack) },
         title = {
             TextButton(onClick = { editor.dialog = EditorDialog.Rename }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

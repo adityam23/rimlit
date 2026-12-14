@@ -18,6 +18,7 @@ import app.rimlit.model.GlowSpec
 import app.rimlit.model.GlowStyle
 import app.rimlit.ui.glow.effects.OutlineBrush
 import app.rimlit.ui.glow.effects.painter
+import app.rimlit.ui.glow.effects.showcaseSeconds
 import app.rimlit.ui.glow.particles.rememberParticleLayer
 import kotlinx.coroutines.delay
 
@@ -30,10 +31,10 @@ fun EdgeGlow(
     scaled: Boolean = preview,
 ) {
     val view = LocalView.current
-    val seconds = rememberFrameSeconds(running = !playback.still, maxFps = playback.maxFps)
+    val seconds = rememberFrameSeconds(running = playback.clock == Clock.RUNNING, maxFps = playback.maxFps)
     val layouts = remember { BuildCache(::GlowLayout) }
     val sideMasks = remember { BuildCache(::SideMask) }
-    val particles = rememberParticleLayer()
+    val particles = rememberParticleLayer(spec, playback)
     val particleStart = remember(if (preview) spec.durationMs else null) {
         Snapshot.withoutReadObservation { seconds.value }
     }
@@ -48,24 +49,24 @@ fun EdgeGlow(
             val pxPerDp = 1.dp.toPx() * scale
             val shape = display
                 .let { d -> spec.cornerRadiusDp?.let { d.withCornerRadius(it * pxPerDp) } ?: d }
-                .let { d -> spec.customCutout?.let { d.withCustomCutout(it, pxPerDp, size.width, size.height) } ?: d }
+                .withCustomCutout(spec.customCutout, pxPerDp, size.width, size.height)
             val layout = layouts.get(GlowLayoutKey.of(spec, size.width, size.height, shape, density))
             val particlePainter = particles.painter(spec, playback, size, pxPerDp, preview)
             val style = if (spec.style == GlowStyle.NONE && particlePainter == null) GlowStyle.BASIC else spec.style
-            val outlines = layout.outlines
+            val outlines = if (style == GlowStyle.NONE) emptyList() else layout.outlines
             val edges = Array(outlines.size) {
                 val outline = outlines[it]
-                val sideMask = if (style == GlowStyle.NONE) {
-                    null
-                } else {
-                    SideMaskKey.of(outline, spec.sides)?.let(sideMasks::get)
-                }
+                val sideMask = SideMaskKey.of(outline, spec.sides)?.let(sideMasks::get)
                 style.painter(OutlineBrush(spec, playback, outline, sideMask))
             }
+            val showcase = playback.clock == Clock.SHOWCASE
+            val edgeShowcase = style.showcaseSeconds / spec.speed
             onDrawBehind {
-                val t = seconds.value
+                val t = if (showcase) edgeShowcase else seconds.value
                 drawIntoCanvas { canvas ->
-                    particlePainter?.draw(canvas.nativeCanvas, t - particleStart)
+                    particlePainter?.let { p ->
+                        p.draw(canvas.nativeCanvas, if (showcase) p.showcaseSeconds else t - particleStart)
+                    }
                     for (i in edges.indices) edges[i].draw(canvas.nativeCanvas, t)
                 }
             }

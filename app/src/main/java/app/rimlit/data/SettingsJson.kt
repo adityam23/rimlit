@@ -16,7 +16,7 @@ import app.rimlit.model.Rule
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.isValidLookName
 import app.rimlit.model.isValidParticleImageId
-import app.rimlit.model.lookNameKey
+import app.rimlit.model.nameKey
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -31,7 +31,7 @@ internal fun decodeLooks(json: String?): List<Look>? {
     val looks = mutableListOf<Look>()
     for (i in 0 until array.length()) {
         val look = array.optJSONObject(i)?.let(LookJson::decode)
-        val repeats = look != null && looks.any { it.id == look.id || lookNameKey(it.name) == lookNameKey(look.name) }
+        val repeats = look != null && looks.any { it.id == look.id || nameKey(it.name) == nameKey(look.name) }
         if (look != null && !repeats && looks.size < MAX_LOOKS) looks += look
     }
     return looks.ifEmpty { null }

@@ -95,7 +95,7 @@ data class GlowSettings(
     init {
         require(looks.size in 1..MAX_LOOKS) { "Settings hold 1–$MAX_LOOKS looks" }
         require(looks.distinctBy { it.id }.size == looks.size) { "Look ids must be unique" }
-        require(looks.distinctBy { lookNameKey(it.name) }.size == looks.size) { "Look names must be unique" }
+        require(looks.distinctBy { nameKey(it.name) }.size == looks.size) { "Look names must be unique" }
         require(looks.any { it.id == defaultLookId }) { "The default look must exist" }
     }
 

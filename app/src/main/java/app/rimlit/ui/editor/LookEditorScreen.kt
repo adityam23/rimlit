@@ -51,9 +51,9 @@ fun LookEditorScreen(
     modifier: Modifier = Modifier,
 ) {
     val close by rememberUpdatedState(onClose)
-    val stored by viewModel.storedSettings.collectAsStateWithLifecycle()
+    val stored = viewModel.storedSettings.collectAsStateWithLifecycle().value
     if (stored == null) return Box(modifier.fillMaxSize().background(Color.Black))
-    val editor = rememberLookEditorState(viewModel, target) ?: run {
+    val editor = rememberLookEditorState(viewModel, stored, target) ?: run {
         LaunchedEffect(Unit) { close() }
         return
     }
@@ -102,12 +102,13 @@ private fun EditorSheet(
         sheetContent = {
             Column(modifier = Modifier.fillMaxHeight(SHEET_HEIGHT).navigationBarsPadding()) {
                 EditorTabRow(editor)
+                val shownApps = editor.rememberShownApps()
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    tabContent(editor, hasCutout, onAddImages)
+                    tabContent(editor, hasCutout, shownApps, onAddImages)
                 }
             }
         },

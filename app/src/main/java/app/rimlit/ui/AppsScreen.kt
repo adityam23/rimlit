@@ -1,14 +1,11 @@
 package app.rimlit.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,9 +24,9 @@ import app.rimlit.R
 import app.rimlit.data.AppInfo
 import app.rimlit.data.matching
 import app.rimlit.model.GlowSettings
-import app.rimlit.model.Look
 import app.rimlit.model.withAppLook
 import app.rimlit.ui.components.AppSearchField
+import app.rimlit.ui.components.FilterChipRow
 import app.rimlit.ui.components.SettingIcon
 import app.rimlit.ui.components.SettingsList
 import app.rimlit.ui.components.SubScreenScaffold
@@ -99,15 +96,12 @@ private fun LazyListScope.appsHeader(
     }
     item(key = "search") { AppSearchField(query, onQuery) }
     item(key = "filters") {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (each in AppFilter.entries) {
-                FilterChip(
-                    selected = each == filter,
-                    onClick = { onFilter(each) },
-                    label = { Text(stringResource(each.labelRes(settings.onlyChosenApps))) },
-                )
-            }
-        }
+        FilterChipRow(
+            options = AppFilter.entries,
+            selected = { it == filter },
+            onClick = onFilter,
+            label = { stringResource(it.labelRes(settings.onlyChosenApps)) },
+        )
     }
 }
 
@@ -133,20 +127,16 @@ private fun LazyListScope.appRows(
         AppRow(
             app = app,
             modifier = Modifier.clickable(onClickLabel = stringResource(R.string.app_look_open)) { onOpen(app) },
-            supporting = { LookLine(ownLook, settings.defaultLook) },
+            supporting = {
+                AppLookLine(
+                    text = ownLook?.name ?: stringResource(R.string.app_look_default, settings.defaultLook.name),
+                    ownLook = ownLook != null,
+                )
+            },
         ) {
             Switch(checked = settings.glowsFor(app.packageName), onCheckedChange = { onSwitch(app, it) })
         }
     }
-}
-
-@Composable
-private fun LookLine(ownLook: Look?, defaultLook: Look) {
-    Text(
-        text = ownLook?.name ?: stringResource(R.string.app_look_default, defaultLook.name),
-        style = MaterialTheme.typography.bodySmall,
-        color = if (ownLook != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 private fun AppFilter.labelRes(onlyChosenApps: Boolean): Int = when (this) {

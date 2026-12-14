@@ -9,6 +9,7 @@ import app.rimlit.engine.Fixtures.UNLOCKED
 import app.rimlit.engine.Fixtures.custom
 import app.rimlit.engine.Fixtures.post
 import app.rimlit.model.AutoColors
+import app.rimlit.model.GREEN_ARGB
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.QuietScope
@@ -105,7 +106,7 @@ class GlowCoordinatorTest {
     private val driver = FakeDriver()
     private val coordinator = GlowCoordinator { driver }
 
-    private fun posted(key: String, colors: List<Int> = listOf(0xFF00FF00.toInt())) {
+    private fun posted(key: String, colors: List<Int> = listOf(GREEN_ARGB)) {
         driver.colorsByKey[key] = colors
         coordinator.send(GlowEvent.Posted(post(key)))
     }

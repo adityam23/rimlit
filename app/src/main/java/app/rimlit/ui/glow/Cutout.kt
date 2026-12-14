@@ -27,7 +27,8 @@ internal class Cutout(val side: ScreenSide, val outline: FloatArray) {
         close()
     }
 
-    fun redrawn(custom: CustomCutout, pxPerDp: Float, width: Float, height: Float): Cutout {
+    fun redrawn(custom: CustomCutout?, pxPerDp: Float, width: Float, height: Float): Cutout {
+        if (custom == null) return this
         val toWindow = side.edgeToWindow(width, height)
         val centre = floatArrayOf(bounds.centerX(), bounds.centerY())
         Matrix().also(toWindow::invert).mapPoints(centre)

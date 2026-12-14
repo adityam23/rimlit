@@ -5,7 +5,9 @@ import android.graphics.Shader
 import app.rimlit.ui.glow.GlowOutline
 import app.rimlit.ui.glow.OutlinePart
 import app.rimlit.ui.glow.OutlineShape
+import app.rimlit.ui.glow.fadeOut
 import app.rimlit.ui.glow.fit
+import app.rimlit.ui.glow.wrap
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -15,7 +17,6 @@ private const val BURSTS_PER_SECOND = 0.5f
 private const val LIFE_SHARE = 0.55f
 
 private const val SPARKS_PER_BURST = 10
-private const val MAX_SPARKS = 200
 
 private const val MIN_BURSTS = 4
 private const val MAX_BURSTS = MAX_SPARKS / SPARKS_PER_BURST
@@ -71,14 +72,14 @@ internal class FireworksEffect(brush: OutlineBrush) : SparkEffect(brush) {
     }
 }
 
-internal fun burstProgress(cycle: Float): Float = cycle.mod(1f) / LIFE_SHARE
+internal fun burstProgress(cycle: Float): Float = cycle.wrap(1f) / LIFE_SHARE
 
 internal fun sparkDistance(progress: Float, reach: Float): Float {
     val left = 1f - progress
     return reach * (1f - left * left * left)
 }
 
-internal fun sparkAlpha(progress: Float): Float = (1f - progress) * (1f - progress)
+internal fun sparkAlpha(progress: Float): Float = fadeOut(progress)
 
 internal fun sparkDirection(normalX: Float, normalY: Float, angle: Float, direction: FloatArray) {
     val cos = cos(angle)
@@ -88,24 +89,19 @@ internal fun sparkDirection(normalX: Float, normalY: Float, angle: Float, direct
 }
 
 internal class BurstSeeds(val count: Int, val sparks: Int, seed: Int) {
-    val fractions = FloatArray(count)
+    private val random = Random(seed)
+    private val start = random.nextFloat()
 
-    val phases = FloatArray(count)
+    val phases = FloatArray(count) { (start + it * PHASE_STEP).wrap(1f) }
 
     val angles = FloatArray(count * sparks)
 
     val rates = FloatArray(count * sparks)
 
-    init {
-        val random = Random(seed)
-        val start = random.nextFloat()
-        for (i in 0 until count) {
-            fractions[i] = siteFraction(i, count, random)
-            phases[i] = (start + i * PHASE_STEP).mod(1f)
-            for (s in 0 until sparks) {
-                angles[i * sparks + s] = FAN * ((s + random.nextFloat()) / sparks - 0.5f)
-                rates[i * sparks + s] = MIN_RATE + (1f - MIN_RATE) * random.nextFloat()
-            }
+    val fractions = siteFractions(count, random) { i ->
+        for (s in 0 until sparks) {
+            angles[i * sparks + s] = FAN * ((s + random.nextFloat()) / sparks - 0.5f)
+            rates[i * sparks + s] = MIN_RATE + (1f - MIN_RATE) * random.nextFloat()
         }
     }
 }

@@ -19,7 +19,6 @@ import app.rimlit.R
 import app.rimlit.data.AppInfo
 import app.rimlit.engine.PreviewTarget
 import app.rimlit.model.GlowSettings
-import app.rimlit.model.UiPrefs
 import app.rimlit.model.canAddLook
 import app.rimlit.permissions.OverlayFallback
 import app.rimlit.ui.components.ContentCard
@@ -51,7 +50,7 @@ fun MainScreen(
     val sharing = rememberLookSharing(viewModel)
     var opened by rememberSaveable(stateSaver = Attention.Saver) { mutableStateOf<Attention?>(null) }
     val attentions = attentions(permissions, fallback)
-        .filterNot { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
+        .filterNot { it.isPutOff(uiPrefs) }
 
     SubScreenScaffold(
         title = stringResource(R.string.app_name),
@@ -93,7 +92,7 @@ fun MainScreen(
     AttentionSheet(
         attention = opened,
         onOpenSettings = viewModel::openPermission,
-        onNotNow = { put -> viewModel.updateUi { it.putOff(put.kind.name) } },
+        onNotNow = { put -> viewModel.updateUi { it.puttingOff(put) } },
         onClose = { opened = null },
     )
 }
@@ -194,8 +193,6 @@ private fun LazyListScope.settingsItems(onOpenApps: () -> Unit, onOpenBehavior: 
         }
     }
 }
-
-private fun UiPrefs.putOff(name: String) = copy(dismissedPermissions = dismissedPermissions + name)
 
 @Composable
 private fun GalleryMenu(sharing: LookSharing, canImport: Boolean) {

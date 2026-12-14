@@ -1,5 +1,6 @@
 package app.rimlit.ui
 
+import app.rimlit.model.UiPrefs
 import app.rimlit.permissions.Need
 import app.rimlit.permissions.OverlayFallback
 import app.rimlit.permissions.PermissionKind
@@ -51,6 +52,20 @@ class AttentionTest {
         assertTrue(Attention.Missing(PermissionKind.BATTERY_OPTIMIZATION).dismissible)
         assertFalse(Attention.Missing(PermissionKind.NOTIFICATION_ACCESS).dismissible)
         assertFalse(Attention.ServiceNotRunning.dismissible, "the user turned it on: it's broken, not optional")
+    }
+
+    @Test
+    fun aPutOffPermissionStaysPutOffAndOnlyARecommendedOneCanBe() {
+        val battery = Attention.Missing(PermissionKind.BATTERY_OPTIMIZATION)
+        val prefs = UiPrefs().puttingOff(battery)
+        assertTrue(battery.isPutOff(prefs))
+        assertFalse(battery.isPutOff(UiPrefs()))
+        assertFalse(Attention.Missing(PermissionKind.ACCESSIBILITY).isPutOff(prefs), "only the one put off")
+        assertEquals(prefs, prefs.puttingOff(battery), "putting it off twice changes nothing")
+        val required = Attention.Missing(PermissionKind.NOTIFICATION_ACCESS)
+        assertFalse(required.isPutOff(UiPrefs().puttingOff(required)), "a required permission always shows")
+        val notRunning = UiPrefs().puttingOff(Attention.Missing(PermissionKind.ACCESSIBILITY))
+        assertFalse(Attention.ServiceNotRunning.isPutOff(notRunning), "a broken service shows though its grant was put off")
     }
 
     @Test

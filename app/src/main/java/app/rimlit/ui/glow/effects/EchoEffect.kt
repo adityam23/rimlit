@@ -3,6 +3,8 @@ package app.rimlit.ui.glow.effects
 import android.graphics.Canvas
 import android.graphics.Path
 import android.graphics.Shader
+import app.rimlit.ui.glow.fadeOut
+import app.rimlit.ui.glow.wrap
 
 private const val ECHOES_PER_SECOND = 0.5f
 
@@ -28,7 +30,7 @@ internal class EchoEffect(brush: OutlineBrush) : OverOutlineEffect(brush, 1f) {
         } else {
             val cycle = brush.cycles(t, ECHOES_PER_SECOND)
             for (i in 0 until RINGS) {
-                drawRing(canvas, (cycle + i.toFloat() / RINGS).mod(1f), palette)
+                drawRing(canvas, (cycle + i.toFloat() / RINGS).wrap(1f), palette)
             }
         }
     }
@@ -42,4 +44,4 @@ internal class EchoEffect(brush: OutlineBrush) : OverOutlineEffect(brush, 1f) {
 
 internal fun echoDistance(progress: Float, reach: Float): Float = progress * reach
 
-internal fun echoAlpha(progress: Float): Float = RING_ALPHA * (1f - progress) * (1f - progress)
+internal fun echoAlpha(progress: Float): Float = RING_ALPHA * fadeOut(progress)

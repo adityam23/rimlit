@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -69,7 +68,7 @@ fun BehaviorScreen(
     val uiPrefs by viewModel.uiPrefs.collectAsStateWithLifecycle()
     var opened by rememberSaveable(stateSaver = Attention.Saver) { mutableStateOf<Attention?>(null) }
     val putOff = attentions(permissions, fallback = null)
-        .filter { it.dismissible && it.kind.name in uiPrefs.dismissedPermissions }
+        .filter { it.isPutOff(uiPrefs) }
     DragPreviewScreen(
         preview = {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -231,7 +230,7 @@ private fun LazyListScope.gesturesSection(
 
 @Composable
 private fun TimeCard(title: String, minuteOfDay: Int, onChange: (Int) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     SettingCard(
         title = title,
         subtitle = timeText(minuteOfDay),

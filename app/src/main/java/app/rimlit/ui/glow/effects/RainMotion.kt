@@ -2,7 +2,9 @@ package app.rimlit.ui.glow.effects
 
 import app.rimlit.model.ScreenSide
 import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.fadeOut
 import app.rimlit.ui.glow.unitNoise
+import app.rimlit.ui.glow.wrap
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -60,7 +62,7 @@ internal class RainMotion(outline: GlowOutline) : BladeMotion {
 internal fun dropCycle(laps: Float, drop: Int): Float = laps / LAPS_PER_DROP + drop / DROPS.toFloat()
 
 internal fun dropReach(cycle: Float, startShare: Float): Float? {
-    val progress = cycle.mod(1f)
+    val progress = cycle.wrap(1f)
     if (progress >= FALL_SHARE) return null
     val falling = progress / FALL_SHARE
     return startShare + (1f - startShare) * falling * falling
@@ -68,12 +70,8 @@ internal fun dropReach(cycle: Float, startShare: Float): Float? {
 
 internal fun poolLevel(laps: Float, side: Int): Float {
     var level = 0f
-    for (drop in side until DROPS step 2) level = max(level, splash(dropCycle(laps, drop).mod(1f)))
+    for (drop in side until DROPS step 2) level = max(level, splash(dropCycle(laps, drop).wrap(1f)))
     return level
 }
 
-internal fun splash(progress: Float): Float {
-    val since = (progress - FALL_SHARE).mod(1f)
-    val left = (1f - since / POOL_FADE).coerceAtLeast(0f)
-    return left * left
-}
+internal fun splash(progress: Float): Float = fadeOut(((progress - FALL_SHARE).wrap(1f) / POOL_FADE).coerceAtMost(1f))

@@ -2,8 +2,8 @@ package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
 import app.rimlit.ui.glow.easeInOut
-import kotlin.math.PI
-import kotlin.math.sin
+import app.rimlit.ui.glow.halfSine
+import app.rimlit.ui.glow.wrap
 
 internal class BoomerangMotion(outline: GlowOutline) : BladeMotion {
     override val blades = 1
@@ -17,7 +17,7 @@ internal class BoomerangMotion(outline: GlowOutline) : BladeMotion {
     )
 }
 
-internal fun boomerangLeg(laps: Float): Float = laps.mod(2f)
+internal fun boomerangLeg(laps: Float): Float = laps.wrap(2f)
 
 internal fun boomerangClockwise(laps: Float): Boolean = boomerangLeg(laps) < 1f
 
@@ -26,6 +26,4 @@ internal fun boomerangLap(laps: Float): Float {
     return if (boomerangClockwise(laps)) easeInOut(leg) else 1f - easeInOut(leg - 1f)
 }
 
-internal fun boomerangTail(laps: Float): Float = BLADE_TAIL * easeSpeed(boomerangLeg(laps).mod(1f))
-
-private fun easeSpeed(x: Float): Float = sin(PI.toFloat() * x)
+internal fun boomerangTail(laps: Float): Float = BLADE_TAIL * halfSine(boomerangLeg(laps).wrap(1f))

@@ -1,6 +1,7 @@
 package app.rimlit.permissions
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -16,6 +18,8 @@ import app.rimlit.notificationManager
 import app.rimlit.notify.GlowNotifications
 import app.rimlit.overlay.GlowAccessibilityService
 import app.rimlit.powerManager
+
+private const val TAG = "Permissions"
 
 enum class Need {
     REQUIRED,
@@ -107,7 +111,20 @@ private fun PermissionKind.settingsIntent(context: Context): Intent {
 
 private val Context.packageUri: Uri get() = "package:$packageName".toUri()
 
-private fun Context.startSettings(intent: Intent) = startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+private val Context.appInfoIntent: Intent get() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
+
+private fun Context.startNewTask(intent: Intent) {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+private fun Context.startSettings(intent: Intent) {
+    try {
+        startNewTask(intent)
+    } catch (e: ActivityNotFoundException) {
+        Log.w(TAG, "No settings page for ${intent.action}; opening app info", e)
+        startNewTask(appInfoIntent)
+    }
+}
 
 private fun appNotificationSettings(context: Context): Intent =
     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -122,7 +139,7 @@ object Permissions {
     }
 
     fun openAppInfo(context: Context) {
-        context.startSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, context.packageUri))
+        context.startNewTask(context.appInfoIntent)
     }
 
     fun canAskToPost(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

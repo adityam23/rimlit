@@ -1,9 +1,7 @@
 package app.rimlit.ui.components
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,23 +24,21 @@ fun TextFieldDialog(
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
     val error = errorFor(text.trim())
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    DialogFrame(
+        title = title,
+        confirmLabel = confirmLabel,
+        onConfirm = { onConfirm(text.trim()) },
+        onDismiss = onDismiss,
         modifier = modifier,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text(label) },
-                isError = error != null,
-                supportingText = error?.let { { Text(it) } },
-                singleLine = true,
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(text.trim()) }, enabled = error == null) { Text(confirmLabel) }
-        },
-        dismissButton = { CancelButton(onClick = onDismiss) },
-    )
+        confirmEnabled = error == null,
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(label) },
+            isError = error != null,
+            supportingText = error?.let { { Text(it) } },
+            singleLine = true,
+        )
+    }
 }

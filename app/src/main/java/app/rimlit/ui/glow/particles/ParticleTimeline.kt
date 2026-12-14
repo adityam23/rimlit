@@ -2,6 +2,7 @@ package app.rimlit.ui.glow.particles
 
 import app.rimlit.engine.fadesFor
 import app.rimlit.ui.glow.MILLIS_PER_SECOND
+import app.rimlit.ui.glow.wrap
 import kotlin.math.min
 
 internal class ParticleTimeline(holdMs: Long, private val preview: Boolean) {
@@ -14,7 +15,7 @@ internal class ParticleTimeline(holdMs: Long, private val preview: Boolean) {
 
     val cycle: Float = spawnEnd + fadeOutSeconds
 
-    fun local(t: Float): Float = t.mod(cycle)
+    fun local(t: Float): Float = t.wrap(cycle)
 
     fun opacity(t: Float): Float = if (preview || t >= cycle) envelope(local(t)) else 1f
 

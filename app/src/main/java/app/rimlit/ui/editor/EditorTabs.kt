@@ -3,6 +3,7 @@ package app.rimlit.ui.editor
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
+import app.rimlit.data.AppInfo
 import app.rimlit.model.Look
 import app.rimlit.model.LookPart
 import app.rimlit.model.reset
@@ -10,13 +11,18 @@ import app.rimlit.ui.components.ResetButton
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.title
 
-internal fun LazyListScope.tabContent(editor: LookEditorState, hasCutout: Boolean, onAddImages: () -> Unit) {
+internal fun LazyListScope.tabContent(
+    editor: LookEditorState,
+    hasCutout: Boolean,
+    shownApps: List<AppInfo>,
+    onAddImages: () -> Unit,
+) {
     when (editor.tab) {
         EditorTab.BASE -> baseTab(editor, hasCutout)
         EditorTab.COLOUR -> colourTab(editor)
         EditorTab.PARTICLES -> particlesTab(editor, onAddImages)
         EditorTab.TUNING -> tuningTab(editor)
-        EditorTab.APPS -> appsTab(editor)
+        EditorTab.APPS -> appsTab(editor, shownApps)
     }
     editor.tab.part?.let { partFooter(editor, it) }
 }

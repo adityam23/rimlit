@@ -18,7 +18,6 @@ private const val MAX_RADIUS_SHARE = 0.06f
 private const val SPACING_RADII = 2.5f
 
 private const val MIN_SPARKLES = 8
-private const val MAX_SPARKLES = 200
 
 private const val STILL_FLOOR = 0.35f
 
@@ -49,19 +48,15 @@ internal fun twinkle(cycle: Float): Float {
 }
 
 internal class SparkleSeeds(val count: Int, seed: Int) {
-    val fractions = FloatArray(count)
+    private val random = Random(seed)
 
     val phases = FloatArray(count)
 
     val rates = FloatArray(count)
 
-    init {
-        val random = Random(seed)
-        for (i in 0 until count) {
-            fractions[i] = siteFraction(i, count, random)
-            phases[i] = random.nextFloat()
-            rates[i] = 0.7f + 0.6f * random.nextFloat()
-        }
+    val fractions = siteFractions(count, random) { i ->
+        phases[i] = random.nextFloat()
+        rates[i] = 0.7f + 0.6f * random.nextFloat()
     }
 }
 
@@ -69,7 +64,7 @@ internal fun sparkleRadius(wanted: Float, length: Float): Float =
     min(wanted, length / (MIN_SPARKLES * SPACING_RADII)).coerceAtLeast(1f)
 
 internal fun sparkleCount(radius: Float, length: Float): Int =
-    sparkCount(length, spacing = radius * SPACING_RADII, MIN_SPARKLES, MAX_SPARKLES)
+    sparkCount(length, spacing = radius * SPACING_RADII, MIN_SPARKLES, MAX_SPARKS)
 
 private class SparkleField(outline: GlowOutline) {
     private val geometry = outline.geometry

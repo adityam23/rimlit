@@ -1,5 +1,6 @@
 package app.rimlit.ui.glow.effects
 
+import app.rimlit.ui.glow.wrap
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -35,7 +36,7 @@ class RainMotionTest {
         for (side in 0..1) {
             for (step in 0 until 200) {
                 val laps = step * 0.031f
-                val own = (side until 6 step 2).maxOf { splash(dropCycle(laps, it).mod(1f)) }
+                val own = (side until 6 step 2).maxOf { splash(dropCycle(laps, it).wrap(1f)) }
                 assertEquals(own, poolLevel(laps, side), "side $side at $laps")
             }
         }
@@ -43,8 +44,8 @@ class RainMotionTest {
 
     @Test
     fun dropsAreSpreadThroughTheirCycleAndRepeat() {
-        val starts = (0 until 6).map { dropCycle(0f, it).mod(1f) }
+        val starts = (0 until 6).map { dropCycle(0f, it).wrap(1f) }
         assertEquals(starts.distinct().size, 6)
-        assertEquals(dropCycle(0.4f, 2).mod(1f), dropCycle(0.4f + 3 * 1.2f, 2).mod(1f), 1e-4f)
+        assertEquals(dropCycle(0.4f, 2).wrap(1f), dropCycle(0.4f + 3 * 1.2f, 2).wrap(1f), 1e-4f)
     }
 }

@@ -19,7 +19,7 @@ import app.rimlit.model.GlowStyle
 import app.rimlit.model.Premade
 import app.rimlit.ui.glow.EdgeGlow
 import app.rimlit.ui.glow.LocalDeviceConditions
-import app.rimlit.ui.glow.playback
+import app.rimlit.ui.glow.previewPlayback
 
 private const val PHONE_ASPECT = 2f
 
@@ -36,7 +36,7 @@ internal fun PhoneGlow(spec: GlowSpec, modifier: Modifier = Modifier, width: Dp 
     ) {
         EdgeGlow(
             spec = shown,
-            playback = shown.playback(lockScreen = false, LocalDeviceConditions.current).copy(still = !moving),
+            playback = shown.previewPlayback(LocalDeviceConditions.current, moving),
             preview = true,
             modifier = Modifier.fillMaxSize(),
         )

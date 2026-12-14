@@ -2,7 +2,7 @@ package app.rimlit.data
 
 import android.content.Context
 import android.content.Intent
-import app.rimlit.model.appNameKey
+import app.rimlit.model.nameKey
 
 data class AppInfo(val packageName: String, val label: String)
 
@@ -22,6 +22,6 @@ class AppListRepository(private val context: Context) {
                 AppInfo(packageName = packageName, label = label)
             }
             .distinctBy { it.packageName }
-            .sortedBy { appNameKey(it.label) }
+            .sortedBy { nameKey(it.label) }
     }
 }

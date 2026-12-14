@@ -4,19 +4,19 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import app.rimlit.R
+import app.rimlit.data.AppInfo
 import app.rimlit.model.ownLookInstead
+import app.rimlit.ui.AppLookLine
 import app.rimlit.ui.AppRow
 import app.rimlit.ui.components.AppSearchField
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SwitchCard
 
-internal fun LazyListScope.appsTab(editor: LookEditorState) {
+internal fun LazyListScope.appsTab(editor: LookEditorState, shownApps: List<AppInfo>) {
     val useFor = editor.applies
     val isSavedDefault = editor.look.id == editor.settings.defaultLookId
     item(key = "default") {
@@ -32,18 +32,12 @@ internal fun LazyListScope.appsTab(editor: LookEditorState) {
     }
     item(key = "apps_title") { SectionTitle(stringResource(R.string.editor_apps_section)) }
     item(key = "search") { AppSearchField(editor.appQuery, onQueryChange = { editor.appQuery = it }) }
-    items(editor.shownApps, key = { "app_${it.packageName}" }) { app ->
+    items(shownApps, key = { "app_${it.packageName}" }) { app ->
         val other = editor.settings.ownLookInstead(app.packageName, editor.look.id, ticked = editor.tickedHere)
         if (other != null) {
             AppRow(
                 app = app,
-                supporting = {
-                    Text(
-                        text = stringResource(R.string.editor_app_uses, other.name),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                },
+                supporting = { AppLookLine(stringResource(R.string.editor_app_uses, other.name), ownLook = true) },
             )
             return@items
         }

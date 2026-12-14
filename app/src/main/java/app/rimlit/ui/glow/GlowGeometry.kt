@@ -102,7 +102,7 @@ internal data class DisplayShape(val cornerRadii: FloatArray, val cutout: Cutout
 
     fun withCornerRadius(radiusPx: Float) = copy(cornerRadii = FloatArray(4) { radiusPx })
 
-    fun withCustomCutout(custom: CustomCutout, pxPerDp: Float, width: Float, height: Float) =
+    fun withCustomCutout(custom: CustomCutout?, pxPerDp: Float, width: Float, height: Float) =
         copy(cutout = cutout?.redrawn(custom, pxPerDp, width, height))
 
     override fun equals(other: Any?) =

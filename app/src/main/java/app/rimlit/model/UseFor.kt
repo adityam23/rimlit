@@ -8,7 +8,7 @@ fun GlowSettings.useFor(id: String): UseFor =
 fun GlowSettings.appsUsing(id: String): Int = appRules.values.count { it == Rule(id) }
 
 fun GlowSettings.appsUsingByName(id: String, labels: Map<String, String>): List<String> =
-    useFor(id).apps.sortedWith(compareBy({ it !in labels }, { appNameKey(labels[it] ?: it) }, { it }))
+    useFor(id).apps.sortedWith(compareBy({ it !in labels }, { nameKey(labels[it] ?: it) }, { it }))
 
 fun GlowSettings.ownLookInstead(packageName: String, lookId: String, ticked: Set<String>): Look? =
     appLook(packageName)?.takeIf { it.id != lookId && it.id != defaultLookId && packageName !in ticked }

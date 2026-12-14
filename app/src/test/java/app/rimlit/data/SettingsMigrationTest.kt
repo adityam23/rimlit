@@ -14,19 +14,26 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.rimlit.model.ALL_SIDES
 import app.rimlit.model.AutoColorSource
 import app.rimlit.model.AutoColors
+import app.rimlit.model.BLUE_ARGB
 import app.rimlit.model.BatterySaver
 import app.rimlit.model.ColorMode
 import app.rimlit.model.DEFAULT_LOOK_ID
 import app.rimlit.model.EdgeRegion
+import app.rimlit.model.GREEN_ARGB
 import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSpec
 import app.rimlit.model.GlowStyle
 import app.rimlit.model.Look
+import app.rimlit.model.OTHER_APP
 import app.rimlit.model.ParticlePreset
 import app.rimlit.model.Premade
+import app.rimlit.model.RED_ARGB
 import app.rimlit.model.Resolution
 import app.rimlit.model.Rule
+import app.rimlit.model.greenPalette
+import app.rimlit.model.redPalette
+import app.rimlit.model.workLook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,10 +47,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SettingsMigrationTest {
-
-    private val red = 0xFFFF0000.toInt()
-    private val blue = 0xFF0000FF.toInt()
-    private val green = 0xFF00FF00.toInt()
 
     private fun preLooks() = mutablePreferencesOf(
         stringPreferencesKey("glow_style") to "BLADE",
@@ -114,7 +117,7 @@ class SettingsMigrationTest {
                 style = GlowStyle.BLADE,
                 colorMode = ColorMode.CUSTOM,
                 autoColors = AutoColors(AutoColorSource.NOTIFICATION_IMAGE, count = 2),
-                customColors = GlowPalette.Colors(listOf(red, blue)),
+                customColors = GlowPalette.Colors(listOf(RED_ARGB, BLUE_ARGB)),
                 region = EdgeRegion.CUTOUT,
                 thicknessDp = 6f,
                 glowWidthDp = 30f,
@@ -123,7 +126,7 @@ class SettingsMigrationTest {
             ),
             settings.defaultLook,
         )
-        assertEquals(preLooksSpec(GlowPalette.Colors(listOf(red, blue))), settings.spec("com.other"))
+        assertEquals(preLooksSpec(GlowPalette.Colors(listOf(RED_ARGB, BLUE_ARGB))), settings.spec("com.other"))
     }
 
     @Test
@@ -134,14 +137,14 @@ class SettingsMigrationTest {
             mapOf("com.a" to Rule("colours:com.a"), "com.b" to Rule("colours:com.b")),
             settings.appRules,
         )
-        assertEquals(preLooksSpec(GlowPalette.Colors(listOf(green))), settings.spec("com.a"))
-        assertEquals(preLooksSpec(GlowPalette.Colors(listOf(green, blue))), settings.spec("com.b"))
+        assertEquals(preLooksSpec(greenPalette), settings.spec("com.a"))
+        assertEquals(preLooksSpec(GlowPalette.Colors(listOf(GREEN_ARGB, BLUE_ARGB))), settings.spec("com.b"))
     }
 
     @Test
     fun paletteRulesStoredWithLooksBecomeLooksToo() {
         val prefs = mutablePreferencesOf().apply {
-            write(GlowSettings(looks = listOf(Look(), Look(id = "work", name = "Work"))))
+            write(GlowSettings(looks = listOf(Look(), workLook)))
             this[stringPreferencesKey("app_rules")] = """{"com.a":{"look":"work"},"com.b":{"palette":["ffff0000"]}}"""
         }
         val settings = prefs.read()
@@ -152,7 +155,7 @@ class SettingsMigrationTest {
                 id = "colours:com.b",
                 name = "Beta colors",
                 colorMode = ColorMode.CUSTOM,
-                customColors = GlowPalette.Colors(listOf(red)),
+                customColors = redPalette,
             ),
             settings.look("colours:com.b"),
             "a copy of the default look in the app's colours",
@@ -216,7 +219,7 @@ class SettingsMigrationTest {
     @Test
     fun theOldestSingleCustomColourStillMigrates() {
         val prefs = mutablePreferencesOf(longPreferencesKey("custom_color_argb") to 0xFF00FF00L)
-        assertEquals(listOf(green), prefs.read().defaultLook.customColors.argb)
+        assertEquals(listOf(GREEN_ARGB), prefs.read().defaultLook.customColors.argb)
     }
 
     @Test
@@ -274,7 +277,7 @@ class SettingsMigrationTest {
     fun theChosenAppsReadBackTheSame() {
         val settings = GlowSettings(
             onlyChosenApps = true,
-            allowedPackages = setOf("com.example.chat"),
+            allowedPackages = setOf(OTHER_APP),
             blockedPackages = setOf("com.example.game"),
         )
         assertReadsBackTheSame(settings)

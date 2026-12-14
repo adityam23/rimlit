@@ -1,6 +1,7 @@
 package app.rimlit.ui.glow.effects
 
 import app.rimlit.ui.glow.GlowOutline
+import app.rimlit.ui.glow.wrap
 
 internal class ChaseMotion(override val blades: Int, outline: GlowOutline) : BladeMotion {
     private val length = outline.geometry.length
@@ -11,4 +12,4 @@ internal class ChaseMotion(override val blades: Int, outline: GlowOutline) : Bla
 }
 
 internal fun chaseHead(laps: Float, blade: Int, blades: Int, length: Float): Float =
-    (laps + blade / blades.toFloat()).mod(1f) * length
+    (laps + blade / blades.toFloat()).wrap(1f) * length

@@ -12,14 +12,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,8 +37,8 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
 import app.rimlit.model.lookRoom
-import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.CheckboxCard
+import app.rimlit.ui.components.DialogFrame
 
 internal class LookSharing(
     private val asking: MutableState<Sending?>,
@@ -155,32 +152,30 @@ private fun LookChecklistDialog(
     onDismiss: () -> Unit,
     text: String? = null,
 ) {
-    var picked by remember(looks) { mutableStateOf(looks.take(max).map { it.id }.toSet()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                text?.let { Text(it) }
-                for (look in looks) {
-                    val checked = look.id in picked
-                    CheckboxCard(
-                        title = look.name,
-                        checked = checked,
-                        onCheckedChange = { picked = if (it) picked + look.id else picked - look.id },
-                        enabled = checked || picked.size < max,
-                    )
-                }
+    var picked by rememberSaveable(looks) { mutableStateOf(looks.take(max).map { it.id }.toSet()) }
+    DialogFrame(
+        title = title,
+        confirmLabel = confirmLabel,
+        onConfirm = { onConfirm(picked) },
+        onDismiss = onDismiss,
+        confirmEnabled = picked.isNotEmpty(),
+    ) {
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            text?.let { Text(it) }
+            for (look in looks) {
+                val checked = look.id in picked
+                CheckboxCard(
+                    title = look.name,
+                    checked = checked,
+                    onCheckedChange = { picked = if (it) picked + look.id else picked - look.id },
+                    enabled = checked || picked.size < max,
+                )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(picked) }, enabled = picked.isNotEmpty()) { Text(confirmLabel) }
-        },
-        dismissButton = { CancelButton(onClick = onDismiss) },
-    )
+        }
+    }
 }
 
 private fun Context.share(uri: Uri) {

@@ -5,8 +5,8 @@ import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Rule
 import app.rimlit.model.addLookNumbered
-import app.rimlit.model.appNameKey
 import app.rimlit.model.lookRoom
+import app.rimlit.model.nameKey
 
 internal fun GlowSettings.withPaletteLooks(
     palettes: Map<String, GlowPalette.Colors>,
@@ -14,7 +14,7 @@ internal fun GlowSettings.withPaletteLooks(
 ): GlowSettings {
     if (palettes.isEmpty()) return this
     val labels = palettes.keys.associateWith(names::labelOrPackageName)
-    val apps = palettes.keys.sortedWith(compareBy({ appNameKey(labels.getValue(it)) }, { it }))
+    val apps = palettes.keys.sortedWith(compareBy({ nameKey(labels.getValue(it)) }, { it }))
     val room = lookRoom
     val own = (apps.size downTo 0).firstOrNull { k -> k + sharedPalettes(apps, k, palettes).size <= room } ?: 0
 

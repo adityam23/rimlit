@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.data.toEnumOr
 import app.rimlit.data.toEnumOrNull
+import app.rimlit.model.UiPrefs
 import app.rimlit.permissions.Need
 import app.rimlit.permissions.OverlayFallback
 import app.rimlit.permissions.PermissionKind
@@ -60,6 +61,11 @@ internal fun attentions(statuses: List<PermissionStatus>, fallback: OverlayFallb
     )
     return (missing + notRunning).sortedBy { it.need }
 }
+
+internal fun Attention.isPutOff(prefs: UiPrefs): Boolean = dismissible && kind.name in prefs.dismissedPermissions
+
+internal fun UiPrefs.puttingOff(attention: Attention): UiPrefs =
+    copy(dismissedPermissions = dismissedPermissions + attention.kind.name)
 
 internal val Attention.icon: ImageVector
     get() = when (this) {

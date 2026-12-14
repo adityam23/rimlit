@@ -3,8 +3,9 @@ package app.rimlit.ui.glow.particles
 import app.rimlit.model.ParticleMotion
 import app.rimlit.model.ParticleSpec
 import app.rimlit.ui.glow.TAU
+import app.rimlit.ui.glow.fadeOut
+import app.rimlit.ui.glow.halfSine
 import app.rimlit.ui.glow.unitNoise
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.min
@@ -109,7 +110,7 @@ internal class ParticleField(
         val centreY = inset(noise(slot, generation, Y), height, reach)
         val direction = TAU * ((index % BURST_SIZE) + noise(index, generation, DIRECTION)) / BURST_SIZE
         val distance = reach * (POP_MIN_REACH + (1f - POP_MIN_REACH) * noise(index, generation, DISTANCE)) *
-            (1f - (1f - progress) * (1f - progress))
+            (1f - fadeOut(progress))
         into.x = centreX + distance * cos(direction)
         into.y = centreY + distance * sin(direction)
         into.scale *= min(1f, POP_START_SCALE + progress * POP_GROWTH)
@@ -122,7 +123,7 @@ internal class ParticleField(
         val distance = reach * progress
         into.x = inset(noise(index, generation, X), width, reach) + distance * cos(direction)
         into.y = inset(noise(index, generation, Y), height, reach) + distance * sin(direction)
-        into.alpha *= sin(PI.toFloat() * progress)
+        into.alpha *= halfSine(progress)
     }
 
     private fun inset(unit: Float, extent: Float, margin: Float): Float =

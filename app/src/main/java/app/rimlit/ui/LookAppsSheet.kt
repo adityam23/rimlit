@@ -1,12 +1,9 @@
 package app.rimlit.ui
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +17,9 @@ import app.rimlit.data.AppInfo
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.appsUsingByName
+import app.rimlit.ui.components.WholeSheet
 import kotlinx.coroutines.flow.StateFlow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun LookAppsSheet(settings: GlowSettings, look: Look, apps: StateFlow<List<AppInfo>>, onClose: () -> Unit) {
     val listed by apps.collectAsStateWithLifecycle()
@@ -30,13 +27,12 @@ internal fun LookAppsSheet(settings: GlowSettings, look: Look, apps: StateFlow<L
         val labels = listed.associate { it.packageName to it.label }
         settings.appsUsingByName(look.id, labels).map { AppInfo(it, labels[it] ?: it) }
     }
-    ModalBottomSheet(onDismissRequest = onClose) {
+    WholeSheet(onDismiss = onClose, modifier = Modifier.padding(horizontal = 24.dp)) {
         Text(
             text = stringResource(R.string.look_apps_title, look.name),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 24.dp),
         )
-        LazyColumn(contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)) {
+        LazyColumn {
             items(using, key = { it.packageName }) { app -> AppRow(app = app) }
         }
     }

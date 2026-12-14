@@ -19,6 +19,7 @@ internal class SettingsDraft(initial: GlowSettings, private val save: (SettingsE
     var value by mutableStateOf(initial)
         private set
 
+    private var saved = initial
     private var writes = 0
     private var dragging = false
 
@@ -38,7 +39,14 @@ internal class SettingsDraft(initial: GlowSettings, private val save: (SettingsE
         persist(edit)
     }
 
+    fun endDrag() {
+        if (!dragging) return
+        dragging = false
+        follow(saved)
+    }
+
     fun follow(saved: GlowSettings) {
+        this.saved = saved
         if (writes == 0 && !dragging) value = saved
     }
 }
@@ -64,7 +72,12 @@ internal fun DraftSlider(
     snap: (Float) -> Float = { it },
 ) {
     val dragging by rememberUpdatedState(onDragging)
-    DisposableEffect(Unit) { onDispose { dragging(false) } }
+    DisposableEffect(editor) {
+        onDispose {
+            dragging(false)
+            editor.endDrag()
+        }
+    }
     SettingSlider(
         label = label,
         value = value,
