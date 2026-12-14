@@ -18,6 +18,7 @@ import app.rimlit.notificationManager
 import app.rimlit.notify.GlowNotifications
 import app.rimlit.overlay.GlowAccessibilityService
 import app.rimlit.powerManager
+import app.rimlit.startNewTask
 
 private const val TAG = "Permissions"
 
@@ -112,10 +113,6 @@ private fun PermissionKind.settingsIntent(context: Context): Intent {
 private val Context.packageUri: Uri get() = "package:$packageName".toUri()
 
 private val Context.appInfoIntent: Intent get() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri)
-
-private fun Context.startNewTask(intent: Intent) {
-    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-}
 
 private fun Context.startSettings(intent: Intent) {
     try {

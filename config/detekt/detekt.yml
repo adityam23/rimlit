@@ -15,6 +15,13 @@ complexity:
     allowedFunctionParameters: 6
     ignoreDefaultParameters: true
 
+coroutines:
+  SuspendFunSwallowedCancellation:
+    # Off by default. A runCatching round a suspend call catches the coroutine's cancellation with the real failures,
+    # so the coroutine runs on after it was cancelled. Unused parameters, private members and swallowed exceptions in
+    # catch blocks are already on by default (UnusedParameter, UnusedPrivate*, SwallowedException).
+    active: true
+
 style:
   MagicNumber:
     # Off: the renderer and layouts are full of self-describing geometry (360°, 0.5f, 255, dp sizes), and naming

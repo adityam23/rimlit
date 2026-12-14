@@ -1,5 +1,6 @@
 package app.rimlit.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -82,15 +83,19 @@ fun <T : Enum<T>> LazyListScope.radioItems(
     options: List<T>,
     selected: T,
     onSelect: (T) -> Unit,
-    titleRes: (T) -> Int,
-    subtitle: @Composable (T) -> String,
+    wording: (T) -> OptionWording,
 ) {
     items(options, key = { "${it.declaringJavaClass.name}_${it.name}" }) { option ->
+        val words = wording(option)
         RadioCard(
-            title = stringResource(titleRes(option)),
+            title = stringResource(words.title),
             selected = selected == option,
             onSelect = { onSelect(option) },
-            subtitle = subtitle(option),
+            subtitle = words.description(),
         )
     }
+}
+
+class OptionWording(@StringRes val title: Int, val description: @Composable () -> String) {
+    constructor(@StringRes title: Int, @StringRes description: Int) : this(title, { stringResource(description) })
 }

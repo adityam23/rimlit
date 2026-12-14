@@ -25,6 +25,8 @@ env:
   GRADLE_VERSION: "9.8.1"
   JAVA_VERSION: "25"
   ANDROID_PACKAGES: "platforms;android-36 build-tools;36.0.0"
+  # Pinned so a new Semgrep release can't change what the structural rules match; keep in step with AGENTS.md.
+  SEMGREP_VERSION: "1.189.0"
 
 jobs:
   checks:
@@ -35,20 +37,33 @@ jobs:
       release-tag: ${{ steps.version.outputs.release-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release guard diffs against the pull request's base or the push's previous commit.
+          fetch-depth: 0
 
       - name: Read the version
         id: version
         run: |
-          version=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          if [ -z "$version" ]; then
-            echo "::error::No versionName literal found in app/build.gradle.kts."
-            exit 1
-          fi
+          version=$(bash scripts/release-guard.sh version-name)
           if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
             echo "v$version is already released."
           else
             echo "release-tag=v$version" >> "$GITHUB_OUTPUT"
           fi
+
+      # A change to the app's sources must bump the version with its changelog, or carry a `No-Release:` trailer
+      # saying why, so no user-facing change merges without a release. A manual run has no range to check.
+      - name: Release guard
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: bash scripts/release-guard.sh check "$BASE"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      # The project's structural rules (config/semgrep), on the same pinned Semgrep as local runs.
+      - name: Semgrep
+        run: uvx "semgrep==$SEMGREP_VERSION" --config config/semgrep --error --metrics=off app/src
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:

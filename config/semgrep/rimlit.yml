@@ -1,0 +1,59 @@
+# The project's own structural rules, each a single implementation the code must go through. Run on the Semgrep
+# version CI pins (SEMGREP_VERSION in .github/workflows/ci.yml); the command is in AGENTS.md.
+rules:
+  - id: start-activity-through-start-new-task
+    languages: [kotlin]
+    severity: ERROR
+    message: >-
+      Start activities with `Context.startNewTask` (UniqueTaskIntent.kt), the one place that starts one, so every
+      start from a service, the application or a sheet gets its own task.
+    patterns:
+      - pattern-either:
+          - pattern: startActivity(...)
+          - pattern: $CONTEXT.startActivity(...)
+    paths:
+      exclude:
+        - app/src/main/java/app/rimlit/UniqueTaskIntent.kt
+        # The editor opens from Home's activity into Home's own task, so it takes no new-task flag; adding one would
+        # change how it stacks and returns.
+        - app/src/main/java/app/rimlit/LookEditorActivity.kt
+
+  - id: bitmap-decoding-through-untrusted-helpers
+    languages: [kotlin]
+    severity: ERROR
+    message: >-
+      Images from other apps or from the user are untrusted: decode them only inside `untrustedBitmap { }`
+      (data/AppIcons.kt) or in the particle image store (data/ParticleImageStore.kt), which bound and catch the decode.
+    patterns:
+      - pattern-either:
+          - pattern: BitmapFactory.$DECODE(...)
+          - pattern: ImageDecoder.decodeBitmap(...)
+          - pattern: ImageDecoder.decodeDrawable(...)
+          - pattern: $DRAWABLE.toBitmap(...)
+          - pattern: $DRAWABLE.toBitmapOrNull(...)
+      - pattern-not-inside: untrustedBitmap(...)
+      - pattern-not-inside: untrustedBitmap(...) { ... }
+    paths:
+      exclude:
+        - app/src/main/java/app/rimlit/data/ParticleImageStore.kt
+
+  - id: open-flag-is-saveable
+    languages: [kotlin]
+    severity: ERROR
+    message: >-
+      A flag for whether a dialog, sheet or picker is open must survive a configuration change and process death:
+      hold it with `rememberSaveable { mutableStateOf(false) }`, not `remember`.
+    patterns:
+      - pattern-either:
+          - pattern: remember { mutableStateOf(false) }
+          - pattern: remember { mutableStateOf(true) }
+          - pattern: remember(...) { mutableStateOf(false) }
+          - pattern: remember(...) { mutableStateOf(true) }
+      # Transient flags, not open flags. DragPreviewScreen (ui/components/LayeredScreen.kt): whether a slider is being
+      # dragged; the drag itself is gone after a recreation. WindowTestGlow (ui/setup/TestPlay.kt): whether setup's
+      # timed test glow is playing; its timer and the play it shows aren't saved, so a saved flag would show a glow
+      # that never ends.
+      - pattern-not-inside: |
+          fun DragPreviewScreen(...) { ... }
+      - pattern-not-inside: |
+          fun WindowTestGlow(...) { ... }

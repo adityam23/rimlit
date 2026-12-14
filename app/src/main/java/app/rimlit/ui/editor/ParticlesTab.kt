@@ -19,6 +19,7 @@ import app.rimlit.model.resetToPreset
 import app.rimlit.model.tweaks
 import app.rimlit.model.withAppIcon
 import app.rimlit.model.withoutImage
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.RadioCard
 import app.rimlit.ui.components.ResetButton
 import app.rimlit.ui.components.SectionTitle
@@ -129,8 +130,7 @@ private fun LazyListScope.particleMotionItems(editor: LookEditorState, particles
         options = ParticleMotion.entries,
         selected = particles.motion,
         onSelect = { motion -> editor.edit(editor.look.copy(particles = particles.copy(motion = motion))) },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
 }
 
@@ -185,8 +185,7 @@ private fun LazyListScope.particleTuningItems(editor: LookEditorState, particles
         options = ParticleTint.entries,
         selected = particles.tint,
         onSelect = { tint -> editor.edit(editor.look.copy(particles = particles.copy(tint = tint))) },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
 }
 
@@ -214,30 +213,16 @@ private val ParticlePreset.descRes
         ParticlePreset.SPARKS -> R.string.particles_sparks_desc
     }
 
-private val ParticleMotion.titleRes
+private val ParticleMotion.wording
     get() = when (this) {
-        ParticleMotion.FALL -> R.string.particle_motion_fall_title
-        ParticleMotion.RISE -> R.string.particle_motion_rise_title
-        ParticleMotion.POP -> R.string.particle_motion_pop_title
-        ParticleMotion.DRIFT -> R.string.particle_motion_drift_title
+        ParticleMotion.FALL -> OptionWording(R.string.particle_motion_fall_title, R.string.particle_motion_fall_desc)
+        ParticleMotion.RISE -> OptionWording(R.string.particle_motion_rise_title, R.string.particle_motion_rise_desc)
+        ParticleMotion.POP -> OptionWording(R.string.particle_motion_pop_title, R.string.particle_motion_pop_desc)
+        ParticleMotion.DRIFT -> OptionWording(R.string.particle_motion_drift_title, R.string.particle_motion_drift_desc)
     }
 
-private val ParticleMotion.descRes
+private val ParticleTint.wording
     get() = when (this) {
-        ParticleMotion.FALL -> R.string.particle_motion_fall_desc
-        ParticleMotion.RISE -> R.string.particle_motion_rise_desc
-        ParticleMotion.POP -> R.string.particle_motion_pop_desc
-        ParticleMotion.DRIFT -> R.string.particle_motion_drift_desc
-    }
-
-private val ParticleTint.titleRes
-    get() = when (this) {
-        ParticleTint.PALETTE -> R.string.particle_tint_palette_title
-        ParticleTint.IMAGE -> R.string.particle_tint_image_title
-    }
-
-private val ParticleTint.descRes
-    get() = when (this) {
-        ParticleTint.PALETTE -> R.string.particle_tint_palette_desc
-        ParticleTint.IMAGE -> R.string.particle_tint_image_desc
+        ParticleTint.PALETTE -> OptionWording(R.string.particle_tint_palette_title, R.string.particle_tint_palette_desc)
+        ParticleTint.IMAGE -> OptionWording(R.string.particle_tint_image_title, R.string.particle_tint_image_desc)
     }

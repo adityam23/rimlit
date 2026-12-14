@@ -1,14 +1,13 @@
 package app.rimlit.ui
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.rimlit.R
 import app.rimlit.model.BatterySaver
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
@@ -79,26 +78,19 @@ private fun LazyListScope.batterySaverSection(draft: GlowSettings, editor: Setti
         options = BatterySaver.entries,
         selected = draft.batterySaver,
         onSelect = { saver -> editor.commit { it.copy(batterySaver = saver) } },
-        titleRes = { it.titleRes },
-        subtitle = { it.description() },
+        wording = { it.wording },
     )
 }
 
-private val BatterySaver.titleRes
+private val BatterySaver.wording
     get() = when (this) {
-        BatterySaver.OFF -> R.string.battery_saver_off_title
-        BatterySaver.WITH_SYSTEM -> R.string.battery_saver_system_title
-        BatterySaver.ALWAYS -> R.string.battery_saver_always_title
+        BatterySaver.OFF -> OptionWording(R.string.battery_saver_off_title, R.string.battery_saver_off_desc)
+
+        BatterySaver.WITH_SYSTEM -> OptionWording(R.string.battery_saver_system_title) {
+            pluralStringResource(R.plurals.battery_saver_system_desc, BATTERY_SAVER_FPS, BATTERY_SAVER_FPS)
+        }
+
+        BatterySaver.ALWAYS -> OptionWording(R.string.battery_saver_always_title) {
+            pluralStringResource(R.plurals.battery_saver_always_desc, BATTERY_SAVER_FPS, BATTERY_SAVER_FPS)
+        }
     }
-
-@Composable
-@ReadOnlyComposable
-private fun BatterySaver.description(): String = when (this) {
-    BatterySaver.OFF -> stringResource(R.string.battery_saver_off_desc)
-
-    BatterySaver.WITH_SYSTEM ->
-        pluralStringResource(R.plurals.battery_saver_system_desc, BATTERY_SAVER_FPS, BATTERY_SAVER_FPS)
-
-    BatterySaver.ALWAYS ->
-        pluralStringResource(R.plurals.battery_saver_always_desc, BATTERY_SAVER_FPS, BATTERY_SAVER_FPS)
-}

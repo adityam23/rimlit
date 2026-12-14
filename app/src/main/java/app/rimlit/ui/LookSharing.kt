@@ -37,6 +37,7 @@ import app.rimlit.model.GlowSettings
 import app.rimlit.model.Look
 import app.rimlit.model.MAX_LOOKS
 import app.rimlit.model.lookRoom
+import app.rimlit.startNewTask
 import app.rimlit.ui.components.CheckboxCard
 import app.rimlit.ui.components.DialogFrame
 
@@ -185,7 +186,7 @@ private fun Context.share(uri: Uri) {
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     send.clipData = ClipData.newRawUri(null, uri)
     val chooser = Intent.createChooser(send, getString(R.string.looks_share_title))
-    startActivity(chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    startNewTask(chooser)
 }
 
 private fun Context.report(result: LookFileResult) {

@@ -22,6 +22,7 @@ import app.rimlit.overlay.GlowAccessibilityService
 import app.rimlit.permissions.PermissionKind
 import app.rimlit.permissions.isGranted
 import app.rimlit.powerManager
+import app.rimlit.startNewTask
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +61,7 @@ class AndroidGlowDriver(
                 GlowNotifications.postLockScreenWake(context, intent, spec.durationMs)
                 Cancellable { GlowNotifications.cancelLockScreenWake(context) }
             } else {
-                context.startActivity(intent)
+                context.startNewTask(intent)
                 NOTHING_TO_WITHDRAW
             }
         }

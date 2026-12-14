@@ -2,6 +2,8 @@ package app.rimlit
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.os.StrictMode
 import app.rimlit.data.AppIcons
 import app.rimlit.data.LookFiles
 import app.rimlit.data.LookLibrary
@@ -39,6 +41,7 @@ class RimlitApp(private val io: CoroutineDispatcher = Dispatchers.IO) : Applicat
 
     override fun onCreate() {
         super.onCreate()
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) enableStrictMode()
         settings = SettingsRepository(this)
         particleImages = ParticleImageStore(this, io)
         lookFiles = LookFiles(this, particleImages, io)
@@ -51,6 +54,11 @@ class RimlitApp(private val io: CoroutineDispatcher = Dispatchers.IO) : Applicat
         scope.launch { library.deleteUnusedImagesOnChange() }
         scope.launch(io) { clearSharedLookFiles(this@RimlitApp) }
     }
+}
+
+private fun enableStrictMode() {
+    StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+    StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
 }
 
 private val Context.app get() = applicationContext as RimlitApp

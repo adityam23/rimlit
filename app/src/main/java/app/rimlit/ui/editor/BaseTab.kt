@@ -8,6 +8,7 @@ import app.rimlit.model.LookControl
 import app.rimlit.model.ScreenSide
 import app.rimlit.model.withSide
 import app.rimlit.ui.components.FilterChipRow
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.radioItems
 import app.rimlit.ui.premadeItems
@@ -33,8 +34,7 @@ internal fun LazyListScope.baseTab(editor: LookEditorState, hasCutout: Boolean) 
             options = EdgeRegion.entries,
             selected = look.region,
             onSelect = { region -> editor.edit(look.copy(region = region)) },
-            titleRes = { it.titleRes },
-            subtitle = { stringResource(it.descRes) },
+            wording = { it.wording },
         )
     }
     if (look.region.tracesEdge) sideChips(editor)
@@ -67,16 +67,9 @@ private val ScreenSide.labelRes
         ScreenSide.RIGHT -> R.string.side_right
     }
 
-private val EdgeRegion.titleRes
+private val EdgeRegion.wording
     get() = when (this) {
-        EdgeRegion.FULL_SCREEN -> R.string.region_full_title
-        EdgeRegion.CUTOUT -> R.string.region_cutout_title
-        EdgeRegion.CUTOUT_AND_EDGE -> R.string.region_both_title
-    }
-
-private val EdgeRegion.descRes
-    get() = when (this) {
-        EdgeRegion.FULL_SCREEN -> R.string.region_full_desc
-        EdgeRegion.CUTOUT -> R.string.region_cutout_desc
-        EdgeRegion.CUTOUT_AND_EDGE -> R.string.region_both_desc
+        EdgeRegion.FULL_SCREEN -> OptionWording(R.string.region_full_title, R.string.region_full_desc)
+        EdgeRegion.CUTOUT -> OptionWording(R.string.region_cutout_title, R.string.region_cutout_desc)
+        EdgeRegion.CUTOUT_AND_EDGE -> OptionWording(R.string.region_both_title, R.string.region_both_desc)
     }

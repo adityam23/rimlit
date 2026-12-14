@@ -9,6 +9,7 @@ import app.rimlit.model.GlowPalette
 import app.rimlit.model.GlowSettings.Ranges
 import app.rimlit.model.LookControl
 import app.rimlit.ui.components.ContentCard
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.PaletteEditor
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingSlider
@@ -25,8 +26,7 @@ internal fun LazyListScope.colourTab(editor: LookEditorState) {
         options = ColorMode.entries,
         selected = look.colorMode,
         onSelect = { mode -> editor.edit(look.copy(colorMode = mode)) },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
     when (look.colorMode) {
         ColorMode.CUSTOM -> {
@@ -61,8 +61,7 @@ private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<
         options = AutoColorSource.entries,
         selected = look.autoColors.source,
         onSelect = { source -> editor.edit(look.copy(autoColors = look.autoColors.copy(source = source))) },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
     item(key = "auto_count") {
         val range = Ranges.autoColorCount
@@ -78,28 +77,22 @@ private fun LazyListScope.autoColourItems(editor: LookEditorState, changed: Set<
     }
 }
 
-private val ColorMode.titleRes
+private val ColorMode.wording
     get() = when (this) {
-        ColorMode.AUTO -> R.string.color_auto_title
-        ColorMode.CUSTOM -> R.string.color_custom_title
-        ColorMode.RAINBOW -> R.string.color_rainbow_title
+        ColorMode.AUTO -> OptionWording(R.string.color_auto_title, R.string.color_auto_desc)
+        ColorMode.CUSTOM -> OptionWording(R.string.color_custom_title, R.string.color_custom_desc)
+        ColorMode.RAINBOW -> OptionWording(R.string.color_rainbow_title, R.string.color_rainbow_desc)
     }
 
-private val ColorMode.descRes
+private val AutoColorSource.wording
     get() = when (this) {
-        ColorMode.AUTO -> R.string.color_auto_desc
-        ColorMode.CUSTOM -> R.string.color_custom_desc
-        ColorMode.RAINBOW -> R.string.color_rainbow_desc
-    }
+        AutoColorSource.APP_ICON -> OptionWording(
+            R.string.auto_source_app_icon_title,
+            R.string.auto_source_app_icon_desc,
+        )
 
-private val AutoColorSource.titleRes
-    get() = when (this) {
-        AutoColorSource.APP_ICON -> R.string.auto_source_app_icon_title
-        AutoColorSource.NOTIFICATION_IMAGE -> R.string.auto_source_image_title
-    }
-
-private val AutoColorSource.descRes
-    get() = when (this) {
-        AutoColorSource.APP_ICON -> R.string.auto_source_app_icon_desc
-        AutoColorSource.NOTIFICATION_IMAGE -> R.string.auto_source_image_desc
+        AutoColorSource.NOTIFICATION_IMAGE -> OptionWording(
+            R.string.auto_source_image_title,
+            R.string.auto_source_image_desc,
+        )
     }

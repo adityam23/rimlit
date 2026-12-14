@@ -40,7 +40,7 @@ class UnlockActivity : ComponentActivity() {
             val intent = context.uniqueTaskIntent(UnlockActivity::class.java)
             val id = checkNotNull(intent.identifier)
             pending.add(id, action)
-            context.startActivity(intent.putExtra(EXTRA_ID, id))
+            context.startNewTask(intent.putExtra(EXTRA_ID, id))
         }
     }
 }

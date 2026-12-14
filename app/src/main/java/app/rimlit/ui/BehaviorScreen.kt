@@ -42,6 +42,7 @@ import app.rimlit.model.QuietScope
 import app.rimlit.ui.components.CancelButton
 import app.rimlit.ui.components.DragPreviewScreen
 import app.rimlit.ui.components.NavCard
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.SectionTitle
 import app.rimlit.ui.components.SettingCard
 import app.rimlit.ui.components.SettingIcon
@@ -196,8 +197,7 @@ private fun LazyListScope.quietHoursSection(quiet: QuietHours, update: ((QuietHo
         options = QuietScope.entries,
         selected = quiet.scope,
         onSelect = { scope -> update { it.copy(scope = scope) } },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
 }
 
@@ -281,14 +281,12 @@ private fun timeText(minuteOfDay: Int): String {
     return DateTimeFormatter.ofPattern(pattern, locale).format(LocalTime.of(minuteOfDay / 60, minuteOfDay % 60))
 }
 
-private val QuietScope.titleRes
+private val QuietScope.wording
     get() = when (this) {
-        QuietScope.ALL -> R.string.quiet_scope_all_title
-        QuietScope.SCREEN_OFF -> R.string.quiet_scope_screen_off_title
-    }
+        QuietScope.ALL -> OptionWording(R.string.quiet_scope_all_title, R.string.quiet_scope_all_desc)
 
-private val QuietScope.descRes
-    get() = when (this) {
-        QuietScope.ALL -> R.string.quiet_scope_all_desc
-        QuietScope.SCREEN_OFF -> R.string.quiet_scope_screen_off_desc
+        QuietScope.SCREEN_OFF -> OptionWording(
+            R.string.quiet_scope_screen_off_title,
+            R.string.quiet_scope_screen_off_desc,
+        )
     }

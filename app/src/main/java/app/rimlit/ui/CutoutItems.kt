@@ -12,6 +12,7 @@ import app.rimlit.model.CustomCutout
 import app.rimlit.model.CutoutShape
 import app.rimlit.model.GlowSettings
 import app.rimlit.model.GlowSettings.Ranges
+import app.rimlit.ui.components.OptionWording
 import app.rimlit.ui.components.SliderText
 import app.rimlit.ui.components.SwitchCard
 import app.rimlit.ui.components.radioItems
@@ -45,8 +46,7 @@ internal fun LazyListScope.cutoutItems(draft: GlowSettings, seed: CustomCutout, 
         options = CutoutShape.entries,
         selected = cutout.shape,
         onSelect = { shape -> editor.commit { it.editCutout { c -> c.copy(shape = shape) } } },
-        titleRes = { it.titleRes },
-        subtitle = { stringResource(it.descRes) },
+        wording = { it.wording },
     )
     val shape = cutout.shape
     val widthLabel = if (shape.usesHeight) R.string.cutout_width_label else R.string.cutout_size_label
@@ -92,18 +92,16 @@ private fun LazyListScope.cutoutSlider(
 
 private fun GlowSettings.editCutout(edit: (CustomCutout) -> CustomCutout) = copy(customCutout = customCutout?.let(edit))
 
-private val CutoutShape.titleRes
+private val CutoutShape.wording
     get() = when (this) {
-        CutoutShape.CIRCLE -> R.string.cutout_shape_circle_title
-        CutoutShape.PILL -> R.string.cutout_shape_pill_title
-        CutoutShape.TEARDROP -> R.string.cutout_shape_teardrop_title
-        CutoutShape.NOTCH -> R.string.cutout_shape_notch_title
-    }
+        CutoutShape.CIRCLE -> OptionWording(R.string.cutout_shape_circle_title, R.string.cutout_shape_circle_desc)
 
-private val CutoutShape.descRes
-    get() = when (this) {
-        CutoutShape.CIRCLE -> R.string.cutout_shape_circle_desc
-        CutoutShape.PILL -> R.string.cutout_shape_pill_desc
-        CutoutShape.TEARDROP -> R.string.cutout_shape_teardrop_desc
-        CutoutShape.NOTCH -> R.string.cutout_shape_notch_desc
+        CutoutShape.PILL -> OptionWording(R.string.cutout_shape_pill_title, R.string.cutout_shape_pill_desc)
+
+        CutoutShape.TEARDROP -> OptionWording(
+            R.string.cutout_shape_teardrop_title,
+            R.string.cutout_shape_teardrop_desc,
+        )
+
+        CutoutShape.NOTCH -> OptionWording(R.string.cutout_shape_notch_title, R.string.cutout_shape_notch_desc)
     }
