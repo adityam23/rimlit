@@ -11,12 +11,12 @@ Rimlit lights up the edges of your screen when a notification arrives: the edge 
 
 <b>How it looks</b>
 <ul>
-<li>Edge styles: a breathing edge, a soft bloom, a racing blade, a wave, glitter, echoing rings, twin blades, a boomerang, fireworks, a dashed Morse blade, a marquee, a fill, a heartbeat, rain, an aurora and converging lights.</li>
+<li>Seventeen edge styles: a breathing edge, a soft bloom, a racing blade, a wave, glitter, echoing rings, two blades chasing each other, two blades meeting at the top, a boomerang, fireworks, a dashed Morse blade, a marquee, a fill, a heartbeat, rain, an aurora and converging lights. Or no edge at all, only particles.</li>
 <li>Particles across the screen while it glows: snow, petals, rain, hearts, bubbles, confetti, stars, sparks, your own pictures, or the notifying app's icon.</li>
 <li>Colors picked from the app's icon or the notification's picture, a color of your own (type its code, like #00BCD4, or drag the hue), a gradient, or a flowing rainbow.</li>
 <li>Thickness, glow width, speed, brightness and duration, down to a 0.3 second flash, with a live preview as you drag.</li>
 <li>Start from a premade for each style and edit it full screen, glowing round your screen's real edge over your wallpaper; your changes are marked and can be reset.</li>
-<li>Save up to twenty named looks, make one the default, and export or share looks as files.</li>
+<li>Save up to twenty named looks, make one the default, and export, share and import looks as files.</li>
 <li>Give any app its own look: pick one for it on the Apps screen, or tick the apps a look is for in the look's Apps tab. Every other app glows with the default look, and Home shows how many apps use each look.</li>
 <li>A pill with the app's icon and name can grow out of the camera cutout.</li>
 </ul>
@@ -25,14 +25,14 @@ Rimlit lights up the edges of your screen when a notification arrives: the edge 
 <ul>
 <li>Honors Do Not Disturb, skips silent and low-priority notifications, and never covers incoming-call or alarm screens.</li>
 <li>Choose separately whether it glows with the screen off, on the lock screen and while you use the phone. Set quiet hours. Switch any app off, or let only the apps you choose glow.</li>
-<li>Double tap the glow to open the notification; a single tap or a swipe dismisses it.</li>
-<li>With Remove animations turned on, the glow holds still. With battery saver, it draws at most 30 frames a second.</li>
+<li>Double tap the screen-off glow or the app pill to open the notification; tap the glow or swipe the pill to dismiss it.</li>
+<li>With Remove animations turned on, the glow holds still and no particles are drawn. With battery saver, it draws at most 30 frames a second and half as many particles.</li>
 </ul>
 
 <b>Permissions</b>
-A guided setup asks for each in turn, checks the glow fits your screen, lets you place the app pill, and lets you pick a first look and try it. Anything you skip is listed on Home under "Needs attention". Only notification access is required.
+A guided setup asks for each in turn, checks the glow fits your screen, lets you place the app pill, and lets you pick a first look and try it. Only notification access must be granted to finish setup; anything else you skip stays listed on Home under "Needs attention".
 <ul>
-<li>Notification access: to notice when a notification arrives. Rimlit only looks at which app posted it and its colors; nothing is stored or sent anywhere.</li>
+<li>Notification access: to notice when a notification arrives. Rimlit only reads which app posted it, its colors or picture, and whether it should alert; nothing is stored or sent anywhere.</li>
 <li>Display over other apps: to draw the glow while you use the phone.</li>
 <li>Notifications and full-screen notifications: Rimlit wakes the screen with a silent notification of its own to show the glow when the screen is off.</li>
 <li>Accessibility service (optional, recommended): it only owns the glow's window, so the glow can be drawn above the lock screen and without Android's "displaying over other apps" notice. It receives no accessibility events and cannot read or control anything on screen.</li>
