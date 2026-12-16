@@ -79,6 +79,18 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Grab signed APKs from [GitHub Releases](https://github.com/adityam23/rimlit/releases).
 
+### Reproducible builds
+
+Release APKs build reproducibly: building a release's tag from source gives the same APK, apart from its signature. Before CI publishes a release, it builds the tag again in a fresh checkout without the signing key and checks that the two match, as F-Droid will. To check a download yourself, build the tag and compare it with [apksigcopier](https://github.com/obfusk/apksigcopier), for example for v0.4.0, with the downloaded APK in the clone:
+
+```bash
+git clone --branch v0.4.0 https://github.com/adityam23/rimlit.git && cd rimlit
+gradle --no-build-cache :app:assembleRelease
+uvx apksigcopier compare --unsigned rimlit-v0.4.0.apk app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+It needs `apksigner` from the Android SDK's build-tools on your `PATH`, and the same JDK 25 and Android SDK as above. It exits silently when the two match and fails when they don't.
+
 ## License
 
 Rimlit is licensed under the [GNU General Public License v3.0](LICENSE).
