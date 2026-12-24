@@ -1,8 +1,9 @@
 name: CI
 
 # PRs: checks only. Push to main, or a manual "Run workflow" on main: checks, then (only if they pass, and
-# only when versionName has no release yet) a signed release APK published as a GitHub Release tagged
-# v<versionName>. A merge that doesn't bump the version releases nothing: F-Droid builds every tag.
+# only when versionName has no release yet) a signed release APK, checked to reproduce from a fresh unsigned
+# build as F-Droid will check it, published as a GitHub Release tagged v<versionName>. A merge that doesn't
+# bump the version releases nothing: F-Droid builds every tag.
 on:
   pull_request:
   push:
@@ -27,6 +28,8 @@ env:
   ANDROID_PACKAGES: "platforms;android-36 build-tools;36.0.0"
   # Pinned so a new Semgrep release can't change what the structural rules match; keep in step with AGENTS.md.
   SEMGREP_VERSION: "1.189.0"
+  # The tool F-Droid compares its own build of a tag with the published APK by; pinned for the same reason.
+  APKSIGCOPIER_VERSION: "1.1.1"
 
 jobs:
   checks:
@@ -168,6 +171,24 @@ jobs:
           sha256sum "$apk" > "$apk.sha256"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
+
+      # F-Droid rebuilds every tag unsigned and publishes it only if its build matches this APK once the signature
+      # is copied over. Do the same before publishing: a fresh checkout at another path, no signing secrets and no
+      # build cache, so a release that wouldn't reproduce fails here instead of silently never reaching F-Droid.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: rebuild
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Check the release reproduces
+        env:
+          apk: ${{ steps.apk.outputs.apk }}
+        run: |
+          gradle -p rebuild --no-build-cache :app:assembleRelease
+          uvx "apksigcopier==$APKSIGCOPIER_VERSION" compare --unsigned \
+            --verify-cmd "$ANDROID_HOME/build-tools/36.0.0/apksigner verify" \
+            "$apk" rebuild/app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Publish GitHub Release
         env:
