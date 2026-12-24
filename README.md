@@ -19,7 +19,7 @@ Rimlit lights up the edges of your screen when a notification arrives — Samsun
 - **Tune it:** thickness, glow width, speed, brightness (with its own setting for the screen-off glow if you like) and duration, down to a quick 0.3 s flash (in 0.1 s steps below one second), with a live preview that updates as you drag.
 - **Looks:** start from a premade, one for each style, and save up to twenty named looks, each with its own style, colors, glow area, tuning and particles. A look is edited full screen, glowing round your screen's real edge over your wallpaper; whatever you change from its premade is marked, and can be reset one part at a time. Make any look the default for every app, or give an app a look of its own, from the look's Apps tab or from the app's side. Duration, corners, the camera cutout's shape, screen-off brightness and battery saver are shared by every look.
 - **Share looks:** export all your looks, or the ones you pick, with their pictures, to a `.rimlit` file, or send it straight to someone through the share sheet. Importing one adds its looks to yours (a name you already use gets a number), and if they don't all fit you pick which to keep; your own looks and app choices are never replaced. Only looks are shared: no app list, quiet hours or device settings.
-- **Easy on you and the battery:** with Remove animations turned on, the glow holds still instead of pulsing or racing; with battery saver (the system's, or always) it draws at most 30 frames a second.
+- **Easy on you and the battery:** with Remove animations turned on, the glow holds still instead of pulsing or racing and no particles are drawn (a look with particles only shows a still edge instead); with battery saver (the system's, or always) it draws at most 30 frames a second and half as many particles.
 - **Fits your screen:** follows your display's real rounded corners, and can ring the camera cutout instead of the whole edge, or as well as it. Under **Screen sides** in a look's Base tab (with **Tinker** on), choose which of the top, bottom, left and right sides glow; a lit side fades out smoothly into the corner of a side that is off, and particles still cover the whole screen.
 - **When it glows:** choose separately whether it glows with the screen off, above the lock screen, and while you use the phone, and set daily quiet hours (for every glow, or only the one that wakes the screen). Turning edge lighting off, or switching an app off, also ends a glow that is showing.
 - **Double tap to open:** double tap the screen-off glow to unlock and open the notification, just as tapping it in the shade would; a single tap still dismisses the glow. It can be turned off.
@@ -32,8 +32,8 @@ Every app glows with your default look unless you give it one of its own. There 
 
 **From the Apps screen** (Home, then **Settings**, then **Apps**):
 
-1. Find the app, using the **Search apps** box or the **All** and **Own look** chips (the third chip, **Off**, shows the apps you switched off).
-2. Tap the app. Its sheet shows every look as a tile under **Glows with**; tap one to use it. An app with no look of its own shows **Default** and the name of the default look.
+1. Find the app, using the **Search apps** box or the **All** and **Own look** chips (the third chip, **Off**, shows the apps you switched off). An app with no look of its own reads **Default** and the default look's name in its row.
+2. Tap the app. Its sheet shows every look as a tile under **Glows with**; tap one to use it. The default look's tile is badged.
 3. For a look made just for the app, tap **New look for** the app and pick a premade to start from; the editor opens, and saving it gives the app that look. To change the look it already uses, tap **Edit** with the look's name (it says when other apps share the look, since editing it changes them too).
 4. Use the switch on each row to turn an app off. With **Only apps I choose** on, only the apps switched on glow and every other app stays dark (the chip then reads **On**).
 
@@ -49,13 +49,13 @@ Nothing in the editor is saved until you tap **Save**. On Home, each look's tile
 
 Rimlit needs Android 10 or newer. Download the latest APK from [Releases](https://github.com/adityam23/rimlit/releases) and open it on your phone (you may need to allow installs from your browser or file manager).
 
-Open Rimlit and follow its setup, which walks you through the permissions below one step at a time, then checks the glow fits your screen (**Fit your screen**), lets you place the app pill (**The app pill**), pick a first look and try it, and turns **Edge lighting** on when you finish. Only notification access is required; anything you skip is listed on the home screen under **Needs attention**, and setup can be run again from Behavior (**Run setup again**), which adds your pick as a new default look and keeps the old one. The home screen also has a **Preview** section: **Preview on-screen**, **Preview lock screen** and **Send test notification**.
+Open Rimlit and follow its setup, which walks you through the permissions below one step at a time, then checks the glow fits your screen (**Fit your screen**), lets you place the app pill (**The app pill**), pick a first look and try it, and turns **Edge lighting** on when you finish. Only notification access must be granted to finish setup; anything else you skip stays listed on the home screen under **Needs attention**, and setup can be run again from Behavior (**Run setup again**), which adds your pick as a new default look and keeps the old one. The home screen also has a **Preview** section: **Preview on-screen**, **Preview lock screen** and **Send test notification**.
 
-- **Notification access** — to notice when notifications arrive. Rimlit only looks at which app posted it and its colors; nothing is stored or sent anywhere. On Android 13 and newer you may first need to tap **Allow restricted settings** in Rimlit's App info menu.
-- **Display over other apps** — to draw the glow while you use the phone.
-- **Notifications** — Rimlit wakes the screen with a silent notification of its own, so keep its notifications and its "Edge lighting" category on.
-- **Full-screen notifications** — to wake the screen and show the glow when it is off.
+- **Notification access** — to notice when notifications arrive. Rimlit only reads which app posted it, its colors or picture, and whether it should glow (its importance, Do Not Disturb, whether it is ongoing or hidden on the lock screen); nothing is stored or sent anywhere. On Android 13 and newer you may first need to tap **Allow restricted settings** in Rimlit's App info menu.
 - **Accessibility glow** (recommended) — an accessibility service, **Rimlit glow**, that draws the glow over your apps and above the lock screen. It only owns the glow window: it receives no accessibility events and cannot read or control anything on screen. On Android 13 and newer you may first need to tap **Allow restricted settings** in Rimlit's App info menu.
+- **Display over other apps** — to draw the glow while you use the phone. Rimlit uses it only when the accessibility glow isn't on.
+- **Notifications** — Rimlit wakes the screen with a silent notification of its own, so keep its notifications on and its "Edge lighting" category at high importance.
+- **Full-screen notifications** — to wake the screen and show the glow when it is off.
 - **Unrestricted battery** (recommended) — so the system doesn't delay the glow. Some phones (Xiaomi, Huawei, OnePlus) also need autostart enabled in their own battery settings.
 
 ### Why does Android say "Rimlit is displaying over other apps"?
@@ -71,7 +71,7 @@ Rimlit has no internet permission at all, so it cannot send anything off your de
 You need JDK 25, Gradle 9.8 and the Android SDK (platform 36). The project intentionally has no Gradle wrapper, so use your installed `gradle`:
 
 ```bash
-gradle :app:testDebugUnitTest :app:assembleDebug :app:lintDebug :app:detektMain
+gradle :app:testDebugUnitTest :app:assembleDebug :app:lintDebug :app:detektMain :app:cpdCheck
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 

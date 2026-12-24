@@ -12,7 +12,7 @@
         android:name="android.permission.INTERNET"
         tools:node="remove" />
 
-    <!-- Package visibility (API 30+): the blocklist lists launchable apps only. -->
+    <!-- Package visibility (API 30+): the Apps screen lists launchable apps only. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
